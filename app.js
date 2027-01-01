@@ -1535,25 +1535,26 @@ const MEDAL_KEYS = ['basic', 'skill', 'skill2', 'ult'];
 /* =====================================================================
    v1.3 진형 좌표 테이블 (3/4 사선 원형 돌마당 호 위 배치 · 최대 아군 5명 확장 지원)
    x,y = 발 위치(px) · h = 화면상 키(px) · 원형 마당: 중심(676,508) · rx≈455 · ry≈162
-   v1.3.1 새 넓은 달빛 절벽 마당(arena_ch1_wide_cliff.jpg) 기준 — 시선 중심축:
-   토리이(840,170) → 돌계단 길 → 원형 메달리온 중심(640,449) → 앞마당(480,690)
-   · 아군 = 그 축의 왼쪽 아래 바깥 흙길(메달리온 바깥) · 적군 = 축의 오른쪽 위 바깥 흙길
-   · 중앙의 작은 원형 메달리온은 활짝 비워 두어 시선축이 그대로 관통한다
+   v1.3.2 새 넓은 달빛 절벽 마당(arena_ch1_wide_cliff.jpg) 실측 기준 — 시선 중심축:
+   토리이 문 안 돌계단(≈770~860, 300~335) → 길 어귀 → 메달리온 상단 가장자리(≈640~840, 365~405) → 메달리온 중심(642,446) → 앞마당(480,690)
+   · 아군 = 왼쪽 아래 바깥 흙길(메달리온 바깥) — 앞(아래)으로 올수록 크게, 뒤(위)로 갈수록 작게 (원근 키)
+   · 적군 = 토리이 문에서 걸어 나와 길 어귀/메달리온 위쪽에 선 원근 축소 진형 (아군 대비 ≈58%)
+   · 메달리온 중앙은 활짝 비워 두어 시선축이 그대로 관통한다
    ===================================================================== */
 const ALLY_ARC = {
-  /* 전열(축에 가까운 안쪽 줄) */
+  /* 전열(축에 가까운 안쪽 줄) — 아래(가까이)일수록 크게 */
   front: [
-    { x: 224, y: 548, h: 190, w: 132 },
-    { x: 328, y: 612, h: 182, w: 132 },
-    { x: 412, y: 670, h: 172, w: 132 },
-    { x: 58, y: 562, h: 186, w: 132 }
+    { x: 224, y: 548, h: 182, w: 132 },
+    { x: 328, y: 612, h: 190, w: 132 },
+    { x: 412, y: 670, h: 198, w: 132 },
+    { x: 58, y: 562, h: 184, w: 132 }
   ],
   /* 후열(바깥 왼쪽 아래 줄) */
   back: [
-    { x: 66, y: 622, h: 180, w: 132 },
-    { x: 190, y: 674, h: 172, w: 132 },
-    { x: 30, y: 692, h: 166, w: 132 },
-    { x: 286, y: 688, h: 164, w: 132 }
+    { x: 66, y: 622, h: 192, w: 132 },
+    { x: 190, y: 674, h: 200, w: 132 },
+    { x: 30, y: 692, h: 200, w: 132 },
+    { x: 286, y: 688, h: 198, w: 132 }
   ]
 };
 /* 전열-후열 편성 프리셋 (5명 확장용): 1-4 / 2-3 / 3-2 / 4-1 */
@@ -1564,11 +1565,11 @@ const ALLY_FORMATIONS = {
 /* 기본 진형(파티 순서대로):
    [0] 세이메이 = 맨 앞 왼쪽 가장자리(적 쪽을 향해) · [1] 설녀 = 안쪽 아래 왼편 · [2] 코하쿠 = 아래 중앙 오른쪽 */
 const ALLY_SLOTS = [
-  { x: 112, y: 548, h: 194, w: 132 },   /* 세이메이 — 왼쪽 바깥 흙길(메달리온 왼쪽 아래 바깥) */
-  { x: 250, y: 606, h: 186, w: 132 },   /* 설녀 — 그 오른쪽 아래 */
-  { x: 394, y: 660, h: 178, w: 132 },   /* 코하쿠 — 왼쪽 아래 바깥줄 */
-  { x: 34, y: 600, h: 178, w: 132 },
-  { x: 270, y: 688, h: 164, w: 132 }
+  { x: 112, y: 548, h: 180, w: 132 },   /* 세이메이 — 왼쪽 바깥 흙길, 가장 뒤(작게) */
+  { x: 250, y: 606, h: 187, w: 132 },   /* 설녀 — 그 오른쪽 아래(중간) */
+  { x: 394, y: 660, h: 195, w: 132 },   /* 코하쿠 — 왼쪽 아래 바깥줄, 가장 앞(크게) */
+  { x: 34, y: 600, h: 186, w: 132 },
+  { x: 270, y: 688, h: 198, w: 132 }
 ];
 function allySlotsFor(n, formation) {
   n = Math.max(1, n || 1);
@@ -1580,14 +1581,16 @@ function allySlotsFor(n, formation) {
   return out.slice(0, n);
 }
 function enemySlots(list) {
-  /* 적군은 축의 오른쪽 위 바깥 흙길 — 아군(≈196px) 대비 70~76% 원근 축소, 도깨비(N)는 더 작고 통통한 키
-     v1.3.1: 2명일 때는 앞뒤 대각선이 아니라 나란히 가로 한 줄로 마주 본다 */
+  /* v1.3.2: 적군은 토리이 문에서 걸어 나와 돌길 어귀 · 메달리온 위쪽 가장자리에 선 원근 축소 진형
+     — 문 안 돌계단(≈770~860, 300~335)에서 이어지는 길목 라인을 따라 나란히 선다.
+     키는 아군(≈180~195px) 대비 ≈55~58% (96~112px)로 확실히 작게 — 멀리서 문을 나와 걸어오는 입체 원근. */
   const n = list.length;
   const bossIdx = list.findIndex(u => u.boss);
-  if (n === 1) return [{ x: 1076, y: 470, h: 146, w: 132 }];
-  if (n === 2) return [{ x: 1000, y: 476, h: 142, w: 132 }, { x: 1140, y: 458, h: 134, w: 132 }];
-  if (bossIdx === 0) return [{ x: 940, y: 500, h: 140, w: 132 }, { x: 1058, y: 478, h: 158, w: 140 }, { x: 1150, y: 454, h: 132, w: 132 }];
-  return [{ x: 940, y: 498, h: 140, w: 132 }, { x: 1048, y: 478, h: 138, w: 132 }, { x: 1152, y: 456, h: 134, w: 132 }];
+  if (n === 1) return [{ x: 754, y: 399, h: 112, w: 132 }];
+  if (n === 2) return [{ x: 700, y: 405, h: 112, w: 132 }, { x: 797, y: 397, h: 106, w: 132 }];
+  const mk = (arr) => { if (bossIdx >= 0) arr[bossIdx] = Object.assign({}, arr[bossIdx], { h: Math.round(arr[bossIdx].h * 1.16), w: 140, y: arr[bossIdx].y - 3 }); return arr; };
+  if (n === 3) return mk([{ x: 648, y: 411, h: 112, w: 132 }, { x: 746, y: 402, h: 109, w: 132 }, { x: 842, y: 394, h: 104, w: 132 }]);
+  return mk([{ x: 640, y: 411, h: 111, w: 132 }, { x: 724, y: 404, h: 109, w: 132 }, { x: 808, y: 398, h: 106, w: 132 }, { x: 890, y: 393, h: 102, w: 132 }]);
 }
 function battleBgFor(ch, st) {
   if (ch.id === 'ch1') return 'assets/arena_ch1_wide_cliff.jpg';   /* v1.3.1: 1장·도입부 — 큰 달 아래 넓은 절벽 마당(작은 메달리온) */
@@ -1637,28 +1640,34 @@ const VFX = {
     this.start();
   },
   array(x, y, color, dur = 1400, rot0 = 0, opts = {}) { this.arrays.push({ x, y, color, age: 0, life: dur, rot0, kind: (opts && opts.kind) || '', sy: (opts && opts.sy) || 1, maxR: (opts && opts.maxR) || 276, big: !!(opts && opts.big) }); this.start(); },
-  /* 고드름 결정 하나가 사선으로 내리꽂힌다 — 화면 흐림 없이 또렷한 얼음 파편 */
+  /* v1.3.2 고드름: 모두 똑같은 평행 사선 방향(오른쪽 위 → 왼쪽 아래, 수평 대비 ≈57° / 수직에서 ≈33°)으로
+     적 진형 구역(blizZone)에만 내리꽂힌다 — 설녀·왼쪽 하늘엔 고드름이 날리지 않는다 */
+  IC_ROT: 0.58,
   addIcicle(tx, ty) {
-    const tX = tx != null ? tx + rnd(-70, 70) : rnd(660, 1000);
-    const tY = ty != null ? ty + rnd(-46, 38) : rnd(400, 590);
-    const ang = rnd(0.52, 0.78);                    /* 화면 오른쪽 아래로 ≈30~45° 사선 낙하 */
-    const dist = rnd(230, 420);
-    const life = rnd(420, 560);
-    const vx = Math.cos(ang) * dist / (life / 16.67), vy = Math.sin(ang) * dist / (life / 16.67);
-    this.add({ kind: 'icicle', x: tX - Math.cos(ang) * dist, y: tY - Math.sin(ang) * dist, vx, vy, len: rnd(40, 76), wd: rnd(11, 19), rot: ang, vr: rnd(-0.012, 0.012), life, land: [tX, tY] });
+    const z = this.blizZone || { x: 752, y: 404 };
+    const th = this.IC_ROT + rnd(-0.02, 0.02);          /* 캔버스 회전각 ≈33° → 낙하 방향은 왼쪽 아래 57° */
+    const dx = -Math.sin(th), dy = Math.cos(th);
+    const tX = tx != null ? tx + rnd(-52, 44) : z.x + rnd(-100, 104);
+    const tY = ty != null ? ty + rnd(-42, 32) : z.y + rnd(-56, 30);
+    const dist = rnd(250, 400);
+    const life = rnd(400, 500);
+    const sp = dist / (life / 16.67);
+    this.add({ kind: 'icicle', x: tX - dx * dist, y: tY - dy * dist, vx: dx * sp, vy: dy * sp, len: rnd(46, 84), wd: rnd(12, 20), rot: th, vr: 0, life, land: [tX, tY] });
     this.start();
   },
-  /* 눈보라 명중 지점: 고드름이 내리꽂히며 얼음 결정 파편 + 또렷한 눈발 (옅은 냉기만 살짝) */
+  /* 눈보라 명중 지점: 고드름이 내리꽂히며 얼음 결정 파편 + 또렷한 눈발 (모두 같은 사선 방향으로만) */
   frostBurst(x, y) {
     for (let i = 0; i < 7; i++) this.addIcicle(x, y);
-    for (let i = 0; i < 4; i++) { const a = rnd(0, 6.283), r0 = rnd(0, 70); this.add({ kind: 'fog', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.45, vx: rnd(3, 8), vy: rnd(1, 4), rx: rnd(90, 160), ry: rnd(28, 52), rot: rnd(-0.3, 0.3), life: rnd(420, 760), op: rnd(0.08, 0.16), tint: '224,244,255' }); }
-    for (let i = 0; i < 18; i++) { const a = rnd(0, 6.283), r0 = rnd(8, 110); this.add({ kind: 'snow', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55, vx: rnd(12, 24), vy: rnd(5, 12), r: rnd(1.2, 3), life: rnd(360, 720) }); }
-    for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283), r0 = rnd(20, 100); this.add({ kind: 'flake', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55, vx: rnd(16, 28), vy: rnd(7, 14), r: rnd(4.5, 9), life: rnd(400, 720) }); }
-    for (let i = 0; i < 12; i++) { const a = rnd(0, 6.283), sp = rnd(2.4, 7); this.add({ kind: 'shard', x: x + rnd(-30, 30), y: y + rnd(-26, 20), vx: Math.cos(a) * sp + 2, vy: Math.sin(a) * sp - 1.4, g: 0.22, life: rnd(420, 760), size: rnd(4, 8), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(['#eaf8ff', '#bfe8ff', '#9fd8ff']), glow: 'rgba(150,215,255,' }); }
+    for (let i = 0; i < 4; i++) { const a = rnd(0, 6.283), r0 = rnd(0, 54); this.add({ kind: 'fog', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.45, vx: rnd(2, 6), vy: rnd(1, 3), rx: rnd(80, 130), ry: rnd(22, 40), rot: rnd(-0.3, 0.3), life: rnd(380, 620), op: rnd(0.06, 0.12), tint: '224,244,255' }); }
+    for (let i = 0; i < 18; i++) { const a = rnd(0, 6.283), r0 = rnd(8, 86); this.add({ kind: 'snow', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55 - 14, vx: rnd(-10, -6), vy: rnd(10, 14), r: rnd(1.2, 3), life: rnd(170, 290) }); }
+    for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283), r0 = rnd(16, 80); this.add({ kind: 'flake', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55 - 12, vx: rnd(-12, -8), vy: rnd(13, 18), r: rnd(4, 8), life: rnd(190, 320) }); }
+    for (let i = 0; i < 12; i++) { const a = rnd(0, 6.283), sp = rnd(2.4, 7); this.add({ kind: 'shard', x: x + rnd(-28, 28), y: y + rnd(-24, 18), vx: Math.cos(a) * sp - 1.6, vy: Math.sin(a) * sp - 1.4, g: 0.22, life: rnd(380, 660), size: rnd(4, 8), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(['#eaf8ff', '#bfe8ff', '#9fd8ff']), glow: 'rgba(150,215,255,' }); }
     this.start();
   },
-  blizzard(dur = 2000) {
-    this.blizUntil = performance.now() + dur; this.blizNext = 0;
+  blizzard(dur = 2000, zone) {
+    this.blizUntil = performance.now() + dur; this.blizNext = 0; this.icNext = 0;
+    /* 눈보라가 쏟아지는 구역 = 적 진형(focusFeet) 주변. 지정 없으면 토리이 앞 길목 기본값 */
+    this.blizZone = zone ? { x: zone.x, y: zone.y } : { x: 752, y: 404 };
     const f = $('#btFrost'); if (f) { f.classList.add('on'); clearTimeout(this._ft); this._ft = setTimeout(() => f.classList.remove('on'), dur); }
     this.start();
   },
@@ -1672,20 +1681,21 @@ const VFX = {
   step(dt, now) {
     const c = vctx; c.clearRect(0, 0, 1280, 720);
     if (now < this.blizUntil) {
+      const z = this.blizZone || { x: 752, y: 404 };
       if (!this.blizNext || this.blizNext < now - 80) this.blizNext = now;
       while (now >= this.blizNext) {
         this.blizNext += 14;
-        /* 가볍고 또렷한 눈송이 — 화면은 맑게 유지 */
-        this.add({ kind: 'snow', x: rnd(-120, 1240), y: rnd(-60, 700), vx: rnd(11, 21), vy: rnd(5, 11), r: rnd(0.8, 2.2), life: rnd(380, 760) });
-        if (Math.random() < 0.5) this.add({ kind: 'snow', x: rnd(-120, 1240), y: rnd(-60, 700), vx: rnd(10, 19), vy: rnd(5, 10), r: rnd(1.2, 2.8), life: rnd(380, 760) });
-        if (Math.random() < 0.32) this.add({ kind: 'flake', x: rnd(-200, 1120), y: rnd(-80, 620), vx: rnd(16, 28), vy: rnd(8, 15), r: rnd(4, 8.5), life: rnd(420, 780) });
-        /* 낮게 깔리는 옅은 서리 안개만 살짝 (화면 흐림 최소화) */
-        if (Math.random() < 0.2) this.add({ kind: 'fog', x: rnd(-140, 1180), y: rnd(575, 700), vx: rnd(5, 11), vy: rnd(-.5, .6), rx: rnd(120, 210), ry: rnd(24, 44), rot: rnd(-0.1, 0.1), vr: rnd(-0.4, 0.4), life: rnd(600, 1100), op: rnd(0.06, 0.13), tint: '214,240,255' });
+        /* 사선으로 쏟아지는 눈발 — 적 진형 구역 안에만 (나머지 전장은 맑게) */
+        this.add({ kind: 'snow', x: z.x + rnd(-20, 190), y: z.y - rnd(110, 205), vx: rnd(-11, -7), vy: rnd(13, 18), r: rnd(0.9, 2.3), life: rnd(180, 300) });
+        if (Math.random() < 0.55) this.add({ kind: 'snow', x: z.x + rnd(-20, 180), y: z.y - rnd(90, 190), vx: rnd(-10, -7), vy: rnd(12, 17), r: rnd(1.1, 2.6), life: rnd(180, 290) });
+        if (Math.random() < 0.28) this.add({ kind: 'flake', x: z.x + rnd(-30, 180), y: z.y - rnd(90, 170), vx: rnd(-13, -9), vy: rnd(15, 20), r: rnd(4, 8), life: rnd(220, 340) });
+        /* 낮게 깔리는 옅은 서리 안개도 적 발치에만 아주 옅게 */
+        if (Math.random() < 0.16) this.add({ kind: 'fog', x: z.x + rnd(-110, 110), y: z.y + rnd(20, 74), vx: rnd(4, 9), vy: rnd(-.5, .5), rx: rnd(80, 130), ry: rnd(18, 30), rot: rnd(-0.1, 0.1), vr: rnd(-0.3, 0.3), life: rnd(480, 820), op: rnd(0.05, 0.10), tint: '214,240,255' });
       }
-      /* 통통한 고드름 결정이 사선으로 적 진형에 내리꽂힌다 */
+      /* 통통한 고드름 결정이 모두 같은 사선으로 적 진형에만 내리꽂힌다 */
       if (!this.icNext) this.icNext = now;
       while (now >= this.icNext) {
-        this.icNext += 52;
+        this.icNext += 46;
         this.addIcicle();
       }
     }
@@ -2091,7 +2101,7 @@ function buildUnitEl(u) {
       <div class="u-fx"><span class="u-dome"></span><span class="u-frost"><i></i><i></i><i></i></span><span class="u-mark"></span></div>
       ${imm}
       <div class="u-buffs"></div>
-      <div class="u-plate"><div class="u-bar"><i></i></div></div>
+      <div class="u-plate"><span class="u-snow" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 1.6v20.8M2.6 6.8l18.8 10.4M21.4 6.8L2.6 17.2"/><path d="M9.4 3.6 12 5.2l2.6-1.6M9.4 20.4 12 18.8l2.6 1.6M3.6 9.6 5.9 12l-2.3 2.4M20.4 9.6 18.1 12l2.3 2.4"/></g></svg></span><div class="u-bar"><i></i></div></div>
     </div>`;
   if (u.side === 'enemy') slot.querySelector('.unit').addEventListener('click', () => onEnemyClick(u));
   u.el = slot.querySelector('.unit');
@@ -2649,24 +2659,16 @@ function onUnitDamaged(t) {
   }
 }
 
-/* 스킬 컷인: 1.0초, non-blocking (pointer-events:none) 사선 컷인 */
+/* v1.3.2 스킬 이름 배지: 큰 2D 컷인 일러스트·전폭 띠 없이, 화면 위쪽 중앙에 스킬 이름만 또렷하게
+   떴다 사라진다 (non-blocking · pointer-events:none) — 3D 전투·시전 모션·VFX를 100% 가리지 않는다 */
 function showCutin(u, sk, isUlt) {
   const layer = $('#btFx'); if (!layer) return;
-  const old = layer.querySelector('.cutin'); if (old) old.remove();
+  const old = layer.querySelector('.skill-badge'); if (old) old.remove();
   const el = document.createElement('div');
-  el.className = 'cutin' + (isUlt ? ' ult' : '');
-  el.innerHTML = `<div class="cutin-band"></div>
-    <img class="cutin-art" src="${u.img}" alt="">
-    <div class="cutin-text">
-      <small>${ROLE_BADGE[u.role] || ''} ${esc(u.name)}</small>
-      <b>${esc(sk.name)}</b>
-      <span class="cutin-tag">${isUlt ? '필 살' : '스 킬'}</span>
-    </div>`;
+  el.className = 'skill-badge' + (isUlt ? ' ult' : '');
+  el.innerHTML = `<span class="sb-tag">${isUlt ? '필 살' : '스 킬'}</span><b>${esc(sk.name)}</b>`;
   layer.appendChild(el);
-  /* v1.3: 컷인 중에는 우하단 현재 턴 일러스트를 숨겨 캐릭터 중복을 막는다 */
-  const scn = $('#scr-battle');
-  if (scn) scn.classList.add('cutin-on');
-  setTimeout(() => { if (el.parentNode) el.remove(); if (scn && !layer.querySelector('.cutin')) scn.classList.remove('cutin-on'); }, 1300);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 1350);
 }
 
 /* v1.3: 원작 《음양사》 고증 행동 연출 — 전진(고유 무게감) → 고유 모션 → 복귀.
@@ -2711,7 +2713,7 @@ async function performAction(u, sk, target) {
 
   /* ---------- 회복 ---------- */
   if (sk.kind === 'heal') {
-    if (A3) await A3.advance(u); else await sl(200);
+    if (!A3) await sl(200); else await sl(140);         /* v1.3.2: 술사·원거리는 제자리 시전 */
     maybeCutin();
     let targets = sk.target === 'all' ? aliveOf(u.side) : aliveOf(u.side).slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 1);
     const cc = A3 ? A3.focusFeet(aliveOf(u.side)) : unitFeetPos(u);
@@ -2734,7 +2736,7 @@ async function performAction(u, sk, target) {
   }
   /* ---------- 버프: 세이메이 언령·성 — 아군 전체 공격 증가 + 금빛 기운 ---------- */
   if (sk.kind === 'buff') {
-    if (A3) await A3.advance(u); else await sl(200);
+    if (!A3) await sl(200); else await sl(140);         /* v1.3.2: 제자리 시전 */
     maybeCutin();
     const targets = aliveOf(u.side);
     spawnFx('ring', u);
@@ -2758,7 +2760,7 @@ async function performAction(u, sk, target) {
   if (sk.kind === 'debuff') {
     const foes = aliveOf(u.side === 'ally' ? 'enemy' : 'ally');
     if (!foes.length) return;
-    if (A3) await A3.advance(u, { px: 66 }); else await sl(220);
+    if (!A3) await sl(220); else await sl(140);         /* v1.3.2: 세이메이도 제자리에서 언령 */
     maybeCutin();
     if (A3) A3.cast(u, 'metsu');
     await sl(180);
@@ -2781,7 +2783,7 @@ async function performAction(u, sk, target) {
   }
   /* ---------- 보호막: 세이메이 언령·수 — 아군 전체 반투명 결계 돔 ---------- */
   if (sk.kind === 'shield') {
-    if (A3) await A3.advance(u); else await sl(200);
+    if (!A3) await sl(200); else await sl(140);         /* v1.3.2: 제자리 시전 */
     maybeCutin();
     const targets = aliveOf(u.side);
     spawnFx('ring', u);
@@ -2835,19 +2837,17 @@ async function performAction(u, sk, target) {
   }
 
   if (A3) {
-    /* 전진: 설녀는 부유 활강(눈보라 땐 컷인 일러스트를 피해 오른쪽 앞으로), 코하쿠는 날렵한 돌진(평타) */
-    let adv;
-    if (P === 'yukino' && style === 'blizzard') adv = { tx: 528, ty: 580 };
-    else if (P === 'kohaku' && key === 'basic') adv = { px: 96 };
-    await A3.advance(u, adv);
+    /* v1.3.2: 세이메이·설녀·코하쿠(술사·원거리)는 황금 턴 링 위 제자리에서 바로 시전한다.
+       앞으로 걸어 나가 메달리온을 가로지르지 않는다 — 근접 도깨비는 위 meleeStrike에서 실제 돌진 */
   } else { u.el.classList.add(lungeCls); await sl(220); }
   maybeCutin();
 
   /* 광역/필드 연출 + 고유 시전 모션 */
   if (style === 'blizzard') {
-    if (A3) A3.cast(u, 'blizzard');          /* 설녀: mage_soell_cast — 하늘로 팔을 천천히 들며 부유 상승 */
-    VFX.blizzard(2400);
-    { const fc = A3 ? A3.focusFeet(aliveOf('enemy')) : { x: 800, y: 470 }; VFX.frostBurst(fc.x, fc.y); }   /* 적 진형에 고드름 세례 + 얼음 파편 */
+    if (A3) A3.cast(u, 'blizzard');          /* 설녀: mage_soell_cast — 제자리에서 하늘로 팔을 들어 올리며 부유 상승 */
+    const fc = A3 ? A3.focusFeet(aliveOf('enemy')) : unitFeetPos(targets[0] || u);
+    VFX.blizzard(2400, { x: fc.x, y: fc.y });   /* 눈보라·고드름은 적 진형 구역에만 */
+    VFX.frostBurst(fc.x, fc.y);   /* 적 진형에 고드름 세례 + 얼음 파편 */
     await sl(720);
   } else if (style === 'foxdance') {
     if (A3) A3.cast(u, 'dance');               /* 코하쿠: 여우불 소용돌이 + 회전 춤 */
@@ -2857,7 +2857,8 @@ async function performAction(u, sk, target) {
     await sl(560);
   } else if (style === 'ice' && isUlt) {
     if (A3) A3.cast(u, 'blizzard');
-    VFX.blizzard(1800);
+    const fc = A3 ? A3.focusFeet(aliveOf('enemy')) : unitFeetPos(targets[0] || u);
+    VFX.blizzard(1800, { x: fc.x, y: fc.y });
     await sl(620);
   } else {
     if (A3) A3.cast(u, key === 'basic' ? 'basic' : 'skill');
@@ -3619,8 +3620,8 @@ const Battle3D = {
         const t = clamp((420 - a.home.sx) / 320, 0, 1);
         a.home.yaw = 2.96 - t * 0.44;      /* ≈ 2.52(왼쪽 바깥) ~ 2.96(안쪽) rad : 등 뒤 3/4 시점, 축 너머 적군 쪽 */
       } else {
-        const t = clamp((a.home.sx - 950) / 250, 0, 1);
-        a.home.yaw = -0.94 + t * 0.18;     /* ≈ -0.94 ~ -0.76 rad : 아래 왼쪽(카메라·아군 쪽)을 향한 3/4 정면 */
+        const t = clamp((a.home.sx - 660) / 210, 0, 1);
+        a.home.yaw = -0.96 - t * 0.10;     /* ≈ -0.96 ~ -1.06 rad : 토리이 길목에서 왼쪽 아래(아군·카메라)를 향한 3/4 정면 */
       }
       a.yaw = a.home.yaw; a.yawT = a.home.yaw;
     });
@@ -3770,36 +3771,89 @@ const Battle3D = {
   /* ---------- 상태 시각화(3D) ---------- */
   buildStatusFx(a) {
     const G = new THREE.Group(); a.root.add(G); a.fxG = G;
-    /* 결빙: 반투명 푸른 얼음 결정이 몸을 감싼다 */
+    /* ── v1.3.2 빙결(원작 《음양사》 고증): 발밑 서리 안개 원반 위로 비대칭 뾰족 얼음 결정이 솟아오른다 ──
+       반투명 청록빛 얼음 기둥 여러 개가 몸을 둘러싸고, 흰-청 하이라이트 모서리(EdgesGeometry)로 또렷하게 번쩍인다 */
     const ice = new THREE.Group(); ice.visible = false; G.add(ice);
-    const cg = new THREE.CylinderGeometry(0.46, 0.56, 1.86, 6, 1, true);
-    const cmat = new THREE.MeshBasicMaterial({ color: 0xa9dcff, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-    const shell = new THREE.Mesh(cg, cmat); shell.position.y = 0.95; ice.add(shell);
-    const shardGeo = new THREE.OctahedronGeometry(0.17, 0);
-    const shardMat = new THREE.MeshBasicMaterial({ color: 0xd2f0ff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false });
-    [[0.42, 0.35, 0.2, 0.35], [-0.4, 0.5, -0.25, -0.5], [0.18, 0.42, 0.46, 0.2], [-0.2, 0.38, -0.44, -0.25], [0.36, 0.72, -0.3, 0.55], [-0.34, 0.3, 0.34, -0.4]].forEach(([x, y, z, rz]) => {
-      const m = new THREE.Mesh(shardGeo, shardMat); m.position.set(x, y, z); m.scale.set(0.7, 2.1, 0.7); m.rotation.z = rz; m.rotation.y = rz * 1.7; ice.add(m);
+    /* 부드러운 서리 안개 원형 바닥(2겹) + 서리 고리 */
+    const mstG = new THREE.PlaneGeometry(1.62, 1.62);
+    const mstM = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0xbfe8ff, transparent: true, opacity: 0.66, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const iceMist = new THREE.Mesh(mstG, mstM); iceMist.rotation.x = -Math.PI / 2; iceMist.position.y = 0.028; ice.add(iceMist);
+    const mstG2 = new THREE.PlaneGeometry(1.0, 1.0);
+    const mstM2 = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0xf4fcff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const iceMist2 = new THREE.Mesh(mstG2, mstM2); iceMist2.rotation.x = -Math.PI / 2; iceMist2.position.y = 0.034; ice.add(iceMist2);
+    const iceRingG = new THREE.RingGeometry(0.36, 0.42, 26);
+    const iceRingM = new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const iceRing = new THREE.Mesh(iceRingG, iceRingM); iceRing.rotation.x = -Math.PI / 2; iceRing.position.y = 0.03; ice.add(iceRing);
+    /* 캐릭터에 감도는 냉기 아우라 (가산 혼합 청록 빛살) */
+    const auraG = new THREE.PlaneGeometry(1.28, 1.95);
+    const auraM = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0x4fb6ff, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
+    const aura = new THREE.Mesh(auraG, auraM); aura.position.y = 0.98; ice.add(aura);
+    /* 비대칭으로 솟아오른 뾰족 얼음 결정들 — 5각 뿔대(위로 뾰족) + 흰-청 모서리 라인 */
+    const crysGeo = new THREE.ConeGeometry(0.155, 1, 5, 1); crysGeo.translate(0, 0.5, 0);
+    const crysEdge = new THREE.EdgesGeometry(crysGeo);
+    const crysM1 = new THREE.MeshBasicMaterial({ color: 0x63c8ff, transparent: true, opacity: 0.52, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const crysM2 = new THREE.MeshBasicMaterial({ color: 0xbdeaff, transparent: true, opacity: 0.34, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const edgeM = new THREE.LineBasicMaterial({ color: 0xf4feff, transparent: true, opacity: 0.95, toneMapped: false });
+    /* [각도, 반지름, 높이, 굵기, 기울기x, 기울기z] — 높이·굵기를 일부러 제각각(비대칭)으로 */
+    const crysSpec = [
+      [0.15, 0.34, 1.90, 0.86, 0.05, 0.03],
+      [0.95, 0.45, 1.34, 0.96, 0.20, -0.15],
+      [1.75, 0.50, 0.78, 1.08, 0.30, 0.10],
+      [2.55, 0.37, 1.58, 0.88, 0.12, 0.18],
+      [3.35, 0.47, 1.06, 0.94, 0.24, -0.22],
+      [4.15, 0.40, 1.72, 0.82, 0.08, 0.20],
+      [4.95, 0.50, 0.60, 1.12, 0.32, -0.08],
+      [5.65, 0.33, 1.24, 0.90, 0.16, 0.12],
+      [1.30, 0.20, 0.52, 0.78, 0.42, 0.30],
+      [2.10, 0.24, 0.44, 0.72, 0.40, -0.34]
+    ];
+    const crysShards = [];
+    crysSpec.forEach(([ang, rr, hh, ww, tx2, tz2], i) => {
+      const g = new THREE.Group();
+      g.position.set(Math.cos(ang) * rr, 0, Math.sin(ang) * rr);
+      g.rotation.order = 'YXZ'; g.rotation.set(tz2, ang * 1.3, tx2);
+      const m = new THREE.Mesh(crysGeo, i % 3 === 0 ? crysM2 : crysM1); m.scale.set(ww, hh, ww); g.add(m);
+      const e = new THREE.LineSegments(crysEdge, edgeM); e.scale.set(ww * 1.012, hh * 1.004, ww * 1.012); g.add(e);
+      ice.add(g); crysShards.push(g);
     });
-    const N = 16, pos = new Float32Array(N * 3), sp = [];
-    for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-0.52, 0.52); pos[i * 3 + 1] = rnd(0, 1.95); pos[i * 3 + 2] = rnd(-0.42, 0.42); sp.push(rnd(0.25, 0.6)); }
+    const N = 18, pos = new Float32Array(N * 3), sp = [];
+    for (let i = 0; i < N; i++) { const an = rnd(0, 6.283), rr = rnd(0.08, 0.54); pos[i * 3] = Math.cos(an) * rr; pos[i * 3 + 1] = rnd(0.05, 1.9); pos[i * 3 + 2] = Math.sin(an) * rr; sp.push(rnd(0.22, 0.55)); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const sm = new THREE.PointsMaterial({ size: 0.055, color: 0xe6f7ff, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, sizeAttenuation: true });
+    const sm = new THREE.PointsMaterial({ size: 0.055, color: 0xeaf9ff, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false, sizeAttenuation: true });
     const frost = new THREE.Points(sg, sm); ice.add(frost);
-    a.ice = { g: ice, pts: sg, sp, shell };
-    a.owned.push(cg, cmat, shardGeo, shardMat, sg, sm);
+    a.ice = { g: ice, pts: sg, sp, mat: crysM1, mat2: crysM2, edge: edgeM, mist: mstM, mist2: mstM2, ringM: iceRingM, aura: auraM, shards: crysShards };
+    a.owned.push(mstG, mstM, mstG2, mstM2, auraG, auraM, iceRingG, iceRingM, crysGeo, crysEdge, crysM1, crysM2, edgeM, sg, sm);
 
-    /* 기절: 머리 위 노란 별 4개 + 링 회전 */
-    const st = new THREE.Group(); st.visible = false; st.position.y = 1.9; G.add(st);
+    /* ── v1.3.2 기절(원작 《음양사》 고증): 머리 위 가느다란 황금 궤도 링 2겹이 서로 반대로 돌고,
+       작고 또렷한 오각 별(노랑-흰 빛)들이 궤도를 따라 매끄럽게 돈다 (+ 머리 흔들림은 updateActor에서) ── */
+    const st = new THREE.Group(); st.visible = false; st.position.y = 2.12; G.add(st);
     const starShape = new THREE.Shape();
-    for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.055 : 0.13; const an = -Math.PI / 2 + i * Math.PI / 5; const x = Math.cos(an) * rr, y = Math.sin(an) * rr; if (i === 0) starShape.moveTo(x, y); else starShape.lineTo(x, y); }
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? 0.046 : 0.112; const an = -Math.PI / 2 + i * Math.PI / 5; const x = Math.cos(an) * rr, y = Math.sin(an) * rr; if (i === 0) starShape.moveTo(x, y); else starShape.lineTo(x, y); }
     starShape.closePath();
     const starGeo = new THREE.ShapeGeometry(starShape);
-    const starMat = new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide, toneMapped: false });
-    const stars = [];
-    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(starGeo, starMat); const an = i * Math.PI / 2 + 0.4; m.position.set(Math.cos(an) * 0.44, 0, Math.sin(an) * 0.44); m.scale.setScalar(1.4); stars.push(m); st.add(m); }
-    const tg = new THREE.TorusGeometry(0.44, 0.014, 6, 22); const tm = new THREE.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.75, toneMapped: false });
-    const tring = new THREE.Mesh(tg, tm); tring.rotation.x = Math.PI / 2; st.add(tring);
-    a.star = { g: st, stars }; a.owned.push(starGeo, starMat, tg, tm);
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, side: THREE.DoubleSide, toneMapped: false });
+    const starGlowGeo = new THREE.PlaneGeometry(0.30, 0.30);
+    const starGlowMat = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0xffdf66, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const mkOrbit = (R, tube, tiltX, tiltZ, nStars) => {
+      const tilt = new THREE.Group(); tilt.rotation.set(tiltX, 0, tiltZ); st.add(tilt);
+      const spin = new THREE.Group(); tilt.add(spin);
+      const tg = new THREE.TorusGeometry(R, tube, 6, 34);
+      const tm = new THREE.MeshBasicMaterial({ color: 0xffd65a, transparent: true, opacity: 0.9, toneMapped: false });
+      const ring = new THREE.Mesh(tg, tm); ring.rotation.x = Math.PI / 2; spin.add(ring);
+      const holders = [];
+      for (let i = 0; i < nStars; i++) {
+        const an = i * (Math.PI * 2 / nStars) + 0.35;
+        const holder = new THREE.Group(); holder.position.set(Math.cos(an) * R, 0, Math.sin(an) * R); spin.add(holder);
+        const glow = new THREE.Mesh(starGlowGeo, starGlowMat); holder.add(glow);
+        const s = new THREE.Mesh(starGeo, starMat); s.position.z = 0.001; holder.add(s);
+        holders.push(holder);
+      }
+      a.owned.push(tg, tm);
+      return { tilt, spin, ring, holders };
+    };
+    const orb1 = mkOrbit(0.37, 0.011, 0.20, 0.0, 4);
+    const orb2 = mkOrbit(0.27, 0.009, -0.22, 0.30, 3);
+    a.star = { g: st, orb1, orb2 }; a.owned.push(starGeo, starMat, starGlowGeo, starGlowMat);
 
     /* 바닥 링: 버프(금) / 디버프(주홍·보라) */
     const ringGeo = new THREE.RingGeometry(0.46, 0.54, 28);
@@ -3830,7 +3884,7 @@ const Battle3D = {
     a.owned.push(bg2, bm2);
 
     /* 시전 링 펄스 */
-    const crg = new THREE.RingGeometry(0.42, 0.52, 32);
+    const crg = new THREE.RingGeometry(0.44, 0.50, 40);
     const crm = new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const cr = new THREE.Mesh(crg, crm); cr.rotation.x = -Math.PI / 2; cr.position.y = 0.03; cr.visible = false; G.add(cr);
     a.castRing = { m: cr, mat: crm, t: 0 }; a.owned.push(crg, crm);
@@ -3973,7 +4027,7 @@ const Battle3D = {
     if (a.hitT > 0) boost = Math.max(boost, 0.5);
     if (frozen !== a.frozen || a.tintApplied === undefined || Math.abs(boost - (a.curBoost === undefined ? -1 : a.curBoost)) > 0.02) {
       a.frozen = frozen; a.curBoost = boost; a.tintApplied = true;
-      const th = frozen ? 0x9fd0ff : a.baseTint;
+      const th = frozen ? 0x6fb6ff : a.baseTint;
       const r0 = (th >> 16) & 255, g0 = (th >> 8) & 255, b0 = th & 255;
       const col = (Math.round(r0 + (255 - r0) * boost) << 16) | (Math.round(g0 + (255 - g0) * boost) << 8) | Math.round(b0 + (255 - b0) * boost);
       for (const m of a.mats) m.color.setHex(col);
@@ -4052,8 +4106,8 @@ const Battle3D = {
     root.rotation.set(pitch, yaw + spinYaw + twist, roll);
     root.position.set(a.wx + fx * (push - kb), y, a.wz + fz * (push - kb));
 
-    /* 8) 믹서 */
-    a.mixer.timeScale = (B && B.fast) ? 2 : 1;
+    /* 8) 믹서 (빙결 중에는 캐릭터 애니메이션을 그 자리에 얼려 멈춘다) */
+    a.mixer.timeScale = frozen ? 0 : ((B && B.fast) ? 2 : 1);
     a.mixer.update(sec);
 
     /* 9) 프롭 */
@@ -4072,15 +4126,27 @@ const Battle3D = {
     if (a.ice) {
       a.ice.g.visible = frozen;
       if (frozen) {
+        /* 서리 입자가 얼음 결정 틈에서 천천히 떠오른다 */
         const arr = a.ice.pts.attributes.position.array;
-        for (let i = 0; i < a.ice.sp.length; i++) { arr[i * 3 + 1] -= a.ice.sp[i] * sec; if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 1.95; }
+        for (let i = 0; i < a.ice.sp.length; i++) { arr[i * 3 + 1] += a.ice.sp[i] * sec * 0.5; if (arr[i * 3 + 1] > 2.0) arr[i * 3 + 1] = 0.04; }
         a.ice.pts.attributes.position.needsUpdate = true;
-        a.ice.shell.rotation.y += sec * 0.2;
+        /* 얼음 결정은 고정 — 표면 하이라이트만 은은하게 숨 쉰다 */
+        const pl = 0.5 + 0.5 * Math.sin(t * 0.0035 + a.phase);
+        a.ice.mat.opacity = 0.44 + pl * 0.10; a.ice.mat2.opacity = 0.30 + pl * 0.10;
+        a.ice.edge.opacity = 0.78 + pl * 0.20;
+        a.ice.mist.opacity = 0.52 + pl * 0.16; a.ice.ringM.opacity = 0.36 + pl * 0.22; a.ice.aura.opacity = 0.26 + pl * 0.14;
       }
     }
     if (a.star) {
       a.star.g.visible = stunned;
-      if (stunned) { a.star.g.rotation.y += sec * 3.4; a.star.stars.forEach((s, i) => { s.rotation.z += sec * 2.2; s.position.y = Math.sin(t * 0.006 + i) * 0.03; }); }
+      if (stunned) {
+        a.star.g.position.y = 2.12 + Math.sin(t * 0.006) * 0.025;
+        a.star.orb1.spin.rotation.y += sec * 4.2;
+        a.star.orb2.spin.rotation.y -= sec * 5.6;
+        const camP = this.camera.position;
+        a.star.orb1.holders.forEach(h => h.lookAt(camP));
+        a.star.orb2.holders.forEach(h => h.lookAt(camP));
+      }
     }
     const buffed = has('atkUp') || has('defUp') || has('spdUp');
     const debuffed = has('weak') || has('defDown') || has('atkDown') || has('poison');
@@ -4100,7 +4166,7 @@ const Battle3D = {
     } else a.burst.pts.visible = false;
     if (a.castRing.m.visible) {
       a.castRing.t += dt; const ck = Math.min(1, a.castRing.t / (760 / SPEED()));
-      const sc2 = 0.8 + ck * 2.4; a.castRing.m.scale.set(sc2, sc2, sc2); a.castRing.mat.opacity = (1 - ck) * 0.85;
+      const sc2 = 0.85 + ck * 0.75; a.castRing.m.scale.set(sc2, sc2, sc2); a.castRing.mat.opacity = (1 - ck) * 0.7;
       if (ck >= 1) a.castRing.m.visible = false;
     }
     /* 12) 설녀 발밑 서리 궤적 */

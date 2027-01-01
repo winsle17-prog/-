@@ -1649,3 +1649,30 @@ body{font-family:var(--sans);font-weight:400;}
 .bt-actor{top:52px; width:158px; height:204px;}
 .bt-actor-art img{max-height:204px; max-width:158px;}
 .bt-actor-info{top:calc(100% - 2px);}
+
+/* =====================================================================
+   ★ v1.3.2 — 적 진형 길목 배치 · 컴팩트 스킬 이름 배지 · 빙결/기절 표식
+   ===================================================================== */
+/* 1) 컴팩트 스킬 이름 배지 (2D 컷인 일러스트·전폭 띠 대체) — 상단 중앙, 3D 전투를 가리지 않는다 */
+.skill-badge{position:absolute;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:7px 32px 8px 24px;border-radius:999px;pointer-events:none;z-index:20;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(16,12,28,.74),rgba(8,7,18,.62));border:1px solid rgba(255,214,140,.6);
+  box-shadow:0 0 0 1px rgba(20,14,10,.55),0 8px 22px rgba(0,0,0,.55),0 0 28px rgba(255,190,90,.25),inset 0 1px 0 rgba(255,236,190,.2);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  animation:skillBadge 1.3s cubic-bezier(.16,.84,.28,1) forwards;}
+.skill-badge b{font-family:var(--serif);font-weight:700;font-size:36px;line-height:1.08;letter-spacing:7px;color:#fff5e0;text-shadow:0 0 16px rgba(255,196,110,.72),0 2px 6px rgba(0,0,0,.92);padding-left:6px;}
+.skill-badge .sb-tag{padding:2px 10px 2px 12px;border-radius:8px;font-family:var(--serif);font-size:13px;letter-spacing:4px;color:#ffe2a8;background:rgba(12,9,22,.5);border:1px solid rgba(255,214,140,.45);}
+.skill-badge.ult{border-color:rgba(255,226,150,.85);box-shadow:0 0 0 1px rgba(40,16,8,.55),0 8px 22px rgba(0,0,0,.55),0 0 32px rgba(255,150,70,.45),inset 0 1px 0 rgba(255,236,190,.24);}
+.skill-badge.ult b{color:#fff2d8;text-shadow:0 0 18px rgba(255,150,70,.85),0 2px 6px rgba(0,0,0,.92);}
+@keyframes skillBadge{
+  0%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.94);}
+  12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}
+  78%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}
+  100%{opacity:0;transform:translateX(-50%) translateY(-6px) scale(.98);}
+}
+/* 2) 머리 위 체력바 옆 작은 빨간 눈꽃 표식 (빙결 상태) */
+.uslot .u-plate .u-snow{position:absolute;left:-17px;top:-9px;width:15px;height:15px;display:block;color:#ff4b4f;opacity:0;transform:scale(.4) rotate(-25deg);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:7;
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,70,70,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.9));}
+.uslot .u-plate .u-snow svg{display:block;width:100%;height:100%;}
+.uslot .unit.frozen .u-plate .u-snow{opacity:1;transform:scale(1) rotate(0deg);}
+/* 3) v1.3.2: 컷인 띠·일러스트는 더 이상 쓰지 않음 (혹시 남아도 3D를 가리지 않게) */
+.cutin{display:none !important;}
