@@ -218,6 +218,14 @@
     <section id="scr-battle" class="screen">
       <div class="bt-bg" id="btBg"></div>
       <div class="bt-shade"></div>
+      <div class="bt-amb" id="btAmb" aria-hidden="true">
+        <div class="amb-fog amb-fog-top"></div>
+        <div class="amb-fog amb-fog-ground"></div>
+        <div class="amb-fog amb-fog-edge"></div>
+        <div class="amb-lantern amb-lan-l" style="left:684px;top:204px"></div>
+        <div class="amb-lantern amb-lan-r" style="left:964px;top:213px"></div>
+      </div>
+      <canvas id="battleAmbCanvas" class="battleamb" width="1280" height="720"></canvas>
       <canvas id="battle3dCanvas" class="battle3d" width="1280" height="720"></canvas>
       <div class="bt-top">
         <button class="btn-back small" id="btnBattleExit">✕ 퇴장</button>

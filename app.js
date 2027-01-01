@@ -707,6 +707,8 @@ function showScreen(name) {
   $$('.screen').forEach(s => s.classList.remove('active'));
   const el = $('#scr-' + name); if (el) el.classList.add('active');
   curScreen = name;
+  /* v1.3 살아있는 전투 배경(안개·등롱·영불) — 전투 화면일 때만 가동 */
+  if (window.BattleAmbient) { if (name === 'battle') BattleAmbient.start(); else BattleAmbient.stop(); }
   if (name === 'title') return;
   if (name !== 'battle') BGM.play(bgmForCourtyard());
   if (name === 'courtyard') enterCourtyard();
@@ -3985,6 +3987,102 @@ window.Battle3D = Battle3D;
 window.Seimei3D = Battle3D;   /* v1.2 호환 별칭 */
 
 /* =====================================================================
+   12.5 BattleAmbient — v1.3 살아있는 배경
+        · CSS: 토리이 뒤·돌마당 가장자리 안개 띠가 천천히 미끄러짐, 두 돌등롱 불빛이 숨 쉬듯 흔들림
+        · 캔버스: 영불 5 · 반딧불 9 · 밤 먼지 22 · 안개 덩어리 7 이 실시간으로 떠다님
+   ===================================================================== */
+const BattleAmbient = {
+  canvas: null, ctx: null, raf: 0, lastT: 0, t: 0, active: false, inited: false,
+  sprites: null, wisps: [], flies: [], dust: [], fogs: [],
+  init() {
+    if (this.inited) return true;
+    const c = document.getElementById('battleAmbCanvas'); if (!c) return false;
+    this.canvas = c; this.ctx = c.getContext('2d'); if (!this.ctx) return false;
+    const mk = (r, g, b) => {
+      const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d');
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+      gr.addColorStop(0.28, 'rgba(' + r + ',' + g + ',' + b + ',.55)');
+      gr.addColorStop(0.62, 'rgba(' + r + ',' + g + ',' + b + ',.16)');
+      gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return s;
+    };
+    this.sprites = { cool: mk(204, 240, 255), warm: mk(255, 232, 176) };
+    for (let i = 0; i < 5; i++) this.wisps.push({ x: rnd(120, 1160), y: rnd(330, 640), vx: rnd(-9, 9), vy: rnd(-3, 3), r: rnd(15, 26), ph: rnd(0, 6.28), sp: rnd(.5, .95), life: rnd(6, 12), age: rnd(0, 8), warm: i % 3 === 0 });
+    for (let i = 0; i < 9; i++) this.flies.push({ x: rnd(70, 1210), y: rnd(280, 660), r: rnd(2.0, 3.4), ph: rnd(0, 6.28), sp: rnd(.35, .75), drift: rnd(.6, 1.3), life: rnd(7, 14), age: rnd(0, 10), warm: i % 4 === 0 });
+    for (let i = 0; i < 22; i++) this.dust.push({ x: rnd(20, 1260), y: rnd(240, 700), r: rnd(.7, 1.7), vx: rnd(-4, 4), vy: rnd(-5, -1.2), ph: rnd(0, 6.28), sp: rnd(.8, 1.8) });
+    for (let i = 0; i < 7; i++) {
+      const gnd = i < 4;
+      this.fogs.push({ gnd, x: rnd(-150, 1150), y: gnd ? rnd(520, 660) : rnd(170, 320), rx: gnd ? rnd(190, 320) : rnd(170, 280), ry: gnd ? rnd(40, 70) : rnd(34, 58), vx: gnd ? rnd(4, 9) : rnd(2.5, 6), op: gnd ? rnd(.10, .17) : rnd(.08, .15), ph: rnd(0, 6.28) });
+    }
+    this.inited = true; return true;
+  },
+  start() {
+    if (this.active) return;
+    if (!this.init()) return;
+    this.active = true; this.lastT = performance.now();
+    if (!this.raf) this.raf = requestAnimationFrame((t) => this.loop(t));
+  },
+  stop() { this.active = false; if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; } if (this.ctx) this.ctx.clearRect(0, 0, 1280, 720); },
+  loop(t) {
+    if (!this.active) { this.raf = 0; return; }
+    if (curScreen !== 'battle') { this.stop(); return; }
+    const dt = Math.min(50, t - this.lastT); this.lastT = t; this.t += dt;
+    this.draw(dt / 1000, this.t);
+    this.raf = requestAnimationFrame((tt) => this.loop(tt));
+  },
+  draw(dtS, t) {
+    const c = this.ctx; c.clearRect(0, 0, 1280, 720);
+    /* 안개 덩어리 — 천천히 흐르며 가장자리에서 사라지고 다시 나타남 */
+    for (const f of this.fogs) {
+      f.x += f.vx * dtS; if (f.x > 1280 + f.rx) f.x = -f.rx;
+      const a = f.op * (0.78 + 0.22 * Math.sin(t * 0.00022 + f.ph));
+      c.save(); c.translate(f.x, f.y + Math.sin(t * 0.00035 + f.ph) * 6); c.scale(1, f.ry / f.rx);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, f.rx);
+      g.addColorStop(0, 'rgba(186,224,236,' + a.toFixed(3) + ')'); g.addColorStop(0.55, 'rgba(168,214,232,' + (a * 0.55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(160,208,230,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, f.rx, 0, 6.283); c.fill(); c.restore();
+    }
+    /* 밤 먼지 — 아주 작고 느리게 떠오르며 반짝 */
+    for (const p of this.dust) {
+      p.x += (p.vx + Math.sin(t * 0.0006 + p.ph) * 3) * dtS; p.y += p.vy * dtS;
+      if (p.y < 220) { p.y = rnd(640, 710); p.x = rnd(20, 1260); }
+      if (p.x < 0) p.x = 1270; if (p.x > 1280) p.x = 10;
+      const a = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.0011 * p.sp + p.ph));
+      c.globalAlpha = a; c.drawImage(this.sprites.cool, p.x - p.r * 3, p.y - p.r * 3, p.r * 6, p.r * 6);
+    }
+    c.globalAlpha = 1;
+    /* 영불 — 느리게 메어다니며 부드럽게 피고 짐 */
+    for (const w of this.wisps) {
+      w.age += dtS; if (w.age > w.life) { w.age = 0; w.life = rnd(7, 13); w.x = rnd(120, 1160); w.y = rnd(330, 640); w.vx = rnd(-9, 9); w.vy = rnd(-3, 3); }
+      w.x += (w.vx + Math.sin(t * 0.00045 * w.sp + w.ph) * 10) * dtS;
+      w.y += (w.vy + Math.cos(t * 0.0006 * w.sp + w.ph * 1.7) * 7) * dtS;
+      if (w.x < 60) w.vx = Math.abs(w.vx); if (w.x > 1220) w.vx = -Math.abs(w.vx);
+      if (w.y < 300) w.vy = Math.abs(w.vy); if (w.y > 665) w.vy = -Math.abs(w.vy);
+      const lk = w.age / w.life; const env = Math.min(1, lk * 4) * Math.min(1, (1 - lk) * 4);
+      const a = Math.max(0, env * (0.62 + 0.3 * Math.sin(t * 0.002 * w.sp + w.ph)));
+      if (a <= 0.01) continue;
+      const spr = w.warm ? this.sprites.warm : this.sprites.cool;
+      c.globalAlpha = a * 0.85; c.drawImage(spr, w.x - w.r, w.y - w.r, w.r * 2, w.r * 2);
+      c.globalAlpha = a; c.drawImage(spr, w.x - w.r * 0.34, w.y - w.r * 0.34, w.r * 0.68, w.r * 0.68);
+    }
+    c.globalAlpha = 1;
+    /* 반딧불 — 가볍게 떠다니며 반짝 */
+    for (const f of this.flies) {
+      f.age += dtS; if (f.age > f.life) { f.age = 0; f.life = rnd(8, 14); f.x = rnd(70, 1210); f.y = rnd(280, 660); }
+      f.x += (Math.sin(t * 0.001 * f.sp + f.ph) * 14 * f.drift + Math.cos(t * 0.00037 + f.ph) * 6) * dtS;
+      f.y += (Math.cos(t * 0.0009 * f.sp + f.ph * 1.3) * 9 * f.drift - 1.4) * dtS;
+      if (f.y < 250) f.y = 660; if (f.x < 40) f.x = 1240; if (f.x > 1240) f.x = 40;
+      const lk = f.age / f.life; const env = Math.min(1, lk * 5) * Math.min(1, (1 - lk) * 5);
+      const tw = 0.55 + 0.45 * Math.sin(t * 0.0042 * f.sp + f.ph * 3);
+      const a = Math.max(0, env * tw * 0.85);
+      c.globalAlpha = a; c.drawImage(f.warm ? this.sprites.warm : this.sprites.cool, f.x - f.r * 3, f.y - f.r * 3, f.r * 6, f.r * 6);
+    }
+    c.globalAlpha = 1;
+  }
+};
+window.BattleAmbient = BattleAmbient;
+
+/* =====================================================================
    13. 간편 로그인 + INIT
    ===================================================================== */
 const PROF_NOOP = 0;
@@ -4162,7 +4260,7 @@ function init() {
     CHARS, ENEMIES, CHAPTERS, SKINS, SKIN_LIST, STORY, SOULS, BGM, SFX, VFX, pan, RAR_COLOR, TITLES,
     openExplore, openSummon, openPanel, openRanking, openProfile, startBattle, tryEnterStage, doSummon, playSummonCinematic,
     applySkin, updateRes, showScreen, enterGame, logoutToTitle, renderExplore, renderPanel, renderRanking, renderCast, renderBubbles,
-    saveNow, setDockOpen, skinUnlocked, unlockSkin, skillIconFor, Seimei3D, Battle3D, getB: () => B,
+    saveNow, setDockOpen, skinUnlocked, unlockSkin, skillIconFor, Seimei3D, Battle3D, BattleAmbient, getB: () => B,
     dbgDraw: () => ({ drawnLen, drawEnergy, amuletDone, strokes: strokes.length, chain: vertexChain.length }),
     dbg: { tryStatus, onUnitDamaged, applyDamage, calcDamage, addStatus, hasStatus, refreshUnit, renderDokko, VFX, startKO, hitImpact, popText }
   };

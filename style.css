@@ -1470,3 +1470,45 @@ body{font-family:var(--sans);font-weight:400;}
 .bt-dokko .dk-sock.on{box-shadow:inset 0 1px 2px rgba(0,0,0,.65),inset 0 0 6px rgba(90,200,255,.35),0 0 10px rgba(72,186,244,.45);}
 .bt-dokko .dk-sock.on::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,rgba(110,214,255,.28) 0%,rgba(110,214,255,0) 70%);pointer-events:none;}
 .bt-dokko .dk-socks{gap:6px;}
+
+/* =====================================================================
+   v1.3 살아있는 배경(환경 앰비언트) — 안개 띠 · 등롱 불빛 · 영불/반딧불
+   ===================================================================== */
+#scr-battle .bt-bg{z-index:0;}
+#scr-battle .bt-shade{z-index:1;}
+#scr-battle .bt-amb{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
+#battleAmbCanvas.battleamb{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:2;pointer-events:none;display:block;}
+#battle3dCanvas.battle3d{z-index:3;}
+/* 1) 안개 띠: 토리이 뒤편 + 돌마당 바깥 가장자리를 천천히 미끄러진다 */
+.amb-fog{position:absolute;pointer-events:none;will-change:transform,opacity;}
+.amb-fog-top{left:-28%;top:120px;width:156%;height:250px;filter:blur(15px);opacity:.85;
+  background:radial-gradient(ellipse 34% 52% at 26% 52%,rgba(176,216,222,.26) 0%,rgba(176,216,222,0) 68%),
+             radial-gradient(ellipse 30% 46% at 58% 44%,rgba(158,206,224,.22) 0%,rgba(158,206,224,0) 66%),
+             radial-gradient(ellipse 30% 50% at 84% 58%,rgba(170,214,228,.2) 0%,rgba(170,214,228,0) 68%);
+  animation:ambFogA 48s ease-in-out infinite alternate;}
+.amb-fog-ground{left:-24%;top:430px;width:148%;height:300px;filter:blur(17px);opacity:.9;
+  background:radial-gradient(ellipse 36% 48% at 30% 62%,rgba(182,222,236,.19) 0%,rgba(182,222,236,0) 64%),
+             radial-gradient(ellipse 32% 44% at 66% 56%,rgba(152,206,228,.17) 0%,rgba(152,206,228,0) 62%),
+             radial-gradient(ellipse 30% 42% at 92% 66%,rgba(176,218,232,.15) 0%,rgba(176,218,232,0) 64%);
+  animation:ambFogB 60s ease-in-out infinite alternate;}
+.amb-fog-edge{left:-20%;top:560px;width:140%;height:180px;filter:blur(14px);opacity:.8;
+  background:radial-gradient(ellipse 40% 55% at 20% 60%,rgba(190,226,238,.16) 0%,rgba(190,226,238,0) 66%),
+             radial-gradient(ellipse 36% 50% at 72% 55%,rgba(170,216,234,.14) 0%,rgba(170,216,234,0) 64%);
+  animation:ambFogC 40s ease-in-out infinite alternate;}
+@keyframes ambFogA{0%{transform:translate3d(-2.4%,0,0) scaleY(1);opacity:.72;}50%{opacity:.95;}100%{transform:translate3d(2.6%,-6px,0) scaleY(1.06);opacity:.8;}}
+@keyframes ambFogB{0%{transform:translate3d(2.2%,0,0) scaleY(1.02);opacity:.78;}50%{opacity:1;}100%{transform:translate3d(-2.8%,4px,0) scaleY(.96);opacity:.86;}}
+@keyframes ambFogC{0%{transform:translate3d(-2%,2px,0);opacity:.62;}50%{opacity:.86;}100%{transform:translate3d(2.4%,-3px,0);opacity:.7;}}
+
+/* 2) 등롱 불빛: 두 돌등롱 위에서 은은하게 숨 쉬며 흔들림(따뜻한 가산 광휘) */
+.amb-lantern{position:absolute;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;filter:blur(2px);will-change:opacity,transform;
+  background:radial-gradient(circle,rgba(255,214,140,.52) 0%,rgba(255,186,96,.26) 26%,rgba(255,150,62,.10) 52%,rgba(255,140,50,0) 74%);
+  animation:ambLanA 5.4s ease-in-out infinite;}
+.amb-lantern::after{content:"";position:absolute;inset:32%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,246,214,.95) 0%,rgba(255,208,128,.6) 42%,rgba(255,160,70,0) 78%);
+  animation:ambLanB 2.6s ease-in-out infinite;}
+.amb-lan-l{animation-delay:-.4s;}.amb-lan-l::after{animation-delay:-.9s;}
+.amb-lan-r{animation-delay:-2.7s;}.amb-lan-r::after{animation-delay:-.2s;}
+@keyframes ambLanA{0%{opacity:.62;transform:scale(1);}18%{opacity:.86;transform:scale(1.05);}37%{opacity:.7;transform:scale(.98);}56%{opacity:.95;transform:scale(1.07);}74%{opacity:.68;transform:scale(1);}88%{opacity:.88;transform:scale(1.04);}100%{opacity:.66;transform:scale(1);}}
+@keyframes ambLanB{0%{opacity:.6;transform:scale(.96);}22%{opacity:.95;transform:scale(1.06);}44%{opacity:.7;transform:scale(.98);}63%{opacity:1;transform:scale(1.08);}82%{opacity:.64;transform:scale(.95);}100%{opacity:.8;transform:scale(1);}}
+/* 등롱 광휘 살짝 차분하게(등롱 윤곽이 보이도록) */
+.amb-lantern{width:150px;height:150px;margin:-75px 0 0 -75px;background:radial-gradient(circle,rgba(255,214,140,.44) 0%,rgba(255,188,100,.22) 26%,rgba(255,152,64,.08) 52%,rgba(255,140,50,0) 74%);}
