@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a17">
-<title>도담록 · 달빛의 뜰</title>
+<title>도담록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,33 +32,34 @@
               <span class="pf-lv" id="pfLv">Lv.1</span>
               <span class="pf-expbar"><i id="pfExpFill"></i></span>
             </div>
-            <div class="pf-name" id="pfName">백월의 시라</div>
+            <div class="pf-name" id="pfName">세이메이</div>
           </div>
-          <button class="pf-skin" id="btnSkinQuick">🎨 뜰 스킨</button>
+          <button class="pf-skin" id="btnSkinQuick">마을 스킨</button>
         </div>
 
         <!-- top right : resources -->
         <div class="cy-res">
           <div class="res-chip" id="chipGold" title="금화"><span class="res-ic ic-gold">◈</span><b id="valGold">20,000</b></div>
           <div class="res-chip" id="chipJade" title="곡옥"><span class="res-ic ic-jade">◆</span><b id="valJade">300</b></div>
-          <div class="res-chip" id="chipSushi" title="초밥(기력)"><span class="res-ic ic-sushi">🍣</span><b id="valSushi">100/100</b></div>
-          <button class="res-btn" id="btnMail" title="우편함"><span>✉</span><i class="dot" id="mailDot"></i></button>
-          <button class="res-btn" id="btnSound" title="사운드"><span id="soundIcon">🔊</span></button>
-          <button class="res-btn" id="btnSettings" title="설정"><span>⚙</span></button>
+          <div class="res-chip" id="chipSushi" title="초밥(기력)"><span class="res-ic ic-sushi">力</span><b id="valSushi">100/100</b></div>
+          <button class="res-btn" id="btnRank" title="퇴마 서열표" aria-label="퇴마 서열표"><span class="ic-rank">序</span></button>
+          <button class="res-btn" id="btnMail" title="우편함" aria-label="우편함"><span class="ic-glyph">書</span><i class="dot" id="mailDot"></i></button>
+          <button class="res-btn" id="btnSound" title="사운드" aria-label="사운드"><span id="soundIcon" class="snd-on">♪</span></button>
+          <button class="res-btn" id="btnSettings" title="설정" aria-label="설정"><span class="ic-glyph">設</span></button>
         </div>
 
-        <!-- hotspots -->
-        <button class="hotspot hs-explore" id="hsExplore" aria-label="탐험">
+        <!-- hotspots: 여정(붉은 토리이 문 = 마을 출구) · 마을(나무 팻말) · 소환(우측 등불) -->
+        <button class="hotspot hs-journey" id="hsExplore" aria-label="여정">
           <span class="hs-ring"></span>
-          <span class="hs-tag">⚔ 탐험</span>
+          <span class="hs-tag">여정</span>
         </button>
         <button class="hotspot hs-village" id="hsVillage" aria-label="마을">
           <span class="hs-ring"></span>
-          <span class="hs-tag">🏮 마을</span>
+          <span class="hs-tag">마을</span>
         </button>
         <button class="hotspot hs-summon" id="hsSummon" aria-label="소환">
           <span class="hs-ring"></span>
-          <span class="hs-tag">✦ 소환</span>
+          <span class="hs-tag">소환</span>
         </button>
 
         <!-- character speech bubbles -->
@@ -64,31 +68,143 @@
         <!-- title ornament -->
         <div class="cy-logo">
           <span class="logo-small">달빛 아래, 백귀의 기록</span>
-          <span class="logo-big">도담록 <em>달빛의 뜰</em></span>
+          <span class="logo-big">도담록</span>
         </div>
       </div>
 
-      <!-- bottom dock -->
-      <nav class="dock" id="dock">
-        <button class="dock-btn" data-tab="codex"><span class="dk-ic">📖</span><span class="dk-lb">도감</span></button>
-        <button class="dock-btn" data-tab="party"><span class="dk-ic">⚔</span><span class="dk-lb">파티</span></button>
-        <button class="dock-btn" data-tab="guild"><span class="dk-ic">⛩</span><span class="dk-lb">길드</span></button>
-        <button class="dock-btn" data-tab="shop"><span class="dk-ic">🏪</span><span class="dk-lb">상점</span></button>
-        <button class="dock-btn" data-tab="quest"><span class="dk-ic">📜</span><span class="dk-lb">임무</span></button>
-        <button class="dock-btn" data-tab="friends"><span class="dk-ic">👥</span><span class="dk-lb">친구</span></button>
-        <button class="dock-btn" data-tab="spells"><span class="dk-ic">☯</span><span class="dk-lb">음양술</span></button>
-        <button class="dock-btn" data-tab="roster"><span class="dk-ic">👹</span><span class="dk-lb">식신록</span></button>
-      </nav>
+      <!-- bottom : folded hanji scroll dock -->
+      <div class="scroll-dock" id="scrollDock">
+        <div class="hanji-panel" id="hanjiPanel">
+          <span class="hd-roll left"></span>
+          <div class="hd-paper">
+            <div class="hd-tabs" id="hdTabs">
+              <button class="hd-tab" data-tab="codex" aria-label="도감">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="9" y="21" width="30" height="17" rx="3" fill="#f3e7cc" stroke="#6b4b2a" stroke-width="1.6"/>
+                  <rect x="7" y="19" width="6" height="21" rx="3" fill="#b9843f" stroke="#5c3d1e" stroke-width="1.2"/>
+                  <rect x="35" y="19" width="6" height="21" rx="3" fill="#b9843f" stroke="#5c3d1e" stroke-width="1.2"/>
+                  <path d="M17 30h14M17 34h10" stroke="#8a6a44" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M19 17l4-7 4 7z" fill="#e08a3c" stroke="#7a4418" stroke-width="1.3" stroke-linejoin="round"/>
+                  <path d="M23 10l-2-3 3 1zM23 10l2-3-3 1z" fill="#e08a3c" stroke="#7a4418" stroke-width="1"/>
+                  <path d="M27 17l4-6 3 6z" fill="#e08a3c" stroke="#7a4418" stroke-width="1.3" stroke-linejoin="round"/>
+                  <ellipse cx="23" cy="15.5" rx="4.6" ry="3.6" fill="#f7ead0" stroke="#7a4418" stroke-width="1.1"/>
+                  <circle cx="21.2" cy="15" r=".9" fill="#3a2414"/><circle cx="24.8" cy="15" r=".9" fill="#3a2414"/>
+                </svg></span>
+                <span class="hd-lb">도감</span>
+              </button>
+              <button class="hd-tab" data-tab="party" aria-label="진법">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M24 8c9 0 14 6 14 15 0 9-6 16-14 16S10 32 10 23C10 14 15 8 24 8z" fill="#f6eddb" stroke="#8a3a34" stroke-width="1.7"/>
+                  <path d="M24 8c9 0 14 6 14 15 0 2-.3 4-1 6-2-8-7-12-13-12s-11 4-13 12c-.7-2-1-4-1-6C10 14 15 8 24 8z" fill="#c9483f"/>
+                  <ellipse cx="24" cy="24" rx="8.4" ry="8.8" fill="#f8e3c8" stroke="#8a3a34" stroke-width="1.2"/>
+                  <circle cx="20.6" cy="23.4" r="1.7" fill="#2c2028"/><circle cx="27.4" cy="23.4" r="1.7" fill="#2c2028"/>
+                  <path d="M20.5 28.4c2 1.6 5 1.6 7 0" stroke="#7a3a30" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                  <path d="M14 36c3 2 6 3 10 3s7-1 10-3" stroke="#c9483f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </svg></span>
+                <span class="hd-lb">진법</span>
+              </button>
+              <button class="hd-tab" data-tab="guild" aria-label="음양료">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M9 39h30" stroke="#6b4b2a" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="17" y="26" width="14" height="13" fill="#f3e2c4" stroke="#7a2e28" stroke-width="1.5"/>
+                  <rect x="21" y="30" width="6" height="9" fill="#c9483f" stroke="#6e2420" stroke-width="1"/>
+                  <path d="M11 26l13-8 13 8z" fill="#b43f38" stroke="#6e2420" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M12 17h24M15 14h18" stroke="#c9483f" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M16 17v20M32 17v20" stroke="#c9483f" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="24" cy="33" r="1.6" fill="#e8b24a"/>
+                </svg></span>
+                <span class="hd-lb">음양료</span>
+              </button>
+              <button class="hd-tab" data-tab="shop" aria-label="상점">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M10 20h28l-3 6H13z" fill="#c9483f" stroke="#7a2e28" stroke-width="1.4"/>
+                  <path d="M13 26v12h22V26" fill="#f3e2c4" stroke="#7a2e28" stroke-width="1.5"/>
+                  <rect x="19" y="30" width="10" height="8" fill="#6b4b2a"/>
+                  <path d="M24 4v4" stroke="#7a4418" stroke-width="1.6" stroke-linecap="round"/>
+                  <ellipse cx="24" cy="14" rx="6.5" ry="7.5" fill="#f0a03c" stroke="#8a4a18" stroke-width="1.5"/>
+                  <path d="M17.8 12h12.4M17.6 16h12.8" stroke="#c97a28" stroke-width="1" opacity=".8"/>
+                  <ellipse cx="24" cy="14" rx="2" ry="2.6" fill="#ffe6a8"/>
+                </svg></span>
+                <span class="hd-lb">상점</span>
+              </button>
+              <button class="hd-tab" data-tab="quest" aria-label="의뢰">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="16" y="10" width="18" height="29" rx="2" fill="#f3e7cc" stroke="#6b4b2a" stroke-width="1.5"/>
+                  <rect x="12" y="8" width="26" height="4" rx="2" fill="#b9843f" stroke="#5c3d1e" stroke-width="1.1"/>
+                  <rect x="12" y="37" width="26" height="4" rx="2" fill="#b9843f" stroke="#5c3d1e" stroke-width="1.1"/>
+                  <path d="M22 15v10M26 15v10M21 25l4-3 4 3M22 30h5M22 33h5" stroke="#a8342c" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                  <rect x="29" y="29" width="6" height="6" rx="1" fill="#c9483f"/>
+                </svg></span>
+                <span class="hd-lb">의뢰</span>
+                <i class="hd-badge" id="hdBadge"></i>
+              </button>
+              <button class="hd-tab" data-tab="friends" aria-label="벗">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="18" cy="18" r="7" fill="#f6e6cf" stroke="#7a5a3a" stroke-width="1.4"/>
+                  <path d="M12 30c0-5 2.7-8 6-8s6 3 6 8l-1.5 8h-9z" fill="#5b5a8e" stroke="#3a3960" stroke-width="1.3"/>
+                  <path d="M14 12.5c1.5-2.5 6.5-2.5 8 0" stroke="#3a2a1c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                  <circle cx="31" cy="20" r="6.2" fill="#f8e3c8" stroke="#7a5a3a" stroke-width="1.4"/>
+                  <path d="M26 31c0-4.4 2.3-7 5-7s5 2.6 5 7l-1.2 7h-7.6z" fill="#c9483f" stroke="#7a2e28" stroke-width="1.3"/>
+                  <circle cx="15.8" cy="18" r="1.1" fill="#3a2414"/><circle cx="20.2" cy="18" r="1.1" fill="#3a2414"/>
+                  <circle cx="29.2" cy="20" r="1" fill="#3a2414"/><circle cx="32.8" cy="20" r="1" fill="#3a2414"/>
+                </svg></span>
+                <span class="hd-lb">벗</span>
+              </button>
+              <button class="hd-tab" data-tab="spells" aria-label="음양술">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M14 34L34 12" stroke="#6b4b2a" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M34 12c6 3 7 11 2 16-3 3-8 4-12 2z" fill="#f3e2c4" stroke="#8a5a2a" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M34 12c3 5 3 11 0 16M29 15c2 4 2 9 0 13M24 20c1.6 3 1.6 6 0 9" stroke="#b9843f" stroke-width="1.1" fill="none"/>
+                  <rect x="10" y="27" width="12" height="15" rx="1.5" transform="rotate(-16 16 34)" fill="#c9483f" stroke="#7a2e28" stroke-width="1.3"/>
+                  <path d="M13 31l5 1.5M12 35l5 1.5M14 39l3 .9" stroke="#ffe2a8" stroke-width="1.3" stroke-linecap="round"/>
+                </svg></span>
+                <span class="hd-lb">음양술</span>
+              </button>
+              <button class="hd-tab" data-tab="roster" aria-label="식신 목록">
+                <span class="hd-ic"><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M8 14l5-4 2 7zM18 10l3 6-6 1z" fill="#c9483f" stroke="#7a2e28" stroke-width="1.2" stroke-linejoin="round"/>
+                  <ellipse cx="14" cy="24" rx="7" ry="8" fill="#c9483f" stroke="#6e2420" stroke-width="1.4"/>
+                  <circle cx="11.6" cy="23" r="1.2" fill="#2c1814"/><circle cx="16.4" cy="23" r="1.2" fill="#2c1814"/>
+                  <path d="M11 28c2 1.2 4 1.2 6 0" stroke="#ffe2a8" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                  <path d="M22 12c5-3 13-2 16 3 3 5 2 13-1 18-3 5-9 7-13 4-4-3-5-10-4-15 0-4 0-8 2-10z" fill="#f7f0e2" stroke="#7a5a3a" stroke-width="1.5"/>
+                  <path d="M25 11l4-5 2 6zM38 11l1-5 3 6z" fill="#f7f0e2" stroke="#7a5a3a" stroke-width="1.3" stroke-linejoin="round"/>
+                  <path d="M27 22c2-1.4 4-1.4 6 0M35 22c-1-1-2-1-3 0" stroke="#2c2028" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                  <path d="M31 26l-1.5 2h3zM31 30c-1.4 1.6-3 1.6-4 .6M31 30c1.4 1.6 3 1.6 4 .6" stroke="#a8342c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                  <path d="M26 19l5-2M37 19l-3-2" stroke="#c9483f" stroke-width="1.3" stroke-linecap="round"/>
+                </svg></span>
+                <span class="hd-lb">식신 목록</span>
+              </button>
+            </div>
+          </div>
+          <span class="hd-roll right"></span>
+        </div>
+        <button class="dock-toggle" id="dockToggle" title="두루마리 펼치기" aria-label="하단 두루마리 펼치기" aria-expanded="false">
+          <svg viewBox="0 0 88 104" aria-hidden="true">
+            <defs>
+              <linearGradient id="bamb" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#8a6a34"/><stop offset=".35" stop-color="#d9b46a"/><stop offset=".6" stop-color="#e8cd8c"/><stop offset="1" stop-color="#8a6a34"/>
+              </linearGradient>
+            </defs>
+            <rect x="36" y="4" width="20" height="76" rx="9" fill="url(#bamb)" stroke="#4e3818" stroke-width="1.6"/>
+            <path d="M36 24h20M36 46h20M36 66h20" stroke="#4e3818" stroke-width="1.4" opacity=".75"/>
+            <path d="M34 36c7 1.4 13 5 20 2M34 40c7 1.4 13 5 20 2" stroke="#b4272c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M56 40c4 3 5 8 3 12M56 40c-3 3-4 7-2 11" stroke="#b4272c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <rect x="24" y="70" width="44" height="30" rx="5" fill="#a52a2b" stroke="#5e1516" stroke-width="1.8"/>
+            <rect x="27" y="73" width="38" height="24" rx="3" fill="none" stroke="rgba(255,226,180,.55)" stroke-width="1"/>
+            <text x="46" y="92" text-anchor="middle" font-size="19" font-weight="700" fill="#f6e3c4" font-family="'Gowun Batang',serif">印</text>
+          </svg>
+        </button>
+      </div>
       <div class="toast" id="toast"></div>
     </section>
 
-    <!-- ============ EXPLORE ============ -->
+    <!-- ============ EXPLORE (여정) ============ -->
     <section id="scr-explore" class="screen">
       <div class="ex-bg"></div>
       <div class="ex-shade"></div>
       <div class="sc-top">
-        <button class="btn-back" data-back="courtyard">← 뜰로</button>
-        <div class="sc-title">탐험 <small>달빛 아래 백귀의 흔적을 쫓는다</small></div>
+        <button class="btn-back" data-back="courtyard">← 마을로</button>
+        <div class="sc-title">여정 <small>달빛 아래 백귀의 흔적을 쫓는다</small></div>
         <div class="sc-res" id="exRes"></div>
       </div>
       <div class="ex-chapters" id="exChapters"></div>
@@ -101,26 +217,29 @@
       <div class="sm-bg"></div>
       <div class="sm-shade"></div>
       <div class="sc-top">
-        <button class="btn-back" data-back="courtyard">← 뜰로</button>
+        <button class="btn-back" data-back="courtyard">← 마을로</button>
         <div class="sc-title">소환 <small>신비한 부적에 영력을 담아라</small></div>
         <div class="sc-res" id="smRes"></div>
       </div>
-      <div class="sm-left">
-        <div class="sm-art"><img src="assets/bg_summon.jpg" alt=""></div>
-        <div class="sm-flavor">달빛이 드는 제단에 부적을 그리면<br>잠들어 있던 식신이 깨어난다.</div>
-      </div>
-      <div class="sm-right">
+      <div class="sm-stage">
         <div class="sm-drawwrap">
           <canvas id="drawCanvas" width="520" height="440"></canvas>
           <div class="sm-drawtip" id="drawTip">부적 위에 손가락으로 별을 그려 보세요</div>
           <div class="sm-energy"><i id="drawFill"></i><span id="drawPct">영력 0%</span></div>
         </div>
-        <div class="sm-btns">
-          <button class="btn-main" id="btnSum1"><b>부적 소환</b><small id="smCost1">부적 1</small></button>
-          <button class="btn-main alt" id="btnSum10"><b>10연차 소환</b><small id="smCost10">부적 10</small></button>
-          <button class="btn-main jade" id="btnSumJade"><b>곡옥 소환</b><small>곡옥 30</small></button>
+        <div class="sm-seal-row">
+          <button class="sm-seal" id="btnSum1" title="부적 1장으로 소환">
+            <i class="seal-mark">印</i><span class="seal-main"><b>×1</b><small id="smCost1">부적 1</small></span>
+          </button>
+          <button class="sm-seal" id="btnSum10" title="부적 10장으로 10회 소환">
+            <i class="seal-mark">印</i><span class="seal-main"><b>×10</b><small id="smCost10">부적 10</small></span>
+          </button>
+          <button class="sm-seal jade" id="btnSumJade" title="곡옥 30으로 소환">
+            <i class="seal-mark jade-mark">玉</i><span class="seal-main"><b>곡옥 ×30</b><small>곡옥 소환</small></span>
+          </button>
         </div>
-        <div class="sm-rate">R 60% · SR 30% · SSR 8.5% · SP 1.5% · 10연차 시 SR 이상 1명 확정</div>
+        <div class="sm-flavor">달빛이 드는 제단에 부적을 그리면, 잠들어 있던 식신이 깨어난다.</div>
+        <div class="sm-rate">R 60% · SR 30% · SSR 8.5% · SP 1.5% · 10연 시 SR 이상 1명 확정</div>
       </div>
     </section>
 
@@ -130,27 +249,46 @@
       <div class="bt-shade"></div>
       <div class="bt-top">
         <button class="btn-back small" id="btnBattleExit">✕ 퇴장</button>
-        <div class="bt-stage" id="btStageName">제1장 · 달빛 고개</div>
+        <div class="bt-stage" id="btStageName">제1장 · 길 잃은 등불</div>
         <div class="bt-round" id="btRound">턴 1</div>
-        <div class="bt-dokko" id="btDokko"></div>
-        <button class="tg" id="tgAuto">자동 <i>OFF</i></button>
-        <button class="tg" id="tgSpeed">2배속 <i>OFF</i></button>
       </div>
       <div class="bt-field">
         <div class="bt-allies" id="btAllies"></div>
         <div class="bt-enemies" id="btEnemies"></div>
         <div class="bt-fx" id="btFx"></div>
       </div>
+      <div class="bt-turnorder" id="btTurnOrder"></div>
       <div class="bt-actor" id="btActor">
         <div class="bt-actor-art"><img id="btActorImg" src="" alt=""></div>
         <div class="bt-actor-info">
-          <div class="bt-actor-name" id="btActorName">백월의 시라</div>
+          <div class="bt-actor-name" id="btActorName">세이메이</div>
           <div class="bt-actor-role" id="btActorRole">백귀술사</div>
         </div>
       </div>
+      <div class="bt-bottom">
+        <div class="bt-toggles">
+          <button class="bt-tg" id="tgAuto" title="수동 / 자동 전환">수동</button>
+          <button class="bt-tg" id="tgSpeed" title="전투 속도">×2</button>
+        </div>
+        <div class="bt-dokko" id="btDokko"></div>
+      </div>
       <div class="bt-actions" id="btActions"></div>
+      <div class="bt-tip" id="btTip"></div>
       <div class="bt-turnbanner" id="btBanner"></div>
     </section>
+
+    <!-- ============ STORY CUTSCENE ============ -->
+    <div id="story" class="story hidden">
+      <div class="story-bg" id="storyBg"></div>
+      <div class="story-shade"></div>
+      <button class="story-skip" id="storySkip">건너뛰기 ▸</button>
+      <div class="story-portrait" id="storyPortrait"><img id="storyImg" src="" alt=""></div>
+      <div class="story-box" id="storyBox">
+        <div class="story-name" id="storyName"></div>
+        <div class="story-text" id="storyText"></div>
+        <div class="story-hint" id="storyHint">클릭하여 계속 ▸</div>
+      </div>
+    </div>
 
     <!-- ============ PANEL (dock tabs) ============ -->
     <div id="panel" class="overlay hidden">
@@ -161,6 +299,28 @@
           <button class="panel-close" id="panelClose">✕</button>
         </div>
         <div class="panel-body" id="panelBody"></div>
+      </div>
+    </div>
+
+    <!-- ============ RANKING (퇴마 서열표) ============ -->
+    <div id="rankModal" class="overlay hidden">
+      <div class="rank-scroll">
+        <div class="rank-rod top"></div>
+        <div class="rank-paper">
+          <div class="rank-head">
+            <div class="rank-title">퇴마 서열표</div>
+            <div class="rank-sub">月下書院 序 · 이 달의 퇴마 기록</div>
+            <button class="rank-close" data-close="rankModal">✕</button>
+          </div>
+          <div class="rank-tabs" id="rankTabs">
+            <button class="rank-tab on" data-rt="floor">던전 층수</button>
+            <button class="rank-tab" data-rt="dmg">누적 피해</button>
+            <button class="rank-tab" data-rt="codex">도감 수집</button>
+          </div>
+          <div class="rank-list" id="rankList"></div>
+          <div class="rank-note">※ 실시간 온라인 연동 예정 — 지금은 이 기기의 기록과 모의 서열이 함께 새겨진다.</div>
+        </div>
+        <div class="rank-rod bot"></div>
       </div>
     </div>
 
@@ -181,7 +341,7 @@
       <div class="panel-card small">
         <div class="panel-head">
           <div class="panel-title">설정</div>
-          <div class="panel-sub">도담록 · 달빛의 뜰</div>
+          <div class="panel-sub">도담록</div>
           <button class="panel-close" data-close="setModal">✕</button>
         </div>
         <div class="panel-body" id="setBody"></div>
