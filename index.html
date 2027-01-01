@@ -25,13 +25,19 @@
           <h1 class="tt-title">도담록</h1>
           <span class="tt-en">道談錄 · 月下書院</span>
         </div>
-        <div class="tt-card">
-          <div class="tt-card-head"><span class="tt-seal">印</span><div><b>간편 로그인</b><small>닉네임(아이디)으로 나만의 달빛 기록을 이어가세요</small></div></div>
-          <label class="tt-label" for="loginId">닉네임 / 아이디</label>
-          <input id="loginId" class="tt-input" type="text" maxlength="16" autocomplete="off" placeholder="예: 세이메이" />
+        <div class="tt-card" id="ttCard" data-mode="login">
+          <div class="tt-card-head"><span class="tt-seal">印</span><div><b>달빛 서원 입장</b><small>아이디와 비밀번호로 나만의 달빛 기록을 이어가세요</small></div></div>
+          <div class="tt-tabs" role="tablist">
+            <button class="tt-tab on" id="ttTabLogin" type="button">로그인</button>
+            <button class="tt-tab" id="ttTabSignup" type="button">회원가입</button>
+          </div>
+          <label class="tt-label" for="loginId">아이디</label>
+          <input id="loginId" class="tt-input" type="text" maxlength="16" autocomplete="username" placeholder="예: 세이메이" />
+          <label class="tt-label" for="loginPw">비밀번호</label>
+          <input id="loginPw" class="tt-input" type="password" maxlength="24" autocomplete="current-password" placeholder="비밀번호" />
           <div class="tt-hint" id="loginHint"></div>
-          <button class="tt-enter" id="btnLogin"><span class="tt-enter-seal">入</span><b id="loginBtnTxt">입장하기</b></button>
-          <div class="tt-note">현재는 이 기기에 저장되는 간편 로그인 · 추후 온라인 서버 연동 예정</div>
+          <button class="tt-enter" id="btnLogin"><span class="tt-enter-seal">入</span><b id="loginBtnTxt">로그인</b></button>
+          <div class="tt-note">이 기기에만 저장되는 로컬 계정 · 아이디별로 기록이 따로 보관되며 바뀔 때마다 자동 저장됩니다</div>
         </div>
       </div>
       <div class="toast" id="titleToast"></div>
@@ -222,13 +228,18 @@
         <div class="amb-fog amb-fog-top"></div>
         <div class="amb-fog amb-fog-ground"></div>
         <div class="amb-fog amb-fog-edge"></div>
-        <div class="amb-lantern amb-lan-l" style="left:684px;top:204px"></div>
-        <div class="amb-lantern amb-lan-r" style="left:964px;top:213px"></div>
+        <div class="amb-lantern amb-lan-l" style="left:686px;top:204px"></div>
+        <div class="amb-lantern amb-lan-r" style="left:964px;top:212px"></div>
       </div>
       <canvas id="battleAmbCanvas" class="battleamb" width="1280" height="720"></canvas>
+      <div class="bt-hudframe" aria-hidden="true"><i class="hud-rail"></i><i class="hud-tray"></i><i class="hud-corner"></i></div>
       <canvas id="battle3dCanvas" class="battle3d" width="1280" height="720"></canvas>
       <div class="bt-top">
-        <button class="btn-back small" id="btnBattleExit">✕ 퇴장</button>
+        <div class="bt-icobtns">
+          <button class="bt-ico" id="btnBattleMenu" title="메뉴" aria-label="메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 9l5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+          <button class="bt-ico" id="btnBattleFriends" title="음양료" aria-label="음양료"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.1" fill="currentColor"/><path d="M4 20.5c0-4.5 3.6-7.2 8-7.2s8 2.7 8 7.2z" fill="currentColor"/></svg></button>
+          <button class="bt-ico" id="btnBattleChat" title="월드 채팅" aria-label="월드 채팅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.4L7 21v-4H4a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z" fill="currentColor"/><circle cx="8" cy="10.7" r="1.5" fill="#1a1626"/><circle cx="12" cy="10.7" r="1.5" fill="#1a1626"/><circle cx="16" cy="10.7" r="1.5" fill="#1a1626"/></svg></button>
+        </div>
         <div class="bt-stage" id="btStageName">제1장 · 길 잃은 등불</div>
         <div class="bt-round" id="btRound">턴 1</div>
       </div>
@@ -328,6 +339,38 @@
           <button class="panel-close" data-close="setModal">✕</button>
         </div>
         <div class="panel-body" id="setBody"></div>
+      </div>
+    </div>
+
+    <!-- ============ BATTLE MENU / FRIENDS / CHAT (v1.3.1) ============ -->
+    <div id="btMenuModal" class="overlay hidden">
+      <div class="panel-card small btm-card">
+        <div class="panel-head">
+          <div class="panel-title">메뉴</div>
+          <div class="panel-sub" id="btMenuSub">전투 일시정지</div>
+          <button class="panel-close" data-close="btMenuModal">✕</button>
+        </div>
+        <div class="panel-body btm-body" id="btMenuBody"></div>
+      </div>
+    </div>
+    <div id="btFriendsModal" class="overlay hidden">
+      <div class="panel-card small btm-card">
+        <div class="panel-head">
+          <div class="panel-title">음양료</div>
+          <div class="panel-sub">함께하는 식신과 친구</div>
+          <button class="panel-close" data-close="btFriendsModal">✕</button>
+        </div>
+        <div class="panel-body btm-body" id="btFriendsBody"></div>
+      </div>
+    </div>
+    <div id="btChatModal" class="overlay hidden">
+      <div class="panel-card small btm-card">
+        <div class="panel-head">
+          <div class="panel-title">월드 채팅</div>
+          <div class="panel-sub">달빛 아래 소식</div>
+          <button class="panel-close" data-close="btChatModal">✕</button>
+        </div>
+        <div class="panel-body btm-body" id="btChatBody"></div>
       </div>
     </div>
 

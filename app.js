@@ -355,7 +355,7 @@ const CHAPTERS = [
 
 /* ---- story cutscenes (1-1, 1-3, 2-1, 2-3, 영혼 던전) ---- */
 const STORY = {
-  '1-1': { bg: 'assets/arena_ch1_open_moon.jpg', lines: [
+  '1-1': { bg: 'assets/arena_ch1_wide_cliff.jpg', lines: [
     { who: '세이메이', img: 'assets/sira.png', side: 'ally', text: '달이 높이 떴군. 고갯길 초입에 도깨비들의 기운이 어른거려.' },
     { who: '설녀', img: 'assets/yukino.png', side: 'ally', text: '저 등불… 누군가 길을 잃고 도깨비에게 쫓기고 있어요.' },
     { who: '세이메이', img: 'assets/sira.png', side: 'ally', text: '서두르자. 달빛이 기울기 전에 길을 되찾아야 한다.' }
@@ -444,15 +444,29 @@ const RANK_NPCS = [
 /* =====================================================================
    2. STATE + 간편 로그인 (계정별 세이브 분리: dodamrok_user_<id>)
    ===================================================================== */
-const ACCT_PREFIX = 'dodamrok_user_';
+const ACCT_PREFIX = 'dodamrok_save_';          /* v1.3.1: 로그인한 아이디·비밀번호의 계정별 세이브 */
+const LEGACY_ACCT_PREFIX = 'dodamrok_user_';   /* v1.2까지의 계정별 세이브 키 — 자동 이주 */
+const ACCOUNT_STORE_KEY = 'dodamrok_accounts_v1';   /* 로컬 계정 명단 { id: { h: 비밀번호 해시, at: 가입시각 } } */
 const LAST_USER_KEY = 'dodamrok_last_user';
 const LEGACY_KEY = 'moon_garden_save_v3';
 let currentUser = null;
 let state = null;
 let curScreen = 'title';
 function acctKey(id) { return ACCT_PREFIX + id; }
+function legacyAcctKey(id) { return LEGACY_ACCT_PREFIX + id; }
 function cleanUserId(raw) { return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 16); }
-function hasAccount(id) { try { return !!localStorage.getItem(acctKey(id)); } catch (e) { return false; } }
+function acctRegistry() { try { const o = JSON.parse(localStorage.getItem(ACCOUNT_STORE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+function acctRegistrySave(o) { try { localStorage.setItem(ACCOUNT_STORE_KEY, JSON.stringify(o)); } catch (e) { } }
+/* 비밀번호는 평문으로 저장하지 않는다 — 아이디를 섞은 소금값 + 반복 해시(FNV-1a × 2계열) */
+function hashPw(id, pw) {
+  let s = 'dodamrok::' + id + '::v1|' + pw, h1 = 0x811c9dc5 >>> 0, h2 = 0x1000193 >>> 0;
+  for (let r = 0; r < 4; r++) {
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0; h2 = (Math.imul(h2 ^ c, 0x85ebca6b) + i) >>> 0; }
+    s = h1.toString(16) + ':' + h2.toString(16) + '|' + s;
+  }
+  return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+}
+function hasAccount(id) { try { return !!(localStorage.getItem(acctKey(id)) || localStorage.getItem(legacyAcctKey(id))); } catch (e) { return false; } }
 
 function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
@@ -516,7 +530,7 @@ function loadState(id) {
   currentUser = id;
   try { localStorage.setItem(LAST_USER_KEY, id); } catch (e) { }
   let raw = null;
-  try { raw = localStorage.getItem(acctKey(id)); } catch (e) { }
+  try { raw = localStorage.getItem(acctKey(id)) || localStorage.getItem(legacyAcctKey(id)); } catch (e) { }
   if (raw) {
     try { const s = JSON.parse(raw); return normalizeState(s, id); } catch (e) { console.warn('load failed', e); }
   }
@@ -549,6 +563,12 @@ function save() {
   saveTimer = setTimeout(() => { try { if (currentUser && state) localStorage.setItem(acctKey(currentUser), JSON.stringify(state)); } catch (e) { } }, 80);
 }
 function saveNow() { try { if (currentUser && state) localStorage.setItem(acctKey(currentUser), JSON.stringify(state)); } catch (e) { } }
+/* v1.3.1: 매 순간 자동 세이브 — 탭이 가려지거나 페이지를 떠날 때, 그리고 5초마다 한 번 더 */
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(saveTimer); saveNow(); } });
+  window.addEventListener('pagehide', () => { clearTimeout(saveTimer); saveNow(); });
+  setInterval(() => { if (currentUser && state) saveNow(); }, 5000);
+}
 
 /* =====================================================================
    3. AUDIO — 합성 클릭 비프음 전면 삭제 · 진동 + 종이 바스락 + BGM 4트랙 + 보이스 덕킹
@@ -1515,22 +1535,25 @@ const MEDAL_KEYS = ['basic', 'skill', 'skill2', 'ult'];
 /* =====================================================================
    v1.3 진형 좌표 테이블 (3/4 사선 원형 돌마당 호 위 배치 · 최대 아군 5명 확장 지원)
    x,y = 발 위치(px) · h = 화면상 키(px) · 원형 마당: 중심(676,508) · rx≈455 · ry≈162
-   아군 = 아래쪽 초승달 호(왼쪽 가장자리 → 아래 → 오른쪽), 적군 = 위쪽 초승달 호
+   v1.3.1 새 넓은 달빛 절벽 마당(arena_ch1_wide_cliff.jpg) 기준 — 시선 중심축:
+   토리이(840,170) → 돌계단 길 → 원형 메달리온 중심(640,449) → 앞마당(480,690)
+   · 아군 = 그 축의 왼쪽 아래 바깥 흙길(메달리온 바깥) · 적군 = 축의 오른쪽 위 바깥 흙길
+   · 중앙의 작은 원형 메달리온은 활짝 비워 두어 시선축이 그대로 관통한다
    ===================================================================== */
 const ALLY_ARC = {
-  /* 전열(적 쪽 안쪽 호) */
+  /* 전열(축에 가까운 안쪽 줄) */
   front: [
-    { x: 256, y: 574, h: 200, w: 132 },
-    { x: 410, y: 606, h: 192, w: 132 },
-    { x: 566, y: 622, h: 184, w: 132 },
-    { x: 716, y: 612, h: 178, w: 132 }
+    { x: 224, y: 548, h: 190, w: 132 },
+    { x: 328, y: 612, h: 182, w: 132 },
+    { x: 412, y: 670, h: 172, w: 132 },
+    { x: 58, y: 562, h: 186, w: 132 }
   ],
-  /* 후열(바깥 아래쪽 호) */
+  /* 후열(바깥 왼쪽 아래 줄) */
   back: [
-    { x: 236, y: 648, h: 194, w: 132 },
-    { x: 398, y: 666, h: 186, w: 132 },
-    { x: 576, y: 682, h: 178, w: 132 },
-    { x: 752, y: 668, h: 172, w: 132 }
+    { x: 66, y: 622, h: 180, w: 132 },
+    { x: 190, y: 674, h: 172, w: 132 },
+    { x: 30, y: 692, h: 166, w: 132 },
+    { x: 286, y: 688, h: 164, w: 132 }
   ]
 };
 /* 전열-후열 편성 프리셋 (5명 확장용): 1-4 / 2-3 / 3-2 / 4-1 */
@@ -1541,11 +1564,11 @@ const ALLY_FORMATIONS = {
 /* 기본 진형(파티 순서대로):
    [0] 세이메이 = 맨 앞 왼쪽 가장자리(적 쪽을 향해) · [1] 설녀 = 안쪽 아래 왼편 · [2] 코하쿠 = 아래 중앙 오른쪽 */
 const ALLY_SLOTS = [
-  { x: 256, y: 574, h: 198, w: 132 },   /* 세이메이 — 맨 앞 왼쪽 가장자리 */
-  { x: 404, y: 642, h: 190, w: 132 },   /* 설녀 — 안쪽 아래 왼편 */
-  { x: 620, y: 668, h: 178, w: 132 },   /* 코하쿠 — 아래 중앙 오른쪽 */
-  { x: 512, y: 620, h: 182, w: 132 },
-  { x: 790, y: 664, h: 170, w: 132 }
+  { x: 112, y: 548, h: 194, w: 132 },   /* 세이메이 — 왼쪽 바깥 흙길(메달리온 왼쪽 아래 바깥) */
+  { x: 250, y: 606, h: 186, w: 132 },   /* 설녀 — 그 오른쪽 아래 */
+  { x: 394, y: 660, h: 178, w: 132 },   /* 코하쿠 — 왼쪽 아래 바깥줄 */
+  { x: 34, y: 600, h: 178, w: 132 },
+  { x: 270, y: 688, h: 164, w: 132 }
 ];
 function allySlotsFor(n, formation) {
   n = Math.max(1, n || 1);
@@ -1557,16 +1580,17 @@ function allySlotsFor(n, formation) {
   return out.slice(0, n);
 }
 function enemySlots(list) {
-  /* 적군은 먼 위쪽 호 — 아군(≈198px) 대비 72~78% 원근 축소, 도깨비(N)는 더 작고 통통한 키 */
+  /* 적군은 축의 오른쪽 위 바깥 흙길 — 아군(≈196px) 대비 70~76% 원근 축소, 도깨비(N)는 더 작고 통통한 키
+     v1.3.1: 2명일 때는 앞뒤 대각선이 아니라 나란히 가로 한 줄로 마주 본다 */
   const n = list.length;
   const bossIdx = list.findIndex(u => u.boss);
-  if (n === 1) return [{ x: 866, y: 458, h: 152, w: 132 }];
-  if (n === 2) return [{ x: 768, y: 490, h: 150, w: 132 }, { x: 886, y: 442, h: 140, w: 132 }];
-  if (bossIdx === 0) return [{ x: 828, y: 478, h: 162, w: 140 }, { x: 912, y: 430, h: 142, w: 132 }, { x: 740, y: 440, h: 138, w: 132 }];
-  return [{ x: 760, y: 494, h: 150, w: 132 }, { x: 854, y: 456, h: 142, w: 132 }, { x: 932, y: 418, h: 134, w: 132 }];
+  if (n === 1) return [{ x: 1076, y: 470, h: 146, w: 132 }];
+  if (n === 2) return [{ x: 1000, y: 476, h: 142, w: 132 }, { x: 1140, y: 458, h: 134, w: 132 }];
+  if (bossIdx === 0) return [{ x: 940, y: 500, h: 140, w: 132 }, { x: 1058, y: 478, h: 158, w: 140 }, { x: 1150, y: 454, h: 132, w: 132 }];
+  return [{ x: 940, y: 498, h: 140, w: 132 }, { x: 1048, y: 478, h: 138, w: 132 }, { x: 1152, y: 456, h: 134, w: 132 }];
 }
 function battleBgFor(ch, st) {
-  if (ch.id === 'ch1') return 'assets/arena_ch1_open_moon.jpg';   /* v1.3: 1장·도입부 — 달빛 아래 열린 원형 돌마당 */
+  if (ch.id === 'ch1') return 'assets/arena_ch1_wide_cliff.jpg';   /* v1.3.1: 1장·도입부 — 큰 달 아래 넓은 절벽 마당(작은 메달리온) */
   if (st.boss || ch.id === 'dungeon') return 'assets/bg_boss_arena.png';
   if (ch.id === 'ch2') return 'assets/bg_village_battle.png';
   return 'assets/bg_forest_battle.png';
@@ -1980,7 +2004,8 @@ function makeEnemyUnit(ref, lv, idx) {
   };
 }
 
-function startBattle(ch, st) {
+function startBattle(ch, st, opts) {
+  opts = opts || {};
   const allies = state.party.map((id, i) => makeAllyUnit(id, i));
   const enemies = st.enemies.map((e, i) => makeEnemyUnit(e.ref, e.lv, i));
   $('#btBg').style.backgroundImage = `url("${battleBgFor(ch, st)}")`;
@@ -1999,6 +2024,8 @@ function startBattle(ch, st) {
   const eps = enemySlots(enemies);
   enemies.forEach((u, i) => { const el = buildUnitEl(u); u.slotEl = el; $('#btEnemies').appendChild(el); placeUnit(u, eps[i]); });
   if (Battle3D && Battle3D.ready) Battle3D.attach();
+  if (opts.auto != null) B.auto = !!opts.auto;
+  if (opts.fast != null) B.fast = !!opts.fast;
   refreshAllUnits();
   renderDokko(); renderRound(); renderTg(); renderTurnOrder();
   showScreen('battle');
@@ -2009,7 +2036,7 @@ function startBattle(ch, st) {
     SFX.buff();
     if (!B.running) { B.running = true; B.lastTick = performance.now(); battleLoop(); }
   };
-  if (STORY[st.id]) runStory(st.id, begin); else begin();
+  if (STORY[st.id] && !opts.skipStory) runStory(st.id, begin); else begin();
 }
 function runStory(id, done) {
   const data = STORY[id]; if (!data) { done(); return; }
@@ -2052,9 +2079,11 @@ function buildUnitEl(u) {
   const imm = (u.immune && u.immune.length) ? `<span class="u-imm" title="${u.immune.map(t => STATUS[t].name).join(', ')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="rgba(16,13,24,.94)" stroke="currentColor" stroke-width="1.6"/></svg><b>${esc(u.immuneLabel)}</b></span>` : '';
   slot.innerHTML = `
     <div class="u-ring"><svg class="ring-spin" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,214,120,.55)" stroke-width="2"/>
-      <path d="M100 14 L126 80 L196 82 L140 124 L160 192 L100 152 L40 192 L60 124 L4 82 L74 80 Z" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linejoin="round"/>
-      <circle cx="100" cy="100" r="60" fill="none" stroke="rgba(255,214,120,.35)" stroke-width="1.4" stroke-dasharray="4 6"/>
+      <circle cx="100" cy="100" r="94" fill="none" stroke="rgba(255,224,144,.95)" stroke-width="3.6"/>
+      <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(255,188,92,.6)" stroke-width="1.8"/>
+      <path d="M100 14 L126 80 L196 82 L140 124 L160 192 L100 152 L40 192 L60 124 L4 82 L74 80 Z" fill="none" stroke="#ffe2a0" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="100" cy="100" r="62" fill="none" stroke="rgba(255,216,124,.78)" stroke-width="2.2" stroke-dasharray="5 6"/>
+      <circle cx="100" cy="100" r="47" fill="none" stroke="rgba(255,204,112,.5)" stroke-width="1.6"/>
     </svg></div>
     <div class="u-shadow"></div>
     <div class="unit ${u.side} ${isBack ? 'back' : 'alt'}">
@@ -2147,12 +2176,109 @@ $('#tgAuto').addEventListener('click', () => {
   }
 });
 $('#tgSpeed').addEventListener('click', () => { if (!B) return; SFX.click(); B.fast = !B.fast; renderTg(); });
-$('#btnBattleExit').addEventListener('click', () => {
-  if (!B) return; SFX.click(); B.over = true; B.running = false;
+/* ===== v1.3.1 전투 상단 아이콘 메뉴(↩ · 음양료 · 채팅) ===== */
+function resumeBattleFromMenu() {
+  closeOverlay('btMenuModal');
+  if (B) B.paused = false;
+}
+function battleExitToExplore() {
+  if (!B) return;
+  B.over = true; B.running = false; B.paused = false;
   const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; if (r) r({ abort: true });
   $('#btActions').innerHTML = ''; hideActor(); hideSkillTip(); $('#story').classList.add('hidden');
+  closeOverlay('btMenuModal'); closeOverlay('btFriendsModal'); closeOverlay('btChatModal');
   showScreen('explore'); renderExplore();
-});
+}
+async function restartBattleFromMenu() {
+  const old = B; if (!old) return;
+  const ch = old.ch, st = old.st, auto = old.auto, fast = old.fast;
+  old.over = true; old.running = false; old.paused = false;
+  const r = old.resolveAction; old.resolveAction = null; old.awaiting = false; if (r) r({ abort: true });
+  closeOverlay('btMenuModal'); $('#btActions').innerHTML = ''; hideActor(); hideSkillTip(); VFX.stop();
+  if (state.sushi < st.cost) { SFX.err(); toast('초밥이 부족해요!'); B = null; showScreen('explore'); renderExplore(); return; }
+  toast('전투를 처음부터 다시 시작합니다…', 1200);
+  /* 진행 중인 턴 코루틴이 끝날 때까지 잠시 기다렸다가(최대 4초) 새 전투를 연다 */
+  const t0 = performance.now();
+  while (B === old && (old.turnBusy || old.awaiting) && performance.now() - t0 < 4000) await new Promise(res => setTimeout(res, 90));
+  await new Promise(res => setTimeout(res, 60));
+  B = null;
+  state.sushi -= st.cost; state.lastSushiTs = Date.now(); updateRes(); save();
+  startBattle(ch, st, { skipStory: true, auto, fast });
+}
+function openBattleMenu() {
+  if (!B) return;
+  SFX.click(); B.paused = true;
+  const sub = $('#btMenuSub'); if (sub) sub.textContent = B.ch.name.split(' · ')[0] + ' · ' + B.st.name;
+  const body = $('#btMenuBody');
+  body.innerHTML = `
+    <div class="btm-grid">
+      <button class="btm-btn primary" id="btmResume"><i>▶</i><b>계속하기</b><small>전투로 돌아갑니다</small></button>
+      <button class="btm-btn" id="btmRetry"><i>↺</i><b>다시하기</b><small>이 무대를 처음부터</small></button>
+      <button class="btm-btn" id="btmSet"><i>⚙</i><b>설정</b><small>사운드 · 화면 흔들림</small></button>
+      <button class="btm-btn danger" id="btmExit"><i>⏻</i><b>퇴장</b><small>마을로 돌아갑니다</small></button>
+    </div>
+    <div class="btm-set hidden" id="btmSetBox">
+      <div class="st-row"><div class="grow">사운드<small>마을·전투 배경음과 스킬 보이스</small></div><button class="sw ${state.sound ? 'on' : ''}" id="btmSwSound">${state.sound ? 'ON' : 'OFF'}</button></div>
+      <div class="st-row" style="border:none"><div class="grow">화면 흔들림<small>치명타·필살 명중 시 화면이 살짝 흔들립니다</small></div><button class="sw ${state.shake ? 'on' : ''}" id="btmSwShake">${state.shake ? 'ON' : 'OFF'}</button></div>
+    </div>`;
+  openOverlay('btMenuModal');
+  $('#btmResume').addEventListener('click', () => { SFX.click(); resumeBattleFromMenu(); });
+  $('#btmRetry').addEventListener('click', () => { SFX.click(); restartBattleFromMenu(); });
+  $('#btmSet').addEventListener('click', () => { SFX.click(); $('#btmSetBox').classList.toggle('hidden'); });
+  $('#btmExit').addEventListener('click', () => { SFX.click(); battleExitToExplore(); });
+  $('#btmSwSound').addEventListener('click', () => {
+    state.sound = !state.sound; updateRes(); save();
+    if (state.sound) { BGM.unlock(); BGM.resume(); } else { BGM.pauseAll(); stopVoices(); }
+    const b = $('#btmSwSound'); b.textContent = state.sound ? 'ON' : 'OFF'; b.classList.toggle('on', state.sound);
+  });
+  $('#btmSwShake').addEventListener('click', () => {
+    state.shake = !state.shake; vib(10); save();
+    const b = $('#btmSwShake'); b.textContent = state.shake ? 'ON' : 'OFF'; b.classList.toggle('on', state.shake);
+  });
+}
+function openBattleFriends() {
+  if (!B) return;
+  SFX.click(); B.paused = true;
+  const allies = B.allies.filter(u => u.side === 'ally');
+  const fr = Object.keys(state.friends || {});
+  const guild = state.guild || { lv: 1, exp: 0 };
+  $('#btFriendsBody').innerHTML = `
+    <div class="btm-sec-t">함께 싸우는 식신</div>
+    <div class="btm-people">${allies.map(u => `<div class="btm-person"><img src="${u.img}" alt=""><div><b>${esc(u.name)}</b><small>${esc(u.role)} · Lv.${u.lv}</small></div><span class="btm-hp">${Math.max(0, Math.round(u.hp))} / ${u.maxHp}</span></div>`).join('')}</div>
+    <div class="btm-sec-t">음양료</div>
+    <div class="btm-guild"><div><b>달빛 서원</b><small>음양료 Lv.${guild.lv || 1} · 기여 ${fmt(guild.exp || 0)}</small></div><span class="btm-tag">${fr.length ? '친구 ' + fr.length + '명' : '함께 걷는 이 없음'}</span></div>
+    <div class="btm-note">친구·음양료 연동은 온라인 서버가 열리면 이어집니다. 지금은 이 기록에 남은 식신과 친구만 보여 줍니다.</div>`;
+  openOverlay('btFriendsModal');
+}
+function openBattleChat() {
+  if (!B) return;
+  SFX.click(); B.paused = true;
+  const msgs = [
+    { who: '달빛 전서', role: '서원', txt: `「${B.st.name}」의 기운이 아직 마른 하늘에 남아 있다.` },
+    { who: '설녀', role: '식신', txt: '발밑이 얼어붙어도 발걸음은 늦추지 않을게요.' },
+    { who: '나', role: '백귀술사', txt: '한 줄기 달빛 아래, 모두 무사히 돌아오자.', me: true }
+  ];
+  const renderMsgs = () => `<div class="btm-chat">${msgs.map(m => `<div class="btm-msg ${m.me ? 'me' : ''}"><span class="btm-msg-who">${esc(m.who)}<small>${esc(m.role)}</small></span><p>${esc(m.txt)}</p></div>`).join('')}</div>`;
+  $('#btChatBody').innerHTML = `<div id="btmChatList">${renderMsgs()}</div>
+    <div class="btm-chat-input"><input id="btmChatInput" class="tt-input" maxlength="60" placeholder="한 줄 남겨 보기 (로컬 미리보기)" /><button class="btm-send" id="btmChatSend">전송</button></div>
+    <div class="btm-note">오프라인 미리보기 — 다른 사람과의 월드 채팅은 추후 온라인 서버에서 열립니다.</div>`;
+  const send = () => {
+    const inp = $('#btmChatInput'); const t = (inp.value || '').trim();
+    if (!t) { inp.focus(); return; }
+    msgs.push({ who: state.name || '나', role: '백귀술사', txt: t.slice(0, 60), me: true });
+    inp.value = ''; $('#btmChatList').innerHTML = renderMsgs();
+    const l = $('#btmChatList .btm-chat'); if (l) l.scrollTop = l.scrollHeight;
+  };
+  $('#btmChatSend').addEventListener('click', send);
+  $('#btmChatInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  openOverlay('btChatModal');
+  const cl = $('#btmChatList .btm-chat'); if (cl) cl.scrollTop = cl.scrollHeight;
+}
+$('#btnBattleMenu').addEventListener('click', openBattleMenu);
+$('#btnBattleFriends').addEventListener('click', openBattleFriends);
+$('#btnBattleChat').addEventListener('click', openBattleChat);
+$('#btMenuModal').addEventListener('click', e => { if (e.target.id === 'btMenuModal' || e.target.closest('.panel-close')) resumeBattleFromMenu(); });
+['btFriendsModal', 'btChatModal'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('click', e => { if (e.target.id === id || e.target.closest('.panel-close')) { closeOverlay(id); if (B) B.paused = false; } }); });
 
 function aliveOf(side) { return (side === 'ally' ? B.allies : B.enemies).filter(u => !u.dead); }
 function hasStatus(u, t) { return u.statuses.some(s => s.type === t); }
@@ -2249,8 +2375,10 @@ function startKO(t) {
 }
 
 async function battleLoop() {
+  const myB = B;
   B.lastTick = performance.now();
-  while (B && !B.over) {
+  while (B === myB && !B.over) {
+    if (B.paused) { B.lastTick = performance.now(); await sleep(60); continue; }
     const now = performance.now();
     let dt = Math.min(80, now - B.lastTick); B.lastTick = now;
     if (!B.turnBusy) {
@@ -3264,7 +3392,7 @@ function openSettings() {
   let armed = false;
   $('#swReset').addEventListener('click', () => {
     if (!armed) { armed = true; $('#swReset').textContent = '정말 초기화?'; return; }
-    try { if (currentUser) localStorage.removeItem(acctKey(currentUser)); localStorage.removeItem('moon_garden_save_v2'); localStorage.removeItem('moon_garden_save_v1'); } catch (e) { }
+    try { if (currentUser) { localStorage.removeItem(acctKey(currentUser)); localStorage.removeItem(legacyAcctKey(currentUser)); } localStorage.removeItem('moon_garden_save_v2'); localStorage.removeItem('moon_garden_save_v1'); } catch (e) { }
     location.reload();
   });
 }
@@ -3450,6 +3578,14 @@ const Battle3D = {
     const v = new THREE.Vector3(x, y, z).project(this.camera);
     return { x: (v.x * 0.5 + 0.5) * 1280, y: (-v.y * 0.5 + 0.5) * 720 };
   },
+  /* 큰 달이 화면 왼쪽 위에 있으므로, 지면 그림자는 오른쪽 아래로 길게 뻗는다 (화면 px 기준 방향 → 월드 x,z + 그룹 yaw) */
+  shadowDir() {
+    if (this._shDir) return this._shDir;
+    const a = this.worldFromScreen(560, 436), b = this.worldFromScreen(800, 548);
+    let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    this._shDir = { dx, dz, yaw: Math.atan2(-dx, -dz) };
+    return this._shDir;
+  },
   softMat(color, opacity, additive) {
     return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
   },
@@ -3480,11 +3616,11 @@ const Battle3D = {
        · 적군 = 화면 밖(아래 왼쪽) 아군을 향한 3/4 정면 */
     this.actors.forEach(a => {
       if (a.unit.side === 'ally') {
-        const t = clamp((620 - a.home.sx) / 400, 0, 1);
-        a.home.yaw = 2.98 - t * 0.46;      /* ≈ 2.52(왼끝) ~ 2.98(가운데) rad : 등 뒤 3/4 시점 */
+        const t = clamp((420 - a.home.sx) / 320, 0, 1);
+        a.home.yaw = 2.96 - t * 0.44;      /* ≈ 2.52(왼쪽 바깥) ~ 2.96(안쪽) rad : 등 뒤 3/4 시점, 축 너머 적군 쪽 */
       } else {
-        const t = clamp((a.home.sx - 760) / 260, 0, 1);
-        a.home.yaw = -0.92 + t * 0.14;     /* ≈ -0.92 ~ -0.78 rad : 아래 왼쪽(카메라 쪽)을 향한 3/4 정면 */
+        const t = clamp((a.home.sx - 950) / 250, 0, 1);
+        a.home.yaw = -0.94 + t * 0.18;     /* ≈ -0.94 ~ -0.76 rad : 아래 왼쪽(카메라·아군 쪽)을 향한 3/4 정면 */
       }
       a.yaw = a.home.yaw; a.yawT = a.home.yaw;
     });
@@ -3501,6 +3637,7 @@ const Battle3D = {
   disposeActor(a) {
     try {
       if (a.root && a.root.parent) a.root.parent.remove(a.root);
+      if (a.castG && a.castG.parent) a.castG.parent.remove(a.castG);
       (a.owned || []).forEach(o => { try { if (o && o.dispose) o.dispose(); } catch (e) { } });
       (a.mats || []).forEach(m => { try { m.dispose(); } catch (e) { } });
     } catch (e) { }
@@ -3549,7 +3686,7 @@ const Battle3D = {
       yaw: 0, yawT: 0, rise: 0, riseT: 0, mvAmt: 0,
       mv: null, castFx: null, spin: 0, hopT: null, leanT: null, strike: null, hitT: 0, hitAmp: 0.12, ko: null, dead: false,
       props: [], propG: null, fxG: null, ice: null, star: null, ringGold: null, ringBad: null, shield: null,
-      burst: null, burstAge: 9, burstLife: 1, castRing: null,
+      burst: null, burstAge: 9, burstLife: 1, castRing: null, castG: null, castM: null, castMat: null,
       curSx: slot.x, curSy: slot.y, curTop: slot.y - slot.h, lastMist: 0, owned: []
     };
     u._a3 = a;
@@ -3557,14 +3694,24 @@ const Battle3D = {
     if (u.slotEl) u.slotEl.classList.add('has3d');
     this.buildProps(a);
     this.buildStatusFx(a);
-    /* 발밑 접지 그림자 + 은은한 접지 링 (돌바닥에 확실히 딛고 선 느낌) */
+    /* 발밑 접지 그림자(진하고 넓은 AO) + 은은한 접지 링 (돌바닥·흙길에 확실히 딛고 선 느낌) */
     const csg = new THREE.PlaneGeometry(1, 1);
-    const csm = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0x03060a, transparent: true, opacity: 0.58, depthWrite: false, toneMapped: false });
-    const cshadow = new THREE.Mesh(csg, csm); cshadow.rotation.x = -Math.PI / 2; cshadow.position.y = 0.012; cshadow.scale.set(1.08, 0.8, 1); root.add(cshadow); a.owned.push(csg, csm);
+    const csm = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false });
+    const cshadow = new THREE.Mesh(csg, csm); cshadow.rotation.x = -Math.PI / 2; cshadow.position.y = 0.012; cshadow.scale.set(1.56, 1.14, 1); root.add(cshadow); a.owned.push(csg, csm);
+    /* 한 겹 더 작고 진한 접지 코어 — 발바닥 바로 밑을 단단히 조여 준다 */
+    const csm2 = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
+    const ccore = new THREE.Mesh(csg, csm2); ccore.rotation.x = -Math.PI / 2; ccore.position.y = 0.013; ccore.scale.set(0.86, 0.62, 1); root.add(ccore); a.owned.push(csm2);
     const crgeo = new THREE.RingGeometry(0.33, 0.36, 26);
-    const crmat = new THREE.MeshBasicMaterial({ color: 0x9cc6d6, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+    const crmat = new THREE.MeshBasicMaterial({ color: 0x9cc6d6, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const cring = new THREE.Mesh(crgeo, crmat); cring.rotation.x = -Math.PI / 2; cring.position.y = 0.016; root.add(cring); a.owned.push(crgeo, crmat);
-    a.contactShadow = cshadow; a.contactRing = cring;
+    a.contactShadow = cshadow; a.contactCore = ccore; a.contactRing = cring;
+    /* 달빛(화면 왼쪽 위 큰 달) 방향의 길게 드리우는 지면 그림자 — 월드 좌표계에 고정(캐릭터가 돌아도 방향 유지) */
+    const shd = this.shadowDir();
+    const shg = new THREE.PlaneGeometry(1, 1); shg.translate(0, 0.5, 0);   /* 발밑에서 바깥(+Y)으로 뻗는 길쭉한 타원 */
+    const shm = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false });
+    const shMesh = new THREE.Mesh(shg, shm); shMesh.rotation.x = -Math.PI / 2; shMesh.scale.set(1.34, 2.3, 1);
+    const shG = new THREE.Group(); shG.rotation.y = shd.yaw; shG.add(shMesh); shG.position.set(homeW.x, 0.006, homeW.z); this.scene.add(shG);
+    a.castG = shG; a.castM = shMesh; a.castMat = shm; a.owned.push(shg, shm);
     this.setAct(a, 'idle', 0);
     return a;
   },
@@ -3601,18 +3748,13 @@ const Battle3D = {
         a.props.push({ g, halo, r: 0.5 + i * 0.09, h: 0.86 + i * 0.27, spd: (i % 2 ? -1 : 1) * (0.55 + i * 0.1), ph: i * 2.1, wisp: true });
       }
     } else if (a.key === 'sira') {
-      /* 세이메이: 얇은 종이 부적 2장 + 은은한 금빛 티끌 (SSR) */
-      for (let i = 0; i < 2; i++) {
-        const pg = new THREE.PlaneGeometry(0.10, 0.25);
-        const pm = new THREE.MeshBasicMaterial({ map: this.tex.talisman, transparent: true, opacity: 0.95, side: THREE.DoubleSide, toneMapped: false, depthWrite: false });
-        const m = new THREE.Mesh(pg, pm); G.add(m); a.owned.push(pg, pm);
-        a.props.push({ m, r: 0.5 + i * 0.1, h: 1.26 + i * 0.32, spd: (i ? -1 : 1) * 0.42, ph: i * 2.6, spin: 1.1, paper: true });
-      }
+      /* 세이메이(v1.3.1): 떠다니는 종이 부적 프롭 제거 — 뒤에서 옆면을 보면 얇은 금색 막대로, 앞면을 보면 낯선 주황 사각형으로 보여 어색했다.
+         이제 아주 작고 은은한 금빛 티끌만 몸 둘레 바깥을 천천히 떠돈다 (SSR) */
       for (let i = 0; i < 6; i++) {
-        const g = new THREE.PlaneGeometry(0.085, 0.085);
-        const m = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0xffe6a8, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+        const g = new THREE.PlaneGeometry(0.058, 0.058);
+        const m = new THREE.MeshBasicMaterial({ map: this.tex.soft, color: 0xffe6a8, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
         const mk = new THREE.Mesh(g, m); G.add(mk); a.owned.push(g, m);
-        a.props.push({ m: mk, r: 0.34 + (i % 3) * 0.17, h: 0.5 + (i * 0.23) % 1.25, spd: (i % 2 ? -1 : 1) * (0.18 + i * 0.03), ph: i * 1.3, mote: true });
+        a.props.push({ m: mk, r: 0.74 + (i % 3) * 0.12, h: 0.66 + (i * 0.21) % 1.16, spd: (i % 2 ? -1 : 1) * (0.16 + i * 0.025), ph: i * 1.3, mote: true });
       }
     } else if (a.key === 'oni') {
       /* 도깨비(N급): 엷은 붉은 기운 몇 점 — 소박하게 */
@@ -3847,6 +3989,8 @@ const Battle3D = {
       for (const m of a.mats) { if (!m.transparent) m.transparent = true; m.opacity = 1 - fk; }
       if (a.propG) a.propG.visible = fk < 0.25;
       if (a.fxG) a.fxG.visible = false;
+      if (a.castMat) a.castMat.opacity = 0.55 * Math.max(0, 1 - k);
+      if (a.dead || fk >= 1) { if (a.castG) a.castG.visible = false; }
       if (fk >= 1 && !a.dead) { a.dead = true; root.visible = false; }
       return;
     }
@@ -3897,7 +4041,8 @@ const Battle3D = {
     if (a.hitT > 0) { a.hitT = Math.max(0, a.hitT - sec); kb = Math.sin((a.hitT / 0.24) * Math.PI) * a.hitAmp; }
 
     /* 접지 그림자·링·서리 안개는 캐릭터가 떠오르거나 흔들려도 바닥에 붙어 있게 */
-    if (a.contactShadow) { a.contactShadow.position.y = 0.012 - y; a.contactShadow.material.opacity = Math.max(0.24, 0.58 - Math.max(0, y) * 0.55); }
+    if (a.contactShadow) { a.contactShadow.position.y = 0.012 - y; a.contactShadow.material.opacity = Math.max(0.28, 0.6 - Math.max(0, y) * 0.5); }
+    if (a.contactCore) { a.contactCore.position.y = 0.013 - y; a.contactCore.material.opacity = Math.max(0.22, 0.62 - Math.max(0, y) * 0.45); }
     if (a.contactRing) a.contactRing.position.y = 0.016 - y;
     if (a.mist) a.mist.position.y = 0.032 - y;
 
@@ -3965,8 +4110,14 @@ const Battle3D = {
       if (!VFX.running) VFX.start();
     }
 
-    /* 13) DOM(체력바·상태칩) 동기화 */
+    /* 13) DOM(체력바·상태칩) 동기화 + 월드 고정 달빛 그림자 위치 */
     const bx = a.wx + fx * (push - kb), bz = a.wz + fz * (push - kb);
+    if (a.castG) {
+      a.castG.position.set(bx, 0.006, bz);
+      const sc0 = a.scale, sw = a.key === 'oni' ? 1.14 : 1;
+      a.castM.scale.set(1.34 * sc0 * sw, 2.3 * sc0 * (a.scaleY / a.scale), 1);
+      a.castMat.opacity = Math.max(0.16, 0.55 - Math.max(0, y) * 0.32);
+    }
     const feet = this.project(bx, 0, bz);
     const topP = this.project(bx, (P.hover + a.rise) + 1.9 * a.scaleY, bz);
     a.curSx = feet.x; a.curSy = feet.y; a.curTop = topP.y;
@@ -4195,19 +4346,55 @@ function openProfile(focus) {
   $('#profLogout', modal).addEventListener('click', () => { SFX.click(); closeModal(modal); profModal = null; logoutToTitle(); });
 }
 
+let titleMode = 'login';   /* v1.3.1 로컬 계정 로그인/회원가입 */
+function setTitleMode(m) {
+  titleMode = (m === 'signup') ? 'signup' : 'login';
+  const tL = $('#ttTabLogin'), tS = $('#ttTabSignup');
+  if (tL) tL.classList.toggle('on', titleMode === 'login');
+  if (tS) tS.classList.toggle('on', titleMode === 'signup');
+  const card = $('#ttCard'); if (card) card.dataset.mode = titleMode;
+  refreshTitleUi();
+}
 function refreshTitleUi() {
   const inp = $('#loginId'); if (!inp) return;
   const id = cleanUserId(inp.value);
   const btnTxt = $('#loginBtnTxt'), hint = $('#loginHint');
-  if (!id) { btnTxt.textContent = '입장하기'; hint.textContent = ''; hint.className = 'tt-hint'; return; }
-  if (hasAccount(id)) { btnTxt.textContent = '이어하기'; hint.textContent = '「' + id + '」의 저장된 달빛 기록을 불러옵니다.'; hint.className = 'tt-hint existing'; }
-  else { btnTxt.textContent = '입장하기'; hint.textContent = '「' + id + '」의 새로운 기록을 시작합니다.'; hint.className = 'tt-hint new'; }
+  if (titleMode === 'signup') {
+    btnTxt.textContent = '회원가입';
+    if (!id) { hint.textContent = '새 아이디와 비밀번호를 정해 주세요.'; hint.className = 'tt-hint'; return; }
+    if (acctRegistry()[id]) { hint.textContent = '「' + id + '」은 이미 가입된 아이디예요 — 로그인으로 이어가세요.'; hint.className = 'tt-hint err'; }
+    else { hint.textContent = '「' + id + '」의 새 달빛 기록을 시작합니다.'; hint.className = 'tt-hint new'; }
+    return;
+  }
+  btnTxt.textContent = '로그인';
+  if (!id) { hint.textContent = ''; hint.className = 'tt-hint'; return; }
+  if (acctRegistry()[id]) { hint.textContent = '「' + id + '」의 저장된 달빛 기록을 불러옵니다.'; hint.className = 'tt-hint existing'; }
+  else { hint.textContent = '아직 가입하지 않은 아이디예요 — 회원가입을 해 주세요.'; hint.className = 'tt-hint new'; }
 }
-function enterGame(id) {
+function enterGame(id, pw, mode) {
   id = cleanUserId(id);
+  pw = String(pw == null ? ($('#loginPw') ? $('#loginPw').value : '') : pw);
+  mode = mode || titleMode;
   const inp = $('#loginId');
-  if (!id) { SFX.err(); toast('닉네임(아이디)을 입력해 주세요.'); if (inp) inp.focus(); return; }
+  const pi = $('#loginPw'), hint = $('#loginHint');
+  if (!id) { SFX.err(); toast('아이디를 입력해 주세요.'); if (inp) inp.focus(); return; }
+  if (!pw || !pw.trim()) { SFX.err(); toast('비밀번호를 입력해 주세요.'); if (pi) pi.focus(); return; }
   if (inp) inp.value = id;
+  const reg = acctRegistry();
+  const h = hashPw(id, pw);
+  if (mode === 'signup') {
+    if (reg[id]) { SFX.err(); toast('이미 가입된 아이디예요. 로그인으로 이어 가세요.'); setTitleMode('login'); return; }
+    reg[id] = { h, at: Date.now() };
+    acctRegistrySave(reg);
+  } else {
+    const acc = reg[id];
+    if (!acc || acc.h !== h) {
+      SFX.err();
+      toast('아이디 또는 비밀번호가 일치하지 않아요.');
+      if (hint) { hint.textContent = '아이디 또는 비밀번호가 일치하지 않아요.' + (acc ? '' : ' · 처음이라면 회원가입'); hint.className = 'tt-hint err'; }
+      return;
+    }
+  }
   const existing = hasAccount(id);
   loadState(id);
   freshDaily();
@@ -4228,18 +4415,27 @@ function logoutToTitle() {
   const prev = currentUser;
   state = null; currentUser = null;
   const inp = $('#loginId'); if (inp) inp.value = prev || '';
+  const pw = $('#loginPw'); if (pw) pw.value = '';
   showScreen('title');
-  refreshTitleUi();
+  setTitleMode('login');
   toast('다른 계정으로 전환합니다.', 1600);
 }
 function bindLoginUi() {
   const inp = $('#loginId');
+  const pw = $('#loginPw');
   if (inp) {
     inp.addEventListener('input', refreshTitleUi);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enterGame(inp.value); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (pw && !pw.value) pw.focus(); else enterGame(inp.value); } });
+  }
+  if (pw) {
+    pw.addEventListener('input', refreshTitleUi);
+    pw.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); enterGame(inp ? inp.value : ''); } });
   }
   const btn = $('#btnLogin');
   if (btn) btn.addEventListener('click', () => enterGame(inp ? inp.value : ''));
+  const tl = $('#ttTabLogin'), ts = $('#ttTabSignup');
+  if (tl) tl.addEventListener('click', () => { SFX.click(); setTitleMode('login'); });
+  if (ts) ts.addEventListener('click', () => { SFX.click(); setTitleMode('signup'); });
 }
 function init() {
   resize();
