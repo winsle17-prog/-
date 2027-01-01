@@ -1364,3 +1364,109 @@ body{font-family:var(--sans);font-weight:400;}
   border:2.5px solid rgba(255,236,180,.9);box-shadow:0 0 30px rgba(255,214,130,.75),inset 0 0 30px rgba(160,215,255,.6),inset 0 0 10px rgba(255,244,206,.8),inset 0 0 0 7px rgba(255,232,170,.16);
   animation:domeShieldIn 1.25s ease-out forwards;}
 @keyframes domeShieldIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.55);}18%{opacity:1;transform:translate(-50%,-50%) scale(1.04);}70%{opacity:.95;transform:translate(-50%,-50%) scale(1.02);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1);}}
+
+/* =====================================================================
+   ★ v1.3 — 전원 3D 3/4 사선 전투 씬 · 머리 위 단일 체력바 · 컷인 정리
+   ===================================================================== */
+#battle3dCanvas.battle3d{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:2;pointer-events:none;display:block;}
+#scr-battle .bt-field{z-index:4;}
+/* 1장·도입부: 밝고 자연스러운 노을빛 통일 배경 — 과한 어둠·번짐 없이 차분한 색온도 */
+#scr-battle .bt-bg{filter:brightness(.97) saturate(1.03) contrast(1.02);}
+#scr-battle .bt-shade{background:linear-gradient(180deg,rgba(10,8,22,.56) 0%,rgba(10,8,22,.06) 18%,rgba(10,8,22,0) 56%,rgba(10,8,22,.26) 82%,rgba(10,8,22,.66) 100%),radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(6,5,14,.30) 100%);}
+
+/* ---- 캐릭터: 3D가 대신하는 유닛은 2D 아트·CSS 이펙트 숨김 ---- */
+.uslot .unit.has3d .u-art{opacity:0 !important;}
+.uslot .unit.has3d .u-fx{display:none !important;}
+.uslot .unit.has3d.targetable .u-art{filter:none !important;}
+.uslot .unit.has3d.dying .u-art,.uslot .unit.has3d.dead .u-art{opacity:0 !important;}
+.uslot.has3d .u-ring{bottom:-8px;width:168px;height:168px;margin-left:-84px;}
+
+/* ---- 체력바 단일화: 머리 위 얇은 막대 1줄만 (이름표·숫자·행동게이지 제거) ---- */
+.uslot .u-plate{position:absolute;left:50%;top:-19px;transform:translateX(-50%);margin:0;width:82px;display:block;z-index:6;pointer-events:none;}
+.uslot.boss .u-plate{width:104px;}
+.uslot .u-bar{position:relative;width:100%;height:6px;border-radius:4px;background:rgba(12,9,20,.72);border:1px solid rgba(0,0,0,.78);overflow:hidden;box-shadow:0 0 0 1px rgba(255,232,186,.30),0 2px 4px rgba(0,0,0,.5);}
+.uslot .u-bar i{display:block;height:100%;width:100%;transition:width .3s ease-out;background:linear-gradient(180deg,#fff0bf,#f6c65c 52%,#d99a34);border-radius:3px;}
+.uslot.enemy .u-bar{box-shadow:0 0 0 1px rgba(255,176,156,.26),0 2px 4px rgba(0,0,0,.5);}
+.uslot.enemy .u-bar i{background:linear-gradient(180deg,#ff9a8a,#e8504a 55%,#b02a30);}
+.uslot .u-hp,.uslot .u-name,.uslot .u-gauge{display:none !important;}
+.uslot .u-buffs{top:-42px;}
+.uslot .u-imm{top:-40px;}
+
+/* ---- 우하단 현재 턴 일러스트: 컴팩트 + 적·체력바를 가리지 않는 위치 ---- */
+.bt-actor{right:78px;bottom:116px;width:212px;height:282px;z-index:8;}
+.bt-actor-art img{max-height:278px;max-width:204px;}
+.bt-actor-info{right:0;bottom:44px;padding:5px 10px;border-radius:10px;}
+.bt-actor-name{font-size:19px;letter-spacing:1px;}
+.bt-actor-role{font-size:12px;}
+/* 스킬 컷인 중에는 우하단 일러스트 숨김(중복 방지) */
+#scr-battle.cutin-on .bt-actor{opacity:0 !important;transform:translateX(110%) !important;transition:opacity .12s ease,transform .2s ease;}
+/* 컷인 띠·글씨 배경은 살짝 더 투명하게 — 뒤 전투 필드가 은은히 비침 */
+.cutin-band{background:linear-gradient(90deg,rgba(8,6,20,0) 0%,rgba(12,8,26,.64) 13%,rgba(34,16,48,.70) 50%,rgba(12,8,26,.64) 87%,rgba(8,6,20,0) 100%);border-top-color:rgba(255,214,140,.72);border-bottom-color:rgba(255,214,140,.4);box-shadow:0 0 30px rgba(0,0,0,.45);}
+.cutin.ult .cutin-band{background:linear-gradient(90deg,rgba(8,6,20,0) 0%,rgba(30,10,18,.66) 13%,rgba(96,34,12,.72) 50%,rgba(30,10,18,.66) 87%,rgba(8,6,20,0) 100%);}
+.cutin-text small{opacity:.92;}
+.cutin-text b{opacity:.96;text-shadow:0 0 16px rgba(255,180,90,.55),0 3px 8px rgba(0,0,0,.85);}
+.cutin-tag{background:rgba(10,8,22,.46);border-color:rgba(255,214,140,.55);}
+
+/* ---- 우측 세로 턴 순서 바: 컴팩트하게 ---- */
+.bt-turnorder{top:58px;right:10px;gap:4px;}
+.to-item{width:46px;height:46px;padding:2.5px;}
+
+/* ---- 눈보라: 푸른-흰 냉기 세차 + 서리 막 ---- */
+.bt-frost{background:radial-gradient(ellipse at 50% 52%,rgba(206,236,255,.08) 0%,rgba(158,214,255,.16) 48%,rgba(214,242,255,.40) 86%,rgba(236,250,255,.62) 100%);box-shadow:inset 0 0 150px rgba(190,232,255,.62),inset 0 0 46px rgba(228,247,255,.5);}
+
+/* v1.3: #viewport는 절대 스크롤되지 않게 (overflow:clip) — 컷인·이펙트 돌출로 화면이 밀리는 현상 방지 */
+#viewport{overflow:clip;}
+
+/* ============ v1.3 최종 아트 디렉션 ============
+   · 배경은 한 걸음 물러난 보조 무대(어둡고 채도·대비 낮춤 + 은은한 블러 + 짙은 남청-청록 비네트)
+   · 캐릭터·금빛 턴 링·청록 도깨비불·스킬 VFX가 시선을 100% 가져가도록 */
+#scr-battle .bt-bg{inset:-3%;transform:scale(1.045);filter:brightness(.66) saturate(.72) contrast(.90) blur(1.5px);}
+#scr-battle .bt-shade{background:radial-gradient(ellipse at 50% 46%,rgba(7,13,22,0) 32%,rgba(7,13,22,.36) 66%,rgba(7,13,22,.64) 100%),linear-gradient(180deg,rgba(7,13,22,.52) 0%,rgba(7,13,22,.10) 22%,rgba(7,13,22,0) 52%,rgba(7,13,22,.36) 84%,rgba(7,13,22,.68) 100%);}
+
+/* 머리 위 단일 체력바: 더 작고 얇게 (약 66% 폭) */
+.uslot .u-plate{top:-15px;width:54px;}
+.uslot.boss .u-plate{width:68px;}
+.uslot .u-bar{height:5px;border-radius:3px;}
+.uslot .u-bar i{border-radius:2px;}
+.uslot .u-buffs{top:-38px;}
+.uslot .u-imm{top:-36px;}
+/* 발밑 접지 그림자 진하게 */
+.uslot .u-shadow{left:50%;bottom:-4px;width:70%;height:24px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.78),rgba(0,0,0,.4) 46%,transparent 74%);}
+
+/* 눈보라 냉기 장막(차가운 청백 세차 + 얼음 테두리 비네트) */
+.bt-frost{background:linear-gradient(180deg,rgba(206,236,255,.15),rgba(170,220,255,.09) 45%,rgba(206,236,255,.19)),radial-gradient(ellipse at 50% 52%,rgba(220,244,255,.04) 0%,rgba(158,214,255,.13) 46%,rgba(214,242,255,.40) 84%,rgba(240,251,255,.70) 100%);box-shadow:inset 0 0 170px rgba(190,233,255,.78),inset 0 0 60px rgba(228,247,255,.6);}
+
+/* ---- 도깨비불 오브 바 (원작 감성: 숫자 배지 + 8개 조각 소켓 속 청록 도깨비불 + 진행 게이지 + '+n') ---- */
+.bt-bottom .bt-dokko{left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(16,24,38,.86),rgba(6,10,18,.9));border:1px solid rgba(126,190,214,.34);box-shadow:inset 0 1px 0 rgba(200,236,250,.16),inset 0 -2px 4px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.55);}
+.bt-dokko .dk-frac{display:flex;align-items:baseline;gap:1px;padding:3px 8px 3px 9px;border-radius:9px;background:linear-gradient(180deg,rgba(26,44,62,.95),rgba(8,16,26,.95));border:1px solid rgba(140,206,228,.4);box-shadow:inset 0 1px 0 rgba(210,240,250,.2);font-family:var(--serif);color:#dff4ff;line-height:1;}
+.bt-dokko .dk-frac b{font-size:18px;font-weight:700;letter-spacing:.5px;}
+.bt-dokko .dk-frac small{font-size:12px;color:#8fb6c8;}
+.bt-dokko .dk-mid{display:flex;flex-direction:column;gap:4px;}
+.bt-dokko .dk-socks{display:flex;gap:5px;align-items:center;}
+.bt-dokko .dk-sock{position:relative;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 50% 34%,#1b2e3c 0%,#0c161f 58%,#05090e 100%);border:1px solid rgba(150,208,228,.28);box-shadow:inset 0 2px 3px rgba(0,0,0,.85),inset 0 -1px 2px rgba(150,214,235,.14);display:flex;align-items:center;justify-content:center;}
+.bt-dokko .dk-sock::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(140,190,210,.18);}
+.bt-dokko .dk-sock .dk-fl{width:10px;height:10px;border-radius:0 50% 50% 50%;transform:rotate(45deg) scale(.35);opacity:0;background:radial-gradient(circle at 36% 36%,#f4feff 0%,#a8ecff 38%,#3fb6ee 72%,#1a70d2 100%);transition:opacity .2s,transform .2s;}
+.bt-dokko .dk-sock.on{border-color:rgba(140,220,250,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 8px rgba(70,180,235,.35);}
+.bt-dokko .dk-sock.on::after{display:none;}
+.bt-dokko .dk-sock.on .dk-fl{opacity:1;transform:rotate(45deg) scale(1);box-shadow:0 0 7px rgba(110,214,255,.95),0 0 14px rgba(64,166,250,.6);animation:dkFlick 2.1s ease-in-out infinite;}
+@keyframes dkFlick{0%,100%{filter:brightness(1);}35%{filter:brightness(1.22);}60%{filter:brightness(.92);}}
+.bt-dokko .dk-prog{position:relative;height:4px;border-radius:2px;background:rgba(110,176,200,.16);border:1px solid rgba(130,200,225,.22);overflow:hidden;}
+.bt-dokko .dk-prog i{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,#2c8fd0,#7fe0ff 70%,#d6f7ff);box-shadow:0 0 6px rgba(110,214,255,.7);transition:width .18s linear;}
+.bt-dokko .dk-prog::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgba(6,12,18,.75) calc(25% - 1px),rgba(6,12,18,.75) 25%);pointer-events:none;}
+.bt-dokko .dk-next{align-self:center;font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.3px;color:#a9e8ff;text-shadow:0 0 8px rgba(80,190,240,.6);padding-left:2px;}
+
+/* ============ v1.3 최종 폴리시 2 ============ */
+/* 눈보라: 화면은 맑고 또렷하게 — 전면 흰/안개 세차 최소화, 가장자리 냉기 비네트만 옅게 */
+#scr-battle .bt-frost{background:radial-gradient(ellipse at 50% 52%,rgba(206,236,255,0) 48%,rgba(158,214,255,.09) 78%,rgba(214,242,255,.26) 100%);box-shadow:inset 0 0 120px rgba(176,224,255,.40),inset 0 0 34px rgba(222,245,255,.22);}
+/* 컷인 일러스트 살짝 작고 왼쪽으로 — 3D 캐릭터(설녀 시전)가 보이도록 */
+.cutin-art{left:92px;top:46px;height:440px;opacity:.95;}
+.cutin-text{left:486px;}
+
+/* 도깨비불 오브 바: 조각된 어두운 소켓 + 물방울꼴 청록 영불(teardrop spirit-flame) */
+.bt-bottom .bt-dokko{gap:9px;padding:7px 11px 7px 9px;}
+.bt-dokko .dk-sock{width:20px;height:20px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 -1px 2px rgba(160,220,240,.18),0 1px 0 rgba(180,230,245,.10);}
+.bt-dokko .dk-sock .dk-fl{width:12px;height:12px;border-radius:0 50% 50% 50%;transform:rotate(45deg) scale(.3);background:radial-gradient(circle at 32% 30%,#ffffff 0%,#c8f4ff 30%,#5fd0ff 58%,#2a8fe8 82%,#1858c8 100%);}
+.bt-dokko .dk-sock.on .dk-fl{opacity:1;transform:rotate(45deg) scale(1.12);box-shadow:0 0 6px rgba(150,236,255,1),0 0 12px rgba(72,190,255,.85),0 0 20px rgba(40,130,240,.5);animation:dkFlick 1.8s ease-in-out infinite;}
+.bt-dokko .dk-sock.on{box-shadow:inset 0 1px 2px rgba(0,0,0,.65),inset 0 0 6px rgba(90,200,255,.35),0 0 10px rgba(72,186,244,.45);}
+.bt-dokko .dk-sock.on::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,rgba(110,214,255,.28) 0%,rgba(110,214,255,0) 70%);pointer-events:none;}
+.bt-dokko .dk-socks{gap:6px;}
