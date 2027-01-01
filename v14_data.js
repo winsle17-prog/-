@@ -396,7 +396,8 @@ function ensureV14State() {
   /* 어혼 인스턴스 마이그레이션 (구 id → 원작 어혼, lv 부여) */
   state.souls = (state.souls || []).map(s => {
     const id = SOUL_LEGACY_MAP[s.id] || s.id;
-    return { uid: s.uid || ('s' + (state.soulUid++)), id: SOULS[id] ? id : 's_chinnyeo', lv: s.lv || 0 };
+    /* v1.7: grade·substats 등 추가 필드 보존 */
+    return Object.assign({}, s, { uid: s.uid || ('s' + (state.soulUid++)), id: SOULS[id] ? id : 's_chinnyeo', lv: s.lv || 0 });
   });
   state.soulUid = state.soulUid || 1;
   if (!state.souls.length) {
