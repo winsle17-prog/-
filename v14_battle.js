@@ -370,14 +370,24 @@ async function playSummonCinematicV14(results) {
   await playSummonVideo(cine, rar, token);
   if (token !== cineToken) return;
 
-  /* 2) 10연차: 결과 그리드 */
+  /* 2) 10연차: 결과 그리드 (v1.5 — 한지 명패 카드 5×2 · 등급 광으로 테두리) */
   if (results.length > 1) {
-    cine.innerHTML = `<div class="cine-ten sr-ten r-${rar}">
-      <h3>10연차 소환 결과</h3>
-      <div class="ten-grid">${results.map((r, i) => {
+    const cnt = { N: 0, R: 0, SR: 0, SSR: 0 }; results.forEach(r => { cnt[r.rarity] = (cnt[r.rarity] || 0) + 1; });
+    cine.innerHTML = `<div class="cine-ten sr-ten v15 r-${rar}">
+      <div class="ten-head"><span class="ten-seal">十</span><h3>10연차 소환 결과</h3><div class="ten-counts">${['SSR', 'SR', 'R', 'N'].map(k => cnt[k] ? `<span class="tc-c r-${k}" style="--rc:${RAR_COLOR[k]}">${k} <b>${cnt[k]}</b></span>` : '').join('')}</div></div>
+      <div class="ten-grid v15">${results.map((r, i) => {
       const d = CHARS[r.id]; const c = RAR_COLOR[r.rarity] || '#888';
-      return `<div class="ten-card r-${r.rarity}" style="--rc:${c};animation-delay:${i * 0.05}s">${r.isNew ? '<span class="tc-new">NEW</span>' : ''}<span class="tc-r">${r.rarity}</span><img src="${d.img}" alt=""><span class="tc-n">${esc(d.name)}</span></div>`;
-    }).join('')}</div><button class="sr-btn ok" id="tenOk">확인</button></div>`;
+      return `<div class="ten-card v15 r-${r.rarity}" style="--rc:${c};animation-delay:${(i * 0.055).toFixed(3)}s">
+        <span class="tc-glow"></span>
+        ${r.isNew ? '<span class="tc-new">NEW</span>' : ''}
+        <span class="tc-r">${r.rarity}</span>
+        <div class="tc-art"><img src="${d.img}" alt="${esc(d.name)}" draggable="false"></div>
+        <span class="tc-n">${esc(d.name)}</span>
+        <span class="tc-sub">${r.isNew ? '새로운 인연' : '중복 · 곡옥 +' + (r.dupJade || 0)}</span>
+      </div>`;
+    }).join('')}</div>
+      <div class="ten-foot"><span class="ten-note">소유 부적 <b>${state.tickets}</b> · 곡옥 <b>${state.jade}</b></span><button class="sr-btn ok" id="tenOk">확인</button></div>
+    </div>`;
     await new Promise(res => { cine.querySelector('#tenOk').addEventListener('click', res, { once: true }); });
     if (token !== cineToken) return;
     cine.classList.add('hidden'); cine.innerHTML = '';

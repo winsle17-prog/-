@@ -172,6 +172,12 @@ tryEnterStage = function (ch, st) {
 window.V14_findChapterForStage = function (st) { return CHAPTERS.find(c => c.stages.includes(st)) || null; };
 
 /* ---------- 2. 식신록 (좌측 등급별 세로 목록 · 중앙 전신 · 우측 탭 5종) ---------- */
+/* v1.5: 음양사(세이메이·카구라·히로마사)는 등급 배지 대신 '陰 음양사' 배지를 단다 (SSR 표기 금지) */
+function v15RoleBadge(def) {
+  return def.role === '백귀술사'
+    ? `<span class="rch r-onm">陰 음양사</span>`
+    : `<span class="rch r-${def.rarity}">${def.rarity}</span>`;
+}
 let rosterTab = 'base';
 window.__setRosterTab = (t) => { rosterTab = t; };
 window.__setRosterSel = (id) => { rosterSel = id; };
@@ -279,7 +285,7 @@ function renderRoster() {
     panel = `<div class="aw-wrap">
       <div class="aw-art ${aw ? 'on' : ''}"><img src="${def.img}" alt=""></div>
       <div class="aw-info">
-        <h4><span class="rch r-${def.rarity}">${def.rarity}</span> 각성 ${aw ? '완료' : '전'}</h4>
+        <h4>${v15RoleBadge(def)} ${isOnmyoji ? '음양사 수행' : '각성 ' + (aw ? '완료' : '전')}</h4>
         <p>${isOnmyoji ? '음양사는 각성 대신 업적으로 스킬을 익힌다.' : '각성 재료를 모아 식신을 각성시키면 능력치가 크게 상승한다.'}</p>
         <div class="aw-mats"><span>각성 재료 · 화 8</span><span>수 8</span><span>풍 8</span><span>뇌 8</span></div>
         <button class="btn-main" id="btnAwaken" ${aw || isOnmyoji ? 'disabled' : ''}><b>${aw ? '각성 완료' : '각성하기'}</b><small>각성 던전 재료 · 곡옥 80</small></button>
@@ -303,10 +309,10 @@ function renderRoster() {
     <div class="rs-list">${list}</div>
     ${soulMode ? '' : `<div class="rs-art r-${def.rarity}" style="--rc:${rarColor(def.rarity)}">
       <img src="${def.img}" alt="${esc(def.name)}">
-      <div class="rs-art-tag"><span class="rch r-${def.rarity}">${def.rarity}</span><b>${esc(def.name)}</b><small>Lv.${cs.lv} · ${isOnmyoji ? '음양사' : def.role}</small></div>
+      <div class="rs-art-tag">${v15RoleBadge(def)}<b>${esc(def.name)}</b><small>Lv.${cs.lv}${isOnmyoji ? '' : ' · ' + def.role}</small></div>
     </div>`}
     <div class="rs-info">
-      <div class="rs-head"><h3><span class="rch r-${def.rarity}">${def.rarity}</span>${esc(def.name)} ${starIcons(v14StarsOf(id))}<span class="rs-role">${isOnmyoji ? '陰 음양사' : ROLE_BADGE[def.role] + ' ' + def.role} · Lv.${cs.lv}</span></h3></div>
+      <div class="rs-head"><h3>${v15RoleBadge(def)}${esc(def.name)} ${starIcons(v14StarsOf(id))}<span class="rs-role">${isOnmyoji ? '' : ROLE_BADGE[def.role] + ' ' + def.role + ' · '}Lv.${cs.lv}</span></h3></div>
       ${tabs}
       <div class="rs-panel">${panel}</div>
     </div>
@@ -418,10 +424,19 @@ function renderCodex() {
   const owned = all.filter(id => state.chars[id]).length;
   const pct = all.length ? owned / all.length * 100 : 0;
   const filters = ['ALL', 'SSR', 'SR', 'R', 'N'];
-  const rarOrder = ['SSR', 'SR', 'R', 'N'].filter(r => codexFilter === 'ALL' || codexFilter === r);
   let grid = '';
+  /* v1.5: 음양사 3인은 등급 그룹과 분리해 '음양사' 섹션으로 (SSR 배지 금지) */
+  const onmAll = all.filter(id => CHARS[id].role === '백귀술사');
+  if (onmAll.length && codexFilter === 'ALL') {
+    const haveO = onmAll.filter(id => state.chars[id]).length;
+    grid += `<div class="cd-sec onm" style="--rc:#ffd98a">
+      <div class="cd-sec-head"><b>음양사</b><i>${haveO} / ${onmAll.length}</i><div class="cd-reward"><span class="cd-lock">달빛 서원의 세 음양사</span></div></div>
+      <div class="grid-chars v14">${onmAll.map(id => chCardHtml(id)).join('')}</div>
+    </div>`;
+  }
+  const rarOrder = ['SSR', 'SR', 'R', 'N'].filter(r => codexFilter === 'ALL' || codexFilter === r);
   rarOrder.forEach(r => {
-    const ids = all.filter(id => CHARS[id].rarity === r);
+    const ids = all.filter(id => CHARS[id].rarity === r && CHARS[id].role !== '백귀술사');
     const have = ids.filter(id => state.chars[id]).length;
     const done = have === ids.length;
     const claimed = state.codexClaim[r];
@@ -437,7 +452,7 @@ function renderCodex() {
   const detail = `<div class="cd-detail v14" style="--rc:${rarColor(def.rarity)}">
     <div class="cd-d-art"><img src="${def.img}" alt=""></div>
     <div class="cd-d-tx">
-      <div class="cd-d-top"><span class="rch r-${def.rarity}">${def.rarity}</span><b>${isOwned ? esc(def.name) : '???'}</b><span>${def.role === '백귀술사' ? '陰 음양사' : ROLE_BADGE[def.role] + ' ' + def.role}</span></div>
+      <div class="cd-d-top">${v15RoleBadge(def)}<b>${isOwned ? esc(def.name) : '???'}</b><span>${def.role === '백귀술사' ? '' : ROLE_BADGE[def.role] + ' ' + def.role}</span></div>
       <p class="cd-d-quote">${esc(isOwned ? '“' + def.quote + '”' : '아직 도담록에 기록되지 않은 존재다.')}</p>
       <p class="cd-d-bio">${esc(isOwned ? (CODEX_BIO[sd] || def.desc && def.desc[0] || '') : '소환 또는 여정에서 인연을 맺으면 전기가 기록된다.')}</p>
       <div class="cd-d-skills">${['basic', 'skill', 'skill2', 'ult'].filter(k => def.kit[k]).map(k => `<span>${esc(def.kit[k].name)}</span>`).join('')}</div>

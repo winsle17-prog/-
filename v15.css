@@ -1,0 +1,126 @@
+/* =====================================================================
+   도담록 v1.5 — 신규 3D 식신 · 어혼 4세트 · 10연차 한지 카드 · 모바일 세로 정원
+   (style.css → v14.css 뒤에 로드)
+   ===================================================================== */
+
+/* ---------- 1. 정원 상단 문양 — SSR 전광판(24px) 아래로 내려 겹침 제거 ---------- */
+.cy-logo{ left:45% !important; top:34px !important; gap:0 !important; padding:1px 18px 3px !important; border-radius:14px; background:radial-gradient(ellipse at 50% 45%,rgba(10,8,22,.46),rgba(10,8,22,0) 74%); opacity:.96; pointer-events:none !important; }
+.cy-logo .logo-small{ font-size:12px; letter-spacing:3px; color:rgba(255,228,176,.86); line-height:1.3; }
+.cy-logo .logo-big{ font-size:24px; letter-spacing:6px; line-height:1.15; }
+
+/* ---------- 2. 음양사 배지 (SSR 표기 금지 · 陰 음양사) ---------- */
+.rch.r-onm{ background:linear-gradient(180deg,#ffe9b6,#dc9e3e 55%,#9a5a1e); color:#3a1c02 !important; border:1px solid rgba(255,238,196,.65); box-shadow:0 0 10px rgba(240,196,106,.55),inset 0 1px 0 rgba(255,248,226,.65); letter-spacing:1px; white-space:nowrap; }
+.rs-head h3 .rch.r-onm{ font-size:13.5px; padding:1px 9px; margin-right:2px; }
+.rs-art-tag .rch.r-onm{ font-size:12px; padding:0 8px; }
+.cd-sec.onm .cd-sec-head b{ letter-spacing:3px; }
+.cd-sec.onm .cd-sec-head{ border-bottom-color:rgba(255,217,138,.5); }
+
+/* ---------- 3. 통일 화풍 '그림자 요괴' 스프라이트 보정 ---------- */
+.rd-enemy img{ filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(150,120,255,.35)); }
+.d-enemies img{ filter:drop-shadow(0 3px 5px rgba(0,0,0,.65)); }
+.uslot .unit.enemy .u-art{ filter:drop-shadow(0 0 10px rgba(140,110,240,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.6)); }
+
+/* 3D 모델이 없는 아군 폴백(향후 추가 식신 대비) — 앞모습 컷아웃 대신 어둠 실루엣 토큰 */
+.uslot .unit.v15-sil .u-art{ filter:brightness(0) saturate(0) opacity(.55) drop-shadow(0 0 10px rgba(255,214,150,.5)); transform:translateX(-50%) scale(.92); }
+.uslot .unit.v15-sil::after{ content:'影'; position:absolute; left:50%; bottom:6px; transform:translateX(-50%); font-family:var(--serif); font-weight:700; font-size:20px; color:rgba(255,230,180,.85); text-shadow:0 2px 6px #000; z-index:3; pointer-events:none; }
+
+/* ---------- 4. 어혼 4세트 발동 팝업 ---------- */
+.uslot .dmg-pop.soul{ top:15%; font-family:var(--serif); font-weight:700; font-size:16px; letter-spacing:1px; color:#ffe6a8; -webkit-text-stroke:0; text-shadow:0 1px 2px #000,0 0 10px rgba(255,180,80,.7); background:rgba(22,12,10,.78); border:1px solid rgba(255,214,140,.6); padding:1px 9px; border-radius:10px; animation:popSoul15 1.35s ease-out forwards; }
+.uslot .dmg-pop.soulnum{ top:44%; font-family:var(--serif); font-weight:900; font-size:24px; color:#ffd76a; -webkit-text-stroke:0; text-shadow:0 0 3px #000,0 2px 0 #6a2a00,0 0 14px rgba(255,170,60,.9); animation:popUp134 1.25s cubic-bezier(.2,.8,.25,1) forwards; }
+@keyframes popSoul15{ 0%{opacity:0; transform:translate(-50%,10px) scale(.8);} 14%{opacity:1; transform:translate(-50%,-4px) scale(1);} 72%{opacity:1; transform:translate(-50%,-12px);} 100%{opacity:0; transform:translate(-50%,-22px);} }
+
+/* ---------- 5. 10연차 소환 결과 — 한지 명패 카드 5×2 + 등급 광 테두리 ---------- */
+.cine-ten.sr-ten.v15{ padding:16px 30px 12px; gap:9px; justify-content:center; }
+.cine-ten.sr-ten.v15 .ten-head{ display:flex; align-items:center; gap:12px; }
+.cine-ten.sr-ten.v15 h3{ font-size:30px; letter-spacing:5px; margin:0; }
+.ten-seal{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; font-family:var(--serif); font-weight:700; font-size:19px; color:#fff3da; background:linear-gradient(180deg,#c9433c,#7c1a20); border:1px solid #ffd9a0; box-shadow:0 3px 8px rgba(0,0,0,.5); }
+.ten-counts{ display:flex; gap:6px; margin-left:8px; }
+.tc-c{ font-family:var(--serif); font-weight:700; font-size:13px; padding:2px 10px; border-radius:999px; color:#1a1008; background:var(--rc,#ccc); box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.tc-c b{ font-size:14px; }
+.ten-grid.v15{ display:grid; grid-template-columns:repeat(5,1fr); gap:11px 13px; width:1060px; }
+.ten-card.v15{ position:relative; height:226px; padding:9px 6px 7px; border-radius:12px; align-items:center; justify-content:flex-end; gap:1px; overflow:hidden; color:#2a1b10;
+  background:linear-gradient(180deg,#f7eed8 0%,#ead9b5 52%,#d3bc8d 100%);
+  border:2px solid var(--rc,#888);
+  box-shadow:0 0 0 1px rgba(60,36,12,.7),0 0 18px color-mix(in srgb,var(--rc,#888) 55%,transparent),0 8px 16px rgba(0,0,0,.55);
+  animation:tenCardIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
+@keyframes tenCardIn{ from{opacity:0; transform:translateY(26px) scale(.72) rotate(-3deg);} to{opacity:1; transform:none;} }
+.ten-card.v15 .tc-glow{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 26%,color-mix(in srgb,var(--rc,#888) 46%,transparent),transparent 64%); opacity:.7; pointer-events:none; }
+.ten-card.v15 .tc-glow::after{ content:""; position:absolute; inset:5px; border:1px solid rgba(120,84,40,.35); border-radius:8px; }
+.ten-card.v15.r-SSR{ box-shadow:0 0 0 1px #7a4a10,0 0 24px rgba(255,190,77,.95),0 0 46px rgba(255,170,60,.45),0 8px 16px rgba(0,0,0,.55); }
+.ten-card.v15.r-SSR::before{ content:""; position:absolute; inset:-1px; border-radius:12px; border:2px solid #ffe9b0; opacity:.9; pointer-events:none; z-index:2; }
+.ten-card.v15.r-SR{ box-shadow:0 0 0 1px #4a2a80,0 0 20px rgba(185,128,255,.7),0 8px 16px rgba(0,0,0,.55); }
+.ten-card.v15.r-R{ box-shadow:0 0 0 1px #214c7a,0 0 16px rgba(94,176,255,.55),0 8px 16px rgba(0,0,0,.55); }
+.ten-card.v15.r-N{ box-shadow:0 0 0 1px #55606e,0 0 12px rgba(169,184,200,.4),0 8px 16px rgba(0,0,0,.55); }
+.ten-card.v15 .tc-r{ position:relative; z-index:1; align-self:flex-start; margin:0 0 2px 1px; font-family:var(--serif); font-weight:900; font-size:12px; letter-spacing:1px; color:#fff; background:var(--rc,#888); padding:0 7px; border-radius:7px; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.ten-card.v15 .tc-art{ position:relative; z-index:1; height:132px; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+.ten-card.v15 .tc-art img{ height:100%; width:auto; max-width:100%; object-fit:contain; filter:drop-shadow(0 4px 5px rgba(40,20,0,.45)); }
+.ten-card.v15 .tc-n{ position:relative; z-index:1; font-family:var(--serif); font-weight:700; font-size:17px; color:#2a1708; white-space:nowrap; }
+.ten-card.v15 .tc-sub{ position:relative; z-index:1; font-family:var(--sans); font-size:10.5px; color:#6a4c26; }
+.ten-card.v15 .tc-new{ position:absolute; left:auto; right:4px; top:4px; z-index:3; font-size:10px; font-weight:700; color:#fff; background:#e03646; padding:1px 5px; border-radius:5px; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.ten-foot{ display:flex; align-items:center; gap:22px; margin-top:2px; }
+.ten-foot .sr-btn{ margin-top:0 !important; padding:7px 30px; font-size:20px; }
+.ten-note{ font-size:13px; color:#c8d4ea; }
+.ten-note b{ color:#ffe6ae; }
+
+/* ---------- 6. 모바일 세로(portrait) 정원 — 풀스크린 커버 크롭 + 좌우 스크롤 ---------- */
+.stage.cy-portrait{ left:0 !important; top:0 !important; width:100vw !important; height:100vh !important; height:100dvh !important; transform:none !important; box-shadow:none !important; background:#07060f !important; }
+.stage.cy-portrait #scr-courtyard{ position:absolute; inset:0; }
+.stage.cy-portrait .cy-tint{ background:linear-gradient(180deg,rgba(8,7,20,.9) 0%,rgba(8,7,20,.5) 12%,rgba(8,7,20,0) 28%,rgba(8,7,20,0) 60%,rgba(8,7,20,.5) 84%,rgba(8,7,20,.94) 100%); }
+.stage.cy-portrait .cy-vignette{ background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 54%,rgba(4,3,12,.48) 100%); }
+.stage.cy-portrait #cyWorld{ transform-origin:0 0; }
+.stage.cy-portrait #fxCanvas{ left:0; top:0; width:100%; height:100%; }
+.stage.cy-portrait .cy-logo{ display:none !important; }
+
+/* 상단 SSR 전광판 */
+.stage.cy-portrait .cy-ticker{ height:26px; }
+.stage.cy-portrait .cy-ticker .tk-track{ line-height:26px; font-size:13px; }
+.stage.cy-portrait .cy-ticker .tk-badge{ height:18px; font-size:11px; }
+
+/* 프로필 칩 */
+.stage.cy-portrait .cy-profile{ left:8px; top:32px; padding:4px 12px 4px 4px; gap:7px; border-radius:30px; }
+.stage.cy-portrait .pf-avatar{ width:42px; height:42px; }
+.stage.cy-portrait .pf-lv{ font-size:12px; padding:1px 8px; border-radius:999px; }
+.stage.cy-portrait .pf-expbar{ width:78px; height:6px; }
+.stage.cy-portrait .pf-name{ font-size:15px; letter-spacing:.5px; }
+.stage.cy-portrait .pf-title{ display:none; }
+.stage.cy-portrait .pf-edit{ display:none; }
+
+/* 원형 버튼 = 1번째 줄 오른쪽 · 자원 칩 = 2번째 줄 왼쪽 */
+.stage.cy-portrait .cy-res{ display:contents; }
+.stage.cy-portrait .cy-res .res-btn{ position:absolute; top:34px; width:30px; height:30px; font-size:15px; }
+.stage.cy-portrait .cy-res .res-btn .dot{ width:10px; height:10px; border-width:1.5px; right:-1px; top:-1px; }
+.stage.cy-portrait #btnSettings{ right:8px; }
+.stage.cy-portrait #btnWorldChat{ right:42px; }
+.stage.cy-portrait #btnSound{ right:76px; }
+.stage.cy-portrait #btnMail{ right:110px; }
+.stage.cy-portrait #btnRank{ right:144px; }
+.stage.cy-portrait .cy-res .res-chip{ position:absolute; top:86px; height:28px; padding:0 10px 0 4px; gap:4px; font-size:13px; border-radius:999px; }
+.stage.cy-portrait .cy-res .res-chip b{ min-width:0; font-size:13px; }
+.stage.cy-portrait .cy-res .res-chip .res-ic{ width:20px; height:20px; font-size:11px; }
+.stage.cy-portrait #chipGold{ left:8px; }
+.stage.cy-portrait #chipJade{ left:96px; }
+.stage.cy-portrait #chipSushi{ left:166px; }
+
+/* 하단 두루마리 독 — 오른쪽 아래 컴팩트 손잡이 + 열리면 4×2 한지 시트 */
+.stage.cy-portrait .scroll-dock{ right:10px; bottom:10px; left:auto; width:64px; height:78px; }
+.stage.cy-portrait .dock-toggle{ right:0; bottom:0; width:60px; height:74px; }
+.stage.cy-portrait .hanji-panel{ position:fixed; left:8px; right:8px; bottom:92px; width:auto; height:auto; flex-direction:column; align-items:stretch; clip-path:inset(0 0 100% 0); transition:clip-path .42s cubic-bezier(.22,.82,.24,1); filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
+.stage.cy-portrait .scroll-dock.open .hanji-panel{ clip-path:inset(-10px -5px -8px -5px); }
+.stage.cy-portrait .hd-roll{ display:none; }
+.stage.cy-portrait .hd-paper{ height:auto; padding:10px 8px 8px; border-radius:16px; align-items:stretch; background:linear-gradient(180deg,rgba(241,230,205,.97),rgba(224,206,170,.97)); box-shadow:inset 0 0 20px rgba(120,80,40,.3),inset 0 1px 0 rgba(255,248,230,.7),0 10px 26px rgba(0,0,0,.55); }
+.stage.cy-portrait .hd-tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; width:100%; height:auto; padding:0; opacity:0; transform:translateY(12px); transition:opacity .3s ease .04s,transform .34s ease .04s; }
+.stage.cy-portrait .scroll-dock.open .hd-tabs{ opacity:1; transform:none; transition-delay:.14s; }
+.stage.cy-portrait .hd-tab{ flex:none; width:auto; height:80px; margin:0; padding:6px 0 4px; justify-content:flex-end; border-radius:12px; overflow:hidden; }
+.stage.cy-portrait .hd-tab .hd-ic{ position:static; width:46px; height:46px; margin:0; bottom:auto; transform:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.stage.cy-portrait .hd-tab .hd-lb{ position:static; left:auto; right:auto; bottom:auto; font-size:12.5px; letter-spacing:0; color:#33241a; text-shadow:0 1px 0 rgba(255,250,235,.95); }
+.stage.cy-portrait .hd-badge{ right:6px; top:4px; }
+
+/* 하단 안내·쪽점·대화창 */
+.stage.cy-portrait .cy-dots{ bottom:40px !important; gap:8px; }
+.stage.cy-portrait .cy-swipe-hint{ left:10px; right:82px !important; bottom:6px !important; transform:none; text-align:center; font-size:10.5px !important; letter-spacing:1px; padding:3px 8px !important; }
+.stage.cy-portrait .cy-dialog{ left:8px; right:8px; width:auto; bottom:114px; transform:translateY(10px); padding:10px 14px 14px; min-height:84px; border-radius:14px; }
+.stage.cy-portrait .cy-dialog.show{ transform:translateY(0); }
+.stage.cy-portrait .cy-dlg-name{ font-size:14px; margin-bottom:2px; }
+.stage.cy-portrait .cy-dlg-text{ font-size:15.5px; line-height:1.5; min-height:46px; }
+.stage.cy-portrait .cy-dlg-hint{ font-size:10.5px; right:12px; bottom:6px; }
+.stage.cy-portrait .toast{ top:126px; font-size:15px; padding:8px 18px; max-width:92%; }

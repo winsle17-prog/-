@@ -870,6 +870,8 @@ function fmtRw(rw) {
    6. COURTYARD — 가로 파노라마 마을(자유 패닝) + 대표 캐릭터 + 계절 스킨
    ===================================================================== */
 const PAN_MIN = -(WORLD_W - PAN_VIEW);   /* -2560 */
+/* v1.5: 세로(portrait) 정원에서는 무대가 화면을 가득 채우는 커버 크롭이라 좌우 팬 범위가 넓어진다 */
+function panMinX() { try { return (window.V15 && V15.panMin) ? V15.panMin() : PAN_MIN; } catch (e) { return PAN_MIN; } }
 const pan = { x: -1280, vel: 0, dragging: false, pointerId: null, startX: 0, startPan: 0, lastX: 0, lastT: 0, raf: 0, lastFrame: 0, inited: false };
 
 function skinUnlocked(id) { const sk = SKINS[id]; return !!(sk && (state.skins[id] || sk.unlock.type === 'free')); }
@@ -960,7 +962,7 @@ function renderBubbles() {
 
 /* ---- 파노라마 패닝: 드래그한 픽셀만큼 1:1 자유 이동(스냅 없음) + 약한 관성 ---- */
 function updatePan() {
-  pan.x = clamp(pan.x, PAN_MIN, 0);
+  pan.x = clamp(pan.x, panMinX(), 0);
   const world = $('#cyWorld'); if (!world) return;
   world.style.transform = `translate3d(${pan.x}px,0,0)`;
   const cast = $('#cyCast'); if (cast) cast.style.transform = `translate3d(${pan.x * 0.045}px,0,0)`;
@@ -977,7 +979,7 @@ function panFrame(t) {
     if (Math.abs(pan.vel) > 0.02) {
       const dt = Math.min(34, Math.max(1, t - (pan.lastFrame || t))); pan.lastFrame = t;
       pan.x += pan.vel * dt;
-      if (pan.x > 0 || pan.x < PAN_MIN) { pan.x = clamp(pan.x, PAN_MIN, 0); pan.vel = 0; }
+      if (pan.x > 0 || pan.x < panMinX()) { pan.x = clamp(pan.x, panMinX(), 0); pan.vel = 0; }
       pan.vel *= Math.pow(0.88, dt / 16.67);
       updatePan();
       pan.raf = requestAnimationFrame(panFrame);
@@ -1002,7 +1004,7 @@ function panPointerMove(e) {
   const sc = panScale();
   const now = performance.now();
   const dx = (e.clientX - pan.startX) / sc;
-  pan.x = clamp(pan.startPan + dx, PAN_MIN, 0);
+  pan.x = clamp(pan.startPan + dx, panMinX(), 0);
   const dt = Math.max(1, now - pan.lastT);
   const inst = ((e.clientX - pan.lastX) / sc) / dt;
   pan.vel = pan.vel * 0.6 + inst * 0.4;
@@ -1029,7 +1031,8 @@ $('#cyPan').addEventListener('dragstart', e => e.preventDefault());
 $$('#cyDots button').forEach(b => b.addEventListener('click', () => {
   SFX.click();
   const zone = +b.dataset.zone;
-  const target = -zone * (WORLD_W - PAN_VIEW) / 2;
+  const viewW = (window.V15 && V15.viewW) ? V15.viewW : PAN_VIEW;
+  const target = -zone * (WORLD_W - viewW) / 2;
   pan.vel = 0; cancelAnimationFrame(pan.raf);
   const from = pan.x, t0 = performance.now(), dur = 620;
   const step = (t) => {
@@ -3330,8 +3333,9 @@ const rarColor = r => RAR_COLOR[r] || '#9aa';
 function chCardHtml(id, opts = {}) {
   const def = CHARS[id]; const owned = !!state.chars[id];
   const lv = owned ? state.chars[id].lv : 0;
+  const onm = def.role === '백귀술사';   /* v1.5: 음양사는 등급 배지 대신 陰 */
   return `<div class="ch-card r-${def.rarity} ${owned ? '' : 'unowned'}" data-cid="${id}" style="--rc:${rarColor(def.rarity)}">
-    <span class="cc-rar rch">${def.rarity}</span>
+    <span class="cc-rar rch ${onm ? 'r-onm' : ''}">${onm ? '陰' : def.rarity}</span>
     ${owned ? `<span class="cc-lv">Lv.${lv}</span>` : (opts.newFlag && state.newFlags[id] ? '<span class="cc-new">NEW</span>' : '')}
     <div class="cc-art"><img src="${def.img}" alt=""></div>
     <span class="cc-name">${owned ? esc(def.name) : '???'}</span>
@@ -3766,14 +3770,32 @@ const B3D_MODELS = {
   sira:   { url: 'assets/seimei_v3.glb', tint: 0xd4e0eb },
   yukino: { url: 'assets/yuki_v2.glb',   tint: 0xd0e4f6 },   /* 창백한 냉기 톤 (달빛 아래 옅은 청백) */
   kohaku: { url: 'assets/kohaku_v2.glb', tint: 0xd8e0e8 },
-  oni:    { url: 'assets/oni_v4.glb',    tint: 0xd4d6dc }     /* 붉은 피부도 달빛에 자연스럽게 가라앉게 */
+  oni:    { url: 'assets/oni_v4_anim.glb', tint: 0xd4d6dc }, /* v1.5: Attack·Hit_Reaction 클립 포함 리깅본 (아군 도깨비·적 e_oni 공용) */
+  /* v1.5 신규 리깅 3D 식신 (Walking/Running 클립) — 세이메이 100% 기준 상대 키는 B3D_PERSONA.size */
+  kagura:   { url: 'assets/kagura.glb',    tint: 0xe4d6d4 },  /* 카구라 — 붉은 무녀복 */
+  tenmaru:  { url: 'assets/ootengu.glb',   tint: 0xd4d8e8 },  /* 오오텐구 — 푸른 천구 */
+  akatsuki: { url: 'assets/ibaraki.glb',   tint: 0xdcd0ca },  /* 자목동자 — 어두운 귀신 무사 */
+  zashiki:  { url: 'assets/zashiki.glb',   tint: 0xe6d8ca },  /* 좌부동자 — 붉은 도롱이 동자 */
+  yama:     { url: 'assets/yamausagi.glb', tint: 0xecdfd6 },  /* 산토끼 — 토끼 소녀 */
+  ubume:    { url: 'assets/ubume.glb',     tint: 0xd6d4e4 },  /* 고획조 — 깃털 우산 어미 새 */
+  mio:      { url: 'assets/mio.glb',       tint: 0xe2d4d4 },  /* 삼미호 — 붉은 여우 소녀 */
+  hiromasa: { url: 'assets/hiromasa.glb',  tint: 0xd8cfc4 }   /* 히로마사 — 활의 음양사 */
 };
-/* 개성 프로필: 이동 방식·속도·대기 호흡·시전 모션 (식신별 무게감) */
+/* 개성 프로필: 이동 방식·속도·대기 호흡·시전 모션 (식신별 무게감) · size = 세이메이(1.0) 대비 상대 키 */
 const B3D_PERSONA = {
   sira:   { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.85, stepPx: 62, hover: 0.0,  bobAmp: 0.022, bobFreq: 1.3, sway: 0.022, yawSway: 0.038, lean: 0.03 },
   yukino: { move: 'glide', speed: 195, anim: null,   animScale: 1.0,  stepPx: 74, hover: 0.13, bobAmp: 0.062, bobFreq: 1.05, sway: 0.026, yawSway: 0.05,  lean: 0.10 },
   kohaku: { move: 'run',   speed: 300, anim: 'run',  animScale: 1.22, stepPx: 82, hover: 0.0,  bobAmp: 0.048, bobFreq: 3.0,  sway: 0.016, yawSway: 0.05,  lean: 0.09 },
-  oni:    { move: 'run',   speed: 190, anim: 'run',  animScale: 1.45, stepPx: 70, hover: 0.0,  bobAmp: 0.036, bobFreq: 2.0,  sway: 0.055, yawSway: 0.045, lean: 0.08 }
+  oni:    { move: 'run',   speed: 190, anim: 'run',  animScale: 1.45, stepPx: 70, hover: 0.0,  bobAmp: 0.036, bobFreq: 2.0,  sway: 0.055, yawSway: 0.045, lean: 0.08 },
+  /* v1.5 신규 3D 식신 */
+  kagura:   { move: 'glide', speed: 185, anim: null,   animScale: 1.0,  stepPx: 70, hover: 0.075, bobAmp: 0.046, bobFreq: 1.12, sway: 0.03,  yawSway: 0.05,  lean: 0.075, size: 0.96 },
+  tenmaru:  { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.86, stepPx: 62, hover: 0.055, bobAmp: 0.032, bobFreq: 1.25, sway: 0.022, yawSway: 0.04,  lean: 0.032, size: 1.03 },
+  akatsuki: { move: 'walk',  speed: 138, anim: 'walk', animScale: 0.80, stepPx: 58, hover: 0.0,   bobAmp: 0.026, bobFreq: 1.35, sway: 0.02,  yawSway: 0.032, lean: 0.036, size: 1.04 },
+  zashiki:  { move: 'walk',  speed: 165, anim: 'walk', animScale: 1.15, stepPx: 54, hover: 0.0,   bobAmp: 0.034, bobFreq: 1.9,  sway: 0.03,  yawSway: 0.05,  lean: 0.045, size: 0.86 },
+  yama:     { move: 'run',   speed: 205, anim: 'run',  animScale: 1.28, stepPx: 70, hover: 0.0,   bobAmp: 0.05,  bobFreq: 2.3,  sway: 0.028, yawSway: 0.055, lean: 0.075, size: 0.88 },
+  ubume:    { move: 'glide', speed: 175, anim: null,   animScale: 1.0,  stepPx: 66, hover: 0.09,  bobAmp: 0.05,  bobFreq: 1.1,  sway: 0.028, yawSway: 0.045, lean: 0.08,  size: 0.99 },
+  mio:      { move: 'run',   speed: 190, anim: 'run',  animScale: 1.05, stepPx: 64, hover: 0.03,  bobAmp: 0.04,  bobFreq: 1.6,  sway: 0.03,  yawSway: 0.05,  lean: 0.06,  size: 0.95 },
+  hiromasa: { move: 'walk',  speed: 148, anim: 'walk', animScale: 0.9,  stepPx: 62, hover: 0.0,   bobAmp: 0.026, bobFreq: 1.35, sway: 0.022, yawSway: 0.038, lean: 0.035, size: 1.0 }
 };
 /* 스킨드 메시(clone) — 본·스켈레톤 참조를 복제본 안으로 다시 연결 */
 function b3dCloneSkinned(source) {
@@ -3957,6 +3979,9 @@ const Battle3D = {
     this.actors = [];
     const add = (u) => { const k = this.keyFor(u); if (k) { const a = this.makeActor(u, k); if (a) this.actors.push(a); } };
     B.allies.forEach(add); B.enemies.forEach(add);
+    /* v1.5: 3D 모델이 아직 없는 아군(삼미호·히로마사 — 메시 리깅 대기)은 앞모습 A포즈 컷아웃 대신
+       어둠 실루엣 토큰으로 통일해 뒤모습 3D 식신들과 방향감이 어긋나지 않게 한다 */
+    B.allies.forEach(u => { if (!u._a3 && u.el) u.el.classList.add('v15-sil'); });
     if (!this.actors.length) return;
     /* 진형 방향(원작 구도):
        · 아군 = 화면 안쪽(위쪽)으로 등을 보이며 오른쪽 위 적 궁으로 살짝 틀어진 3/4 뒷모습
@@ -3980,7 +4005,7 @@ const Battle3D = {
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
     this.actors.forEach(a => this.disposeActor(a));
     this.actors = [];
-    if (B) [].concat(B.allies, B.enemies).forEach(u => { u._a3 = null; if (u.slotEl) u.slotEl.classList.remove('has3d'); if (u.el) u.el.classList.remove('has3d'); });
+    if (B) [].concat(B.allies, B.enemies).forEach(u => { u._a3 = null; if (u.slotEl) u.slotEl.classList.remove('has3d'); if (u.el) u.el.classList.remove('has3d', 'v15-sil'); });
   },
   disposeActor(a) {
     try {
@@ -4009,8 +4034,9 @@ const Battle3D = {
         o.frustumCulled = false; o.renderOrder = 2; mats.push(o.material);
       }
     });
-    /* 도깨비(N급)는 살짝 더 작고 통통하게 (키 -6% · 폭 +8%) */
-    const sx2 = key === 'oni' ? 1.08 : 1, sy2 = key === 'oni' ? 0.94 : 1;
+    /* 도깨비(N급)는 살짝 더 작고 통통하게 (키 -6% · 폭 +8%) · v1.5 식신별 상대 키(size) 반영 */
+    const sizeM = P.size || 1;
+    const sx2 = (key === 'oni' ? 1.08 : 1) * sizeM, sy2 = (key === 'oni' ? 0.94 : 1) * sizeM;
     /* v1.3.4: Mixamo 본 추출 — 대기 호흡·소매 휘두르기·몰아치기 등 절차적 포즈용 */
     const bones = {};
     model.traverse(o => {
@@ -4030,7 +4056,10 @@ const Battle3D = {
     if (tpl.clips['Walking']) actions.walk = mixer.clipAction(tpl.clips['Walking']);
     if (tpl.clips['Running']) actions.run = mixer.clipAction(tpl.clips['Running']);
     if (tpl.clips['mage_soell_cast']) { actions.cast = mixer.clipAction(tpl.clips['mage_soell_cast']); actions.cast.setLoop(THREE.LoopOnce, 1); actions.cast.clampWhenFinished = true; }
-    const idleClip = tpl.clips['Walking'] || tpl.clips['Running'] || tpl.clips['mage_soell_cast'];
+    /* v1.5: oni_v4_anim.glb 의 실제 Attack · Hit_Reaction 클립 */
+    if (tpl.clips['Attack']) { actions.attack = mixer.clipAction(tpl.clips['Attack']); actions.attack.setLoop(THREE.LoopOnce, 1); actions.attack.clampWhenFinished = true; }
+    if (tpl.clips['Hit_Reaction']) { actions.hit = mixer.clipAction(tpl.clips['Hit_Reaction']); actions.hit.setLoop(THREE.LoopOnce, 1); actions.hit.clampWhenFinished = true; }
+    const idleClip = tpl.clips['Walking'] || tpl.clips['Running'] || tpl.clips['mage_soell_cast']; 
     actions.idle = mixer.clipAction(idleClip);
 
     const a = {
@@ -4255,6 +4284,8 @@ const Battle3D = {
       next.reset();
       if (name === 'idle') { next.time = a.idleT; next.paused = true; next.setEffectiveTimeScale(1); next.setLoop(THREE.LoopRepeat, Infinity); }
       else if (name === 'walk' || name === 'run') { next.paused = false; next.setEffectiveTimeScale(a.persona.animScale || 1); next.setLoop(THREE.LoopRepeat, Infinity); }
+      else if (name === 'attack') { next.paused = false; next.setEffectiveTimeScale(1.7); next.setLoop(THREE.LoopOnce, 1); next.clampWhenFinished = true; }
+      else if (name === 'hit') { next.paused = false; next.setEffectiveTimeScale(2.1); next.setLoop(THREE.LoopOnce, 1); next.clampWhenFinished = true; }
       else { next.paused = false; next.setEffectiveTimeScale(1.35); next.setLoop(THREE.LoopOnce, 1); next.clampWhenFinished = true; }
       next.setEffectiveWeight(1);
       if (fade > 0 && prev) next.fadeIn(fade);
@@ -4338,9 +4369,10 @@ const Battle3D = {
     if (a.ko) return;
     a.yawT = Math.atan2(tgt.x - spot.x, tgt.y - spot.y); a.yaw = a.yawT;   /* 대상 쪽으로 몸을 돌려 */
     a.strike = { t0: performance.now(), dur: 420 / SPEED() };
+    if (a.actions.attack) this.setAct(a, 'attack', 0.06);   /* v1.5: 실제 Attack 클립 (oni_v4_anim) */
     await sl(130 / SPEED());
     try { await onHit(); } catch (e) { console.error('melee hit', e); }
-    await sl(Math.max(40, 290 / SPEED()));
+    await sl(Math.max(40, (a.actions.attack ? 520 : 290) / SPEED()));
     a.strike = null;
     await this.retreat(u);
   },
@@ -4408,6 +4440,31 @@ const Battle3D = {
         P.roll += Math.sin(t * 0.0014 + phase) * 0.04;
         B0.Spine = [br * 0.025, Math.sin(t * 0.001 + phase) * 0.06, 0];
         B0.Head = [0, Math.sin(t * 0.0009 + phase) * 0.1, 0];
+      } else {
+        /* v1.5 신규 3D 식신 공통 — 차분한 호흡 + 머리·팔·소매 바람 흔들림 (모델별 개성 가미) */
+        const sway = Math.sin(t * 0.0012 + phase), sway2 = Math.sin(t * 0.0006 + phase * 1.7);
+        const amp = (key === 'zashiki' || key === 'yama') ? 1.35 : 1;
+        P.pitch += br * 0.016 * amp; P.roll += sway2 * 0.022 * amp;
+        B0.Spine = [br * 0.022 * amp, sway2 * 0.05, sway * 0.022];
+        B0.Spine2 = [br * 0.018, 0, sway * 0.02];
+        B0.Neck = [br * -0.01, sway * 0.028, 0];
+        B0.Head = [br * -0.016, sway * 0.07, sway2 * 0.02];
+        if (key === 'tenmaru') {
+          B0.RightArm = [0, sway * 0.05, 0.10 + br * 0.03 + sway2 * 0.04];
+          B0.LeftArm = [0, -sway * 0.05, -0.10 + br * 0.03 - sway2 * 0.04];
+          B0.RightForeArm = [0, 0, 0.05 + sway * 0.04]; B0.LeftForeArm = [0, 0, -0.05 - sway * 0.04];
+        } else if (key === 'akatsuki') {
+          B0.RightArm = [0, sway * 0.04, 0.08 + br * 0.022]; B0.LeftArm = [0, -sway * 0.04, -0.08 + br * 0.022];
+          B0.RightForeArm = [0, 0, 0.06 + sway2 * 0.03]; B0.LeftForeArm = [0, 0, -0.06 - sway2 * 0.03];
+        } else if (key === 'yama') {
+          B0.RightArm = [0, sway * 0.07, 0.12 + br * 0.05]; B0.LeftArm = [0, -sway * 0.07, -0.12 + br * 0.05];
+          B0.RightForeArm = [0, 0, 0.10 + sway2 * 0.06]; B0.LeftForeArm = [0, 0, -0.10 - sway2 * 0.06];
+        } else if (key === 'zashiki') {
+          B0.RightArm = [0, sway * 0.06, 0.13 + br * 0.04]; B0.LeftArm = [0, -sway * 0.06, -0.13 + br * 0.04];
+        } else if (key === 'kagura' || key === 'ubume') {
+          B0.RightArm = [0, sway * 0.05, 0.09 + sway2 * 0.05 + br * 0.02]; B0.LeftArm = [0, -sway * 0.05, -0.09 + sway2 * 0.05 + br * 0.02];
+          B0.RightForeArm = [0, 0, 0.06 + sway * 0.04]; B0.LeftForeArm = [0, 0, -0.06 - sway * 0.04];
+        }
       }
     }
     /* 2) 세이메이: 품위 있는 예비 동작(몸 돌리기) → 팔·소매를 크게 휘둘러 부적을 내보내는 궤적 → 천천히 여운 정리 */
@@ -4444,6 +4501,18 @@ const Battle3D = {
           }
         } else if (key === 'oni' && !ctx.moving) {
           P.squash *= 1 - sweep * 0.07;
+        } else if (key !== 'sira' && key !== 'oni' && key !== 'kohaku' && key !== 'yukino' && !ctx.moving) {
+          /* v1.5 신규 3D 식신 시전 — 몸을 살짝 뒤로 젖혔다가 앞으로 밀며 양팔을 들어 올려 영력을 모아 내보낸다 */
+          const lift = key === 'tenmaru' ? 1.35 : ((key === 'kagura' || key === 'ubume') ? 1.15 : 1.0);
+          P.pitch += -wind * 0.06 + sweep * 0.12;
+          P.y += -wind * 0.02 + sweep * 0.05;
+          P.push += sweep * 0.2;
+          B0.Spine = [-wind * 0.06 + sweep * 0.14, wind * 0.16 - sweep * 0.2, 0];
+          B0.Head = [0, -wind * 0.12 + sweep * 0.16, 0];
+          B0.RightArm = [0, wind * 0.25 - sweep * 0.5, (wind * 1.15 - sweep * 0.9) * lift];
+          B0.RightForeArm = [0, 0, wind * 0.3 - sweep * 0.25];
+          B0.LeftArm = [0, -wind * 0.22 + sweep * 0.28, (-wind * 1.05 + sweep * 0.95) * lift];
+          B0.LeftForeArm = [0, 0, -wind * 0.28 + sweep * 0.22];
         }
       }
     }
@@ -4607,6 +4676,8 @@ const Battle3D = {
     /* 8) 믹서 (빙결 중에는 캐릭터 애니메이션을 그 자리에 얼려 멈춘다) */
     a.mixer.timeScale = frozen ? 0 : ((B && B.fast) ? 2 : 1);
     a.mixer.update(sec);
+    /* v1.5: 원샷 클립(공격·피격)이 끝나면 곧바로 대기 자세로 복귀 */
+    if ((a.curName === 'attack' || a.curName === 'hit') && a.curAct && !a.curAct.isRunning() && !a.mv) this.setAct(a, 'idle', 0.16);
     if ((a.curName === 'idle' || !a.curName) && !a.boneBase && a.bones.RightArm) this.captureBones(a);
     this.applyBones(a, pose.bones, frozen);
 
@@ -4699,6 +4770,11 @@ const Battle3D = {
 Battle3D.hitReact = function (u, crit) {
   const a = this.actorOf(u); if (!a || a.ko) return;
   a.hitT = crit ? 0.36 : 0.26; a.hitAmp = crit ? 0.3 : 0.18;
+  /* v1.5: Hit_Reaction 클립이 있는 모델(oni_v4_anim)은 실제 피격 모션 재생 — 공격·이동 중에는 절차 반동만 */
+  if (a.actions.hit && a.curName !== 'attack' && a.curName !== 'hit' && !a.mv && !u.statuses.some(s => s.type === 'freeze')) {
+    this.setAct(a, 'hit', 0.04);
+    if (a.curAct) a.curAct.setEffectiveTimeScale(crit ? 2.0 : 2.2);
+  }
 };
 window.Battle3D = Battle3D;
 window.Seimei3D = Battle3D;   /* v1.2 호환 별칭 */

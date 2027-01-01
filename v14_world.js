@@ -190,16 +190,20 @@
     if (Math.sign(d) !== cyHero.facing && Math.abs(d) > 26) cyHero.facing = Math.sign(d);
     updateHeroEl();
     /* 카메라가 부드럽게 따라감 */
+    const vw = (window.V15 && V15.viewW) ? V15.viewW : PAN_VIEW;
     const sx = cyHero.x + pan.x;
     let nudge = 0;
-    if (sx < 360) nudge = (360 - sx);
-    else if (sx > 940) nudge = (940 - sx);
-    if (nudge) { pan.x = clamp(pan.x + nudge * 0.11, PAN_MIN, 0); updatePan(); }
+    const loX = vw < 700 ? vw * 0.22 : 360, hiX = vw < 700 ? vw * 0.78 : 940;
+    if (sx < loX) nudge = (loX - sx);
+    else if (sx > hiX) nudge = (hiX - sx);
+    if (nudge) { pan.x = clamp(pan.x + nudge * 0.11, typeof panMinX === 'function' ? panMinX() : PAN_MIN, 0); updatePan(); }
     cyHero.raf = requestAnimationFrame(walkTick);
   }
   function startWalk() { if (!cyWalkerOn) { cyWalkerOn = true; cyHero.last = performance.now(); cyHero.raf = requestAnimationFrame(walkTick); } }
   function walkToWorld(wx) {
-    const viewL = -pan.x + 90, viewR = -pan.x + 1190;
+    const vw = (window.V15 && V15.viewW) ? V15.viewW : PAN_VIEW;
+    const pad = vw < 700 ? vw * 0.07 : 90;
+    const viewL = -pan.x + pad, viewR = -pan.x + vw - pad;
     const tx = clamp(wx, Math.max(160, viewL), Math.min(WORLD_W - 160, viewR));
     cyHero.tx = tx;
     if (Math.abs(tx - cyHero.x) > 6) { cyHero.walk = true; startWalk(); }
@@ -220,7 +224,7 @@
       const moved = Math.hypot(dx, dy), dt = performance.now() - down.t;
       down = null;
       if (moved > 9 || dt > 520) return;   /* 드래그는 둘러보기 */
-      const r = panEl.getBoundingClientRect(); const sc = r.width / 1280 || 1;
+      const r = panEl.getBoundingClientRect(); const sc = panScale();
       const sx = (e.clientX - r.left) / sc;
       walkToWorld(sx - pan.x);
     }, true);
