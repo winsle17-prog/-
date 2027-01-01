@@ -64,17 +64,23 @@ const ROLE_BADGE = { '공격': '刃', '속공': '迅', '치유': '癒', '보조'
 
 /* ---- statuses ---- */
 const STATUS = {
-  atkUp: { name: '공격 증가', short: '공↑', kind: 'good' },
-  defUp: { name: '방어 증가', short: '방↑', kind: 'good' },
+  atkUp: { name: '공격력 증가', short: '공↑', kind: 'good' },
+  defUp: { name: '방어력 증가', short: '방↑', kind: 'good' },
   spdUp: { name: '속도 증가', short: '속↑', kind: 'good' },
   shield: { name: '보호막', short: '보호막', kind: 'good' },
-  atkDown: { name: '공격 약화', short: '공↓', kind: 'bad' },
-  defDown: { name: '방어 약화', short: '방↓', kind: 'bad' },
+  atkDown: { name: '공격력 감소', short: '공↓', kind: 'bad' },
+  defDown: { name: '방어력 감소', short: '방↓', kind: 'bad' },
   weak: { name: '받는 피해 증가', short: '받피해↑', kind: 'bad' },
   poison: { name: '중독', short: '독', kind: 'bad' },
   freeze: { name: '빙결', short: '빙결', kind: 'cc' },
   stun: { name: '기절', short: '기절', kind: 'cc' },
   silence: { name: '침묵', short: '침묵', kind: 'cc' }
+};
+/* v1.3.4: 버프/디버프 미니 아이콘 — 붉은 계열 ▲ = 긍정 버프 · 푸른 계열 ▼ = 부정 디버프 */
+const BF_SVG = {
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l8.6 10.2h-5v7.4H8.4v-7.4h-5z" fill="currentColor"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8L3.4 10.6h5V3.2h7.2v7.4h5z" fill="currentColor"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l7.6 2.8v5.8c0 4.7-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.7-7.6-10.4V5.4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 6.4v10.8M8.2 10.2h7.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 
 /* ---- skill factory ---- */
@@ -293,17 +299,32 @@ Object.values(CHARS).forEach(c => {
   const c = CHARS.sira;
   const basic = SK({ name: '부적 공격', mult: 1.0, fx: 'talisman', target: 'one', energy: 1, cost: 0 });
   basic.desc = '달빛을 새긴 한지 부적 1장을 날려 적 하나를 친다.';
-  const metsu = SK({ name: '언령·멸', kind: 'debuff', cost: 2, target: 'all', fx: 'dark', status: 'weak', statusChance: 1, energy: 0 });
-  metsu.desc = '적 전체에 받는 피해 +30%를 2턴 부여한다(직접 피해 없음). 언령·성과 중첩된다.';
-  const star = SK({ name: '언령·성', kind: 'buff', cost: 1, target: 'all', buff: 'atkUp', buffTurns: 3, fx: 'ring', energy: 0 });
-  star.desc = '하늘의 별을 불러 아군 전체의 공격을 높인다 (+32% · 3턴).';
-  const su = SK({ name: '언령·수', kind: 'shield', cost: 3, target: 'all', shieldPct: 0.24, fx: 'ring', energy: 0 });
-  su.desc = '백월의 결계를 펼쳐 아군 전체를 감싸는 보호막을 만든다 (최대 생명 24% 흡수 · 3턴).';
+  /* v1.3.4: 음양사(세이메이)는 도깨비불을 쓰지 않는다 — 모든 스킬 소모 0 · 짧은 재사용 대기(턴)만 */
+  const metsu = SK({ name: '언령·멸', kind: 'debuff', cost: 0, target: 'all', fx: 'dark', status: 'weak', statusChance: 1, energy: 0 });
+  metsu.desc = '적 전체에 받는 피해 +30%를 2턴 부여한다(직접 피해 없음). 언령·성과 중첩된다. 재사용 2턴.';
+  const star = SK({ name: '언령·성', kind: 'buff', cost: 0, target: 'all', buff: 'atkUp', buffTurns: 3, fx: 'ring', energy: 0 });
+  star.desc = '하늘의 별을 불러 아군 전체의 공격을 높인다 (+32% · 3턴). 재사용 2턴.';
+  const su = SK({ name: '언령·수', kind: 'shield', cost: 0, target: 'all', shieldPct: 0.24, fx: 'ring', energy: 0 });
+  su.desc = '백월의 결계를 펼쳐 아군 전체를 감싸는 보호막을 만든다 (최대 생명 24% 흡수 · 3턴). 재사용 3턴.';
   basic.key = 'basic'; basic.vfx = 'talisman'; basic.icon = 'assets/sk_talisman_hit.png';
-  metsu.key = 'skill'; metsu.vfx = 'metsu'; metsu.icon = 'assets/sk_metsu.png';
-  star.key = 'skill2'; star.vfx = 'star'; star.icon = 'assets/sk_el_lightning.png';
-  su.key = 'ult'; su.vfx = 'hex'; su.icon = 'assets/sk_guard.png';
+  metsu.key = 'skill'; metsu.vfx = 'metsu'; metsu.icon = 'assets/sk_metsu.png'; metsu.cd = 2;
+  star.key = 'skill2'; star.vfx = 'star'; star.icon = 'assets/sk_el_lightning.png'; star.cd = 2;
+  su.key = 'ult'; su.vfx = 'hex'; su.icon = 'assets/sk_guard.png'; su.cd = 3;
   c.kit = { basic, skill: metsu, skill2: star, ult: su };
+})();
+/* ---- v1.3.4 설녀: 원작 《음양사》 기준 — 평타(도깨비불 0) · 빙갑술 패시브(0) · 눈보라(도깨비불 3) ---- */
+(function () {
+  const c = CHARS.yukino;
+  const basic = SK({ name: '눈덩이', mult: 1.0, fx: 'ice', target: 'one', cost: 0, energy: 0 });
+  basic.desc = '손끝에 맺힌 날카로운 고드름 하나를 곧게 날려 적 하나를 꿰뚫는다.';
+  const armor = SK({ name: '빙갑술', kind: 'shield', cost: 0, target: 'self', shieldPct: 0.18, fx: 'ring', energy: 0 });
+  armor.desc = '몸을 감싸는 서리 갑옷 — 최대 생명 18%를 흡수하는 보호막을 두른다 (재사용 3턴).';
+  const bliz = SK({ name: '눈보라', kind: 'dmg', cost: 3, mult: 1.05, target: 'all', fx: 'blizzard', status: 'freeze', statusChance: 0.35, energy: 0, ult: true });
+  bliz.desc = '몰아치는 눈보라가 적 전체를 세 차례 후두두둑 내리꽂으며 35% 확률로 빙결시킨다.';
+  basic.key = 'basic'; basic.vfx = 'ice';
+  armor.key = 'skill'; armor.vfx = 'buff'; armor.cd = 3;
+  bliz.key = 'ult'; bliz.vfx = 'blizzard';
+  c.kit = { basic, skill: armor, ult: bliz };
 })();
 /* 스킬 시전 기합 보이스 (일본어) — 시전 시 BGM 덕킹 */
 const SKILL_VOICE = {
@@ -448,6 +469,7 @@ const ACCT_PREFIX = 'dodamrok_save_';          /* v1.3.1: 로그인한 아이디
 const LEGACY_ACCT_PREFIX = 'dodamrok_user_';   /* v1.2까지의 계정별 세이브 키 — 자동 이주 */
 const ACCOUNT_STORE_KEY = 'dodamrok_accounts_v1';   /* 로컬 계정 명단 { id: { h: 비밀번호 해시, at: 가입시각 } } */
 const LAST_USER_KEY = 'dodamrok_last_user';
+const AUTO_LOGIN_KEY = 'dodamrok_auto_login';   /* v1.3.4: 같은 기기·브라우저에서 자동 로그인 (로그아웃 시 삭제) */
 const LEGACY_KEY = 'moon_garden_save_v3';
 let currentUser = null;
 let state = null;
@@ -474,10 +496,11 @@ function defaultState(uname) {
   return {
     name: uname || '세이메이', sound: true, lv: 1, exp: 0, gold: 20000, jade: 300, sushi: 100, sushiMax: 100, tickets: 10,
     skin: 'village', skins: { village: true, winter: true, sakura: false, autumn: false },
-    title: 'new', avatar: 'sira', featured: ['yukino', 'kohaku'], shake: false,
+    title: 'new', avatar: 'sira', featured: ['yukino'], shake: false,
     chars: { sira: { lv: 1, exp: 0, souls: [null, null] }, yukino: { lv: 1, exp: 0, souls: [null, null] }, kohaku: { lv: 1, exp: 0, souls: [null, null] } },
     newFlags: {},
-    party: ['sira', 'yukino', 'kohaku'],
+    /* v1.3.4: 코하쿠는 전투 편성에서 제외 — 세이메이 + 설녀 2인 출전 */
+    party: ['sira', 'yukino'],
     souls: [], soulUid: 1,
     cleared: {}, stars: {},
     mail: [
@@ -512,6 +535,9 @@ function normalizeState(s, fallbackName) {
   /* v1.3 편성 규칙: 음양사(주인공)는 한 명만 출전, 나머지 자리는 식신 */
   let onmSeen = false;
   state.party = state.party.filter(id => { const m = (id === 'sira' || (CHARS[id] && CHARS[id].role === '백귀술사')); if (!m) return true; if (onmSeen) return false; onmSeen = true; return true; });
+  /* v1.3.4: 이전 버전 세이브에서도 전투 편성의 코하쿠를 제거 (NPC 대사·마을 계획은 유지) */
+  state.party = state.party.filter(id => id !== 'kohaku');
+  if (!state.party.length) state.party = ['sira'];
   Object.values(state.chars).forEach(c => { if (!Array.isArray(c.souls)) c.souls = [null, null]; });
   state.stats = Object.assign({ wins: 0, summons: 0, totalDmg: 0 }, state.stats || {});
   if (state.name === '백월의 시라') state.name = '세이메이';
@@ -1582,14 +1608,14 @@ const ALLY_FORMATIONS = {
   '1-4': { front: 1, back: 4 }, '2-3': { front: 2, back: 3 }, '3-2': { front: 3, back: 2 }, '4-1': { front: 4, back: 1 },
   '1-0': { front: 1, back: 0 }, '1-1': { front: 1, back: 1 }, '2-1': { front: 2, back: 1 }, '1-2': { front: 1, back: 2 }
 };
-/* 기본 진형(파티 순서대로):
-   [0] 세이메이 = 맨 앞 왼쪽 가장자리(적 쪽을 향해) · [1] 설녀 = 안쪽 아래 왼편 · [2] 코하쿠 = 아래 중앙 오른쪽 */
+/* v1.3.4 기본 진형(파티 순서대로):
+   [0] 세이메이 = 키 100% 기준(≈186px) · [1] 설녀 = 세이메이보다 확실히 작게(≈160px, 떠다니는 높이까지 머리가 세이메이 아래) */
 const ALLY_SLOTS = [
-  { x: 112, y: 548, h: 180, w: 132 },   /* 세이메이 — 왼쪽 바깥 흙길, 가장 뒤(작게) */
-  { x: 250, y: 606, h: 187, w: 132 },   /* 설녀 — 그 오른쪽 아래(중간) */
-  { x: 394, y: 660, h: 195, w: 132 },   /* 코하쿠 — 왼쪽 아래 바깥줄, 가장 앞(크게) */
+  { x: 112, y: 548, h: 186, w: 132 },   /* 세이메이 — 왼쪽 바깥 흙길, 키 기준 100% */
+  { x: 252, y: 604, h: 160, w: 132 },   /* 설녀 — 그 오른쪽 아래, 세이메이보다 작게 */
+  { x: 394, y: 660, h: 176, w: 132 },
   { x: 34, y: 600, h: 186, w: 132 },
-  { x: 270, y: 688, h: 198, w: 132 }
+  { x: 270, y: 688, h: 192, w: 132 }
 ];
 function allySlotsFor(n, formation) {
   n = Math.max(1, n || 1);
@@ -1601,16 +1627,16 @@ function allySlotsFor(n, formation) {
   return out.slice(0, n);
 }
 function enemySlots(list) {
-  /* v1.3.2: 적군은 토리이 문에서 걸어 나와 돌길 어귀 · 메달리온 위쪽 가장자리에 선 원근 축소 진형
-     — 문 안 돌계단(≈770~860, 300~335)에서 이어지는 길목 라인을 따라 나란히 선다.
-     키는 아군(≈180~195px) 대비 ≈55~58% (96~112px)로 확실히 작게 — 멀리서 문을 나와 걸어오는 입체 원근. */
+  /* v1.3.4: 적군은 조각된 원형 메달리온 바깥 — 토리이 문 앞 어두운 돌길/이끼 흙길 위에 선다.
+     왼쪽 적은 더 멀리(위쪽·작게), 오른쪽 적은 카메라 쪽으로 더 가까이(아래쪽·크게) — 아군의 시선축과 수직인 사선 탄젠트를 따라
+     두 도깨비가 나란히(옆으로) 서서 아군을 마주한다. 메달리온 중앙은 100% 비어 있다. */
   const n = list.length;
   const bossIdx = list.findIndex(u => u.boss);
-  if (n === 1) return [{ x: 754, y: 399, h: 112, w: 132 }];
-  if (n === 2) return [{ x: 700, y: 405, h: 112, w: 132 }, { x: 797, y: 397, h: 106, w: 132 }];
+  if (n === 1) return [{ x: 778, y: 366, h: 110, w: 132 }];
+  if (n === 2) return [{ x: 726, y: 350, h: 100, w: 132 }, { x: 828, y: 380, h: 108, w: 132 }];
   const mk = (arr) => { if (bossIdx >= 0) arr[bossIdx] = Object.assign({}, arr[bossIdx], { h: Math.round(arr[bossIdx].h * 1.16), w: 140, y: arr[bossIdx].y - 3 }); return arr; };
-  if (n === 3) return mk([{ x: 648, y: 411, h: 112, w: 132 }, { x: 746, y: 402, h: 109, w: 132 }, { x: 842, y: 394, h: 104, w: 132 }]);
-  return mk([{ x: 640, y: 411, h: 111, w: 132 }, { x: 724, y: 404, h: 109, w: 132 }, { x: 808, y: 398, h: 106, w: 132 }, { x: 890, y: 393, h: 102, w: 132 }]);
+  if (n === 3) return mk([{ x: 706, y: 346, h: 96, w: 132 }, { x: 790, y: 366, h: 102, w: 132 }, { x: 874, y: 388, h: 108, w: 132 }]);
+  return mk([{ x: 668, y: 342, h: 94, w: 132 }, { x: 748, y: 356, h: 98, w: 132 }, { x: 828, y: 374, h: 104, w: 132 }, { x: 906, y: 394, h: 110, w: 132 }]);
 }
 function battleBgFor(ch, st) {
   if (ch.id === 'ch1') return 'assets/arena_ch1_wide_cliff.jpg';   /* v1.3.1: 1장·도입부 — 큰 달 아래 넓은 절벽 마당(작은 메달리온) */
@@ -1640,55 +1666,89 @@ function vfxTheme(style) { return VFX_THEME[style] || VFX_THEME.slash; }
 const VFX = {
   parts: [], shots: [], arrays: [], running: false, raf: 0, last: 0, blizUntil: 0, blizNext: 0, flashUntil: 0,
   start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (t) => { if (!this.running) return; const dt = Math.min(34, t - this.last); this.last = t; this.step(dt, t); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
-  stop() { this.running = false; cancelAnimationFrame(this.raf); this.shots.forEach(sh => { try { if (sh.resolve) sh.resolve(); } catch (e) { } }); this.parts = []; this.shots = []; this.arrays = []; this.blizUntil = 0; this.icNext = 0; this.flashUntil = 0; if (vctx) vctx.clearRect(0, 0, 1280, 720); const f = $('#btFrost'); if (f) f.classList.remove('on'); },
+  stop() { this.running = false; cancelAnimationFrame(this.raf); this.shots.forEach(sh => { try { if (sh.resolve) sh.resolve(); } catch (e) { } }); this.parts = []; this.shots = []; this.arrays = []; this.blizUntil = 0; this.blizWavesLeft = 0; this.blizNextFx = 0; this.flashUntil = 0; if (vctx) vctx.clearRect(0, 0, 1280, 720); const f = $('#btFrost'); if (f) f.classList.remove('on'); },
   add(p) { p.age = 0; this.parts.push(p); return p; },
-  shot(from, to, style, dur = 560) {
+  /* v1.3.4: opts.straight = 곧게(베지어 호 없이) · opts.mat = 발사 전 손끝에서 맺히는 재질화 시간(ms) */
+  shot(from, to, style, dur = 560, opts = {}) {
     return new Promise(resolve => {
       const dx = to.x - from.x, dy = to.y - from.y;
-      const ctrl = { x: from.x + dx * 0.5 + rnd(-26, 26), y: Math.min(from.y, to.y) - rnd(96, 156) };
-      this.shots.push({ from, to, ctrl, style, dur: Math.max(200, dur), age: 0, x: from.x, y: from.y, lastTrail: -999, resolve });
+      const ctrl = opts.straight ? { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+        : { x: from.x + dx * 0.5 + rnd(-26, 26), y: Math.min(from.y, to.y) - rnd(96, 156) };
+      this.shots.push({ from, to, ctrl, style, dur: Math.max(160, dur), age: 0, x: from.x, y: from.y, lastTrail: -999, mat: opts.mat || 0, straight: !!opts.straight, resolve });
       this.start();
     });
   },
-  burst(x, y, style, crit) {
-    const th = vfxTheme(style); const n = crit ? 20 : 13;
+  /* 설녀 평타: 손끝 앞에서 고드름 하나가 잠깐 맺혔다가 → 곧게 적에게 날아간다 */
+  iceBolt(from, to, dur = 260) {
+    return this.shot(from, to, 'icebolt', dur, { straight: true, mat: 150 });
+  },
+  burst(x, y, style, crit, small) {
+    const th = vfxTheme(style); const n = small ? 7 : (crit ? 20 : 12);
     for (let i = 0; i < n; i++) {
-      const a = rnd(0, 6.283), sp = rnd(2.2, crit ? 8 : 5.6);
-      this.add({ kind: th.shape === 'ice' ? 'shard' : 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, g: 0.24, life: rnd(420, 760), size: rnd(3, 7), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(th.spark), glow: th.glow });
+      const a = rnd(0, 6.283), sp = rnd(2.0, crit ? 7.4 : (small ? 4.2 : 5.4));
+      this.add({ kind: th.shape === 'ice' ? 'shard' : 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, g: 0.24, life: rnd(360, 620), size: rnd(2.4, small ? 5 : 6.5), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(th.spark), glow: th.glow });
     }
-    for (let i = 0; i < 3; i++) this.add({ kind: 'smoke', x: x + rnd(-14, 14), y: y + rnd(-10, 10), vx: rnd(-0.5, 0.5), vy: rnd(-0.9, -0.2), r: rnd(8, 16), gr: 0.22, life: rnd(500, 820), col: style === 'ice' ? 'rgba(200,232,255,' : th.glow });
+    if (!small) for (let i = 0; i < 2; i++) this.add({ kind: 'smoke', x: x + rnd(-14, 14), y: y + rnd(-10, 10), vx: rnd(-0.5, 0.5), vy: rnd(-0.9, -0.2), r: rnd(8, 15), gr: 0.22, life: rnd(460, 760), col: style === 'ice' ? 'rgba(200,232,255,' : th.glow });
     this.start();
   },
   array(x, y, color, dur = 1400, rot0 = 0, opts = {}) { this.arrays.push({ x, y, color, age: 0, life: dur, rot0, kind: (opts && opts.kind) || '', sy: (opts && opts.sy) || 1, maxR: (opts && opts.maxR) || 276, big: !!(opts && opts.big) }); this.start(); },
-  /* v1.3.2 고드름: 모두 똑같은 평행 사선 방향(오른쪽 위 → 왼쪽 아래, 수평 대비 ≈57° / 수직에서 ≈33°)으로
-     적 진형 구역(blizZone)에만 내리꽂힌다 — 설녀·왼쪽 하늘엔 고드름이 날리지 않는다 */
+  /* v1.3.4 눈보라: 네온 고드름 기둥·화면 안개 세차 전부 삭제.
+     수채화 톤의 옅은 청백 서리바람 + 가느다란 서리 칼날(needle)이
+     적 진형 구역에만 '후두두둑' 세 차례 물결(한 물결 4~5개)로 사선 낙하 — 가까울수록 크고 또렷, 멀수록 작고 부드럽게. */
   IC_ROT: 0.58,
-  addIcicle(tx, ty) {
-    const z = this.blizZone || { x: 752, y: 404 };
-    const th = this.IC_ROT + rnd(-0.02, 0.02);          /* 캔버스 회전각 ≈33° → 낙하 방향은 왼쪽 아래 57° */
-    const dx = -Math.sin(th), dy = Math.cos(th);
-    const tX = tx != null ? tx + rnd(-52, 44) : z.x + rnd(-100, 104);
-    const tY = ty != null ? ty + rnd(-42, 32) : z.y + rnd(-56, 30);
-    const dist = rnd(250, 400);
-    const life = rnd(400, 500);
-    const sp = dist / (life / 16.67);
-    this.add({ kind: 'icicle', x: tX - dx * dist, y: tY - dy * dist, vx: dx * sp, vy: dy * sp, len: rnd(46, 84), wd: rnd(12, 20), rot: th, vr: 0, life, land: [tX, tY] });
+  frostWave(z) {
+    const pts = (z && z.pts && z.pts.length) ? z.pts : [{ x: 780, y: 368 }];
+    const yTop = Math.min.apply(null, pts.map(p => p.y)) - 70, yBot = Math.max.apply(null, pts.map(p => p.y)) + 8;
+    for (let i = 0; i < 5; i++) {
+      const p = pick(pts);
+      const tx = p.x + rnd(-32, 32), ty = clamp(p.y + rnd(-62, 8), yTop, yBot);
+      const depth = clamp((ty - yTop) / Math.max(1, (yBot - yTop)), 0.08, 1);   /* 1 = 가까이(아래), 0 = 멀리(위) */
+      const th = this.IC_ROT + rnd(-0.03, 0.03);
+      const dx = -Math.sin(th), dy = Math.cos(th);
+      const dist = rnd(210, 280);
+      const life = rnd(230, 310);
+      const sp = dist / (life / 16.67);
+      this.add({ kind: 'needle', delay: rnd(0, 150) + i * 12, x: tx - dx * dist, y: ty - dy * dist, vx: dx * sp, vy: dy * sp,
+        len: (42 + depth * 50) * rnd(0.88, 1.14), wd: 1.4 + depth * 1.5, rot: th, life, land: [tx, ty], depth });
+    }
     this.start();
   },
-  /* 눈보라 명중 지점: 고드름이 내리꽂히며 얼음 결정 파편 + 또렷한 눈발 (모두 같은 사선 방향으로만) */
   frostBurst(x, y) {
-    for (let i = 0; i < 7; i++) this.addIcicle(x, y);
-    for (let i = 0; i < 4; i++) { const a = rnd(0, 6.283), r0 = rnd(0, 54); this.add({ kind: 'fog', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.45, vx: rnd(2, 6), vy: rnd(1, 3), rx: rnd(80, 130), ry: rnd(22, 40), rot: rnd(-0.3, 0.3), life: rnd(380, 620), op: rnd(0.06, 0.12), tint: '224,244,255' }); }
-    for (let i = 0; i < 18; i++) { const a = rnd(0, 6.283), r0 = rnd(8, 86); this.add({ kind: 'snow', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55 - 14, vx: rnd(-10, -6), vy: rnd(10, 14), r: rnd(1.2, 3), life: rnd(170, 290) }); }
-    for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283), r0 = rnd(16, 80); this.add({ kind: 'flake', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.55 - 12, vx: rnd(-12, -8), vy: rnd(13, 18), r: rnd(4, 8), life: rnd(190, 320) }); }
-    for (let i = 0; i < 12; i++) { const a = rnd(0, 6.283), sp = rnd(2.4, 7); this.add({ kind: 'shard', x: x + rnd(-28, 28), y: y + rnd(-24, 18), vx: Math.cos(a) * sp - 1.6, vy: Math.sin(a) * sp - 1.4, g: 0.22, life: rnd(380, 660), size: rnd(4, 8), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(['#eaf8ff', '#bfe8ff', '#9fd8ff']), glow: 'rgba(150,215,255,' }); }
+    /* 명중 지점의 작은 수채화 서리 파문 — 가느다란 칼날 2개 + 바닥 파문 */
+    for (let i = 0; i < 2; i++) {
+      const th = this.IC_ROT + rnd(-0.03, 0.03), dx = -Math.sin(th), dy = Math.cos(th);
+      const tx = x + rnd(-18, 18), ty = y + rnd(-26, 8); const dist = 130, life = rnd(210, 260), sp = dist / (life / 16.67);
+      this.add({ kind: 'needle', delay: rnd(0, 50), x: tx - dx * dist, y: ty - dy * dist, vx: dx * sp, vy: dy * sp, len: rnd(40, 58), wd: rnd(1.3, 1.9), rot: th, life, land: [tx, ty], depth: 0.75 });
+    }
+    this.add({ kind: 'ripple', x, y, r: 5, gr: 0.5, life: 520, depth: 0.8 });
+    for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), r0 = rnd(6, 40); this.add({ kind: 'snow', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0 * 0.5 - 10, vx: rnd(-2.2, -0.6), vy: rnd(0.6, 2.6), r: rnd(0.9, 1.9), life: rnd(200, 340) }); }
     this.start();
   },
-  blizzard(dur = 2000, zone) {
-    this.blizUntil = performance.now() + dur; this.blizNext = 0; this.icNext = 0;
-    /* 눈보라가 쏟아지는 구역 = 적 진형(focusFeet) 주변. 지정 없으면 토리이 앞 길목 기본값 */
-    this.blizZone = zone ? { x: zone.x, y: zone.y } : { x: 752, y: 404 };
-    const f = $('#btFrost'); if (f) { f.classList.add('on'); clearTimeout(this._ft); this._ft = setTimeout(() => f.classList.remove('on'), dur); }
+  /* 설녀 평타 명중: 작고 또렷한 서리 한줌 (파문 + 가는 얼음 알갱이) */
+  frostPuff(x, y) {
+    this.add({ kind: 'ripple', x, y, r: 4, gr: 0.36, life: 380, depth: 0.55 });
+    for (let i = 0; i < 6; i++) {
+      const a = rnd(0, 6.283), sp = rnd(1.2, 2.8);
+      this.add({ kind: 'shard', x: x + rnd(-4, 4), y: y + rnd(-6, 4), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8, g: 0.16, life: rnd(260, 460), size: rnd(1.8, 3.4), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), col: pick(['#f4fcff', '#d6f2ff', '#b6e4ff']), glow: 'rgba(170,224,255,' });
+    }
+    for (let i = 0; i < 4; i++) this.add({ kind: 'snow', x: x + rnd(-10, 10), y: y + rnd(-10, 6), vx: rnd(-1.6, -0.4), vy: rnd(-0.8, 1.2), r: rnd(0.8, 1.6), life: rnd(220, 360) });
+    this.start();
+  },
+  needleLand(p) {
+    const lx = (p.land && p.land[0]) || p.x, ly = (p.land && p.land[1]) || p.y;
+    this.add({ kind: 'ripple', x: lx, y: ly, r: 3, gr: 0.42 + (p.depth || 0.5) * 0.2, life: 440, depth: p.depth || 0.5 });
+    for (let i = 0; i < 2; i++) this.add({ kind: 'snow', x: lx + rnd(-9, 9), y: ly + rnd(-6, 2), vx: rnd(-3.4, -0.8), vy: rnd(-1.6, 0.4), r: rnd(0.8, 1.6), life: rnd(200, 360) });
+  },
+  blizzard(dur = 2100, pts) {
+    const now = performance.now();
+    this.blizUntil = now + dur;
+    const P = (pts && pts.length) ? pts.map(p => ({ x: p.x, y: p.y })) : [{ x: 780, y: 368 }];
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    P.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+    this.blizZone = { pts: P, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, x0: x0 - 40, x1: x1 + 40, y0: y0 - 100, y1: y1 + 12 };
+    this.blizWavesLeft = 3; this.blizNextWave = now + 20; this.blizNextFx = now;
+    /* v1.3.4: 전면 냉기 안개 세차(.bt-frost) 제거 — 화면은 맑게, 서리 바람은 적 구역에만 */
+    const f = $('#btFrost'); if (f) f.classList.remove('on');
     this.start();
   },
   koSmoke(x, y) {
@@ -1701,32 +1761,34 @@ const VFX = {
   step(dt, now) {
     const c = vctx; c.clearRect(0, 0, 1280, 720);
     if (now < this.blizUntil) {
-      const z = this.blizZone || { x: 752, y: 404 };
-      if (!this.blizNext || this.blizNext < now - 80) this.blizNext = now;
-      while (now >= this.blizNext) {
-        this.blizNext += 14;
-        /* 사선으로 쏟아지는 눈발 — 적 진형 구역 안에만 (나머지 전장은 맑게) */
-        this.add({ kind: 'snow', x: z.x + rnd(-20, 190), y: z.y - rnd(110, 205), vx: rnd(-11, -7), vy: rnd(13, 18), r: rnd(0.9, 2.3), life: rnd(180, 300) });
-        if (Math.random() < 0.55) this.add({ kind: 'snow', x: z.x + rnd(-20, 180), y: z.y - rnd(90, 190), vx: rnd(-10, -7), vy: rnd(12, 17), r: rnd(1.1, 2.6), life: rnd(180, 290) });
-        if (Math.random() < 0.28) this.add({ kind: 'flake', x: z.x + rnd(-30, 180), y: z.y - rnd(90, 170), vx: rnd(-13, -9), vy: rnd(15, 20), r: rnd(4, 8), life: rnd(220, 340) });
-        /* 낮게 깔리는 옅은 서리 안개도 적 발치에만 아주 옅게 */
-        if (Math.random() < 0.16) this.add({ kind: 'fog', x: z.x + rnd(-110, 110), y: z.y + rnd(20, 74), vx: rnd(4, 9), vy: rnd(-.5, .5), rx: rnd(80, 130), ry: rnd(18, 30), rot: rnd(-0.1, 0.1), vr: rnd(-0.3, 0.3), life: rnd(480, 820), op: rnd(0.05, 0.10), tint: '214,240,255' });
+      const z = this.blizZone || { pts: [{ x: 780, y: 368 }], cx: 780, cy: 368, x0: 700, x1: 860, y0: 270, y1: 390 };
+      /* 후두두둑 — 250ms 간격으로 세 차례 물결 */
+      if (this.blizWavesLeft > 0 && now >= this.blizNextWave) {
+        this.blizWavesLeft--; this.blizNextWave = now + 250; this.frostWave(z);
       }
-      /* 통통한 고드름 결정이 모두 같은 사선으로 적 진형에만 내리꽂힌다 */
-      if (!this.icNext) this.icNext = now;
-      while (now >= this.icNext) {
-        this.icNext += 46;
-        this.addIcicle();
+      /* 수채화 톤의 옅은 청백 서리바람 띠 — 적 구역 안에서만 천천히 흐른다 */
+      if (now >= this.blizNextFx) {
+        this.blizNextFx = now + 120;
+        const wx = rnd(z.x0 - 10, Math.max(z.x0 - 9, z.x1 - 60)), wy = rnd(z.cy - 64, z.cy + 6);
+        this.add({ kind: 'fog', x: wx + 60, y: wy, vx: rnd(-2.4, -1.4), vy: rnd(0.1, 0.45), rx: rnd(76, 124), ry: rnd(17, 28), rot: rnd(-0.28, -0.12), life: rnd(620, 960), op: rnd(0.04, 0.078), tint: '214,238,255' });
+        if (Math.random() < 0.55) this.add({ kind: 'snow', x: rnd(z.x0, z.x1), y: rnd(z.y0, z.cy), vx: rnd(-4.4, -2.4), vy: rnd(1.4, 3.2), r: rnd(0.8, 1.5), life: rnd(260, 420) });
       }
     }
-    /* 투사체 (포물선 베지어 + 잔상) */
+    /* 투사체 (베지어 호 또는 곧은 직선 · v1.3.4: 질주 전 재질화 opts.mat) */
     for (let i = this.shots.length - 1; i >= 0; i--) {
-      const sh = this.shots[i]; sh.age += dt; const u = Math.min(1, sh.age / sh.dur);
-      const e = u, iv = 1 - e;
+      const sh = this.shots[i]; sh.age += dt;
+      const pre = sh.mat || 0;
+      if (sh.age < pre) { sh.x = sh.from.x; sh.y = sh.from.y; this.drawShot(c, sh, 0, dt, 0); continue; }
+      const u = Math.min(1, (sh.age - pre) / sh.dur); const e = u, iv = 1 - e;
       sh.x = iv * iv * sh.from.x + 2 * iv * e * sh.ctrl.x + e * e * sh.to.x;
       sh.y = iv * iv * sh.from.y + 2 * iv * e * sh.ctrl.y + e * e * sh.to.y;
-      this.drawShot(c, sh, u, dt);
-      if (u >= 1) { this.burst(sh.to.x, sh.to.y, sh.style === 'talisman' ? 'talisman' : sh.style); this.shots.splice(i, 1); if (sh.resolve) sh.resolve(); }
+      this.drawShot(c, sh, u, dt, 1);
+      if (u >= 1) {
+        if (sh.style === 'icebolt') this.frostPuff(sh.to.x, sh.to.y);
+        else if (sh.style === 'talisman') this.burst(sh.to.x, sh.to.y, 'talisman', false, true);
+        else this.burst(sh.to.x, sh.to.y, sh.style);
+        this.shots.splice(i, 1); if (sh.resolve) sh.resolve();
+      }
     }
     /* 주술진/마법진 */
     for (let i = this.arrays.length - 1; i >= 0; i--) {
@@ -1736,63 +1798,75 @@ const VFX = {
     }
     /* 파티클 */
     for (let i = this.parts.length - 1; i >= 0; i--) {
-      const p = this.parts[i]; p.age += dt; if (p.age >= p.life) { this.parts.splice(i, 1); continue; }
+      const p = this.parts[i]; p.age += dt;
+      const dly = p.delay || 0;
+      if (p.age < dly) continue;
+      const kk = (p.age - dly) / p.life;
+      if (kk >= 1) { if (p.kind === 'needle') this.needleLand(p); this.parts.splice(i, 1); continue; }
       const f = dt / 16.67;
       p.x += (p.vx || 0) * f; p.y += (p.vy || 0) * f;
       if (p.g) p.vy += p.g * f;
       if (p.kind === 'smoke') { p.vx *= 0.985; p.r += (p.gr || 0.24) * f; }
+      if (p.kind === 'ripple') p.r += (p.gr || 0.5) * f;
       if (p.rot !== undefined && p.vr) p.rot += p.vr * f;
-      this.drawPart(c, p, p.age / p.life);
+      this.drawPart(c, p, kk);
     }
 
   },
-  drawShot(c, sh, u, dt) {
-    const th = vfxTheme(sh.style);
-    /* 잔상 파티클 */
-    if (sh.age - sh.lastTrail > 26) {
-      sh.lastTrail = sh.age;
-      this.add({ kind: th.shape === 'ice' ? 'shard' : 'trail', x: sh.x + rnd(-5, 5), y: sh.y + rnd(-5, 5), vx: rnd(-0.7, 0.7), vy: rnd(-0.3, 0.9), life: rnd(300, 560), size: rnd(2.5, 5), rot: rnd(0, 6.28), vr: rnd(-0.2, 0.2), col: pick(th.spark), glow: th.glow });
-      if (sh.style === 'fire' || sh.style === 'foxfire') this.add({ kind: 'ember', x: sh.x + rnd(-8, 8), y: sh.y + rnd(-8, 8), vx: rnd(-1, 1), vy: rnd(-1.4, 0.2), g: -0.02, life: rnd(360, 640), size: rnd(1.6, 3.2), col: pick(th.spark), glow: th.glow });
-    }
+  drawShot(c, sh, u, dt, born = 1) {
     c.save();
-    const r = sh.style === 'ice' ? 17 : 15;
-    const g = c.createRadialGradient(sh.x, sh.y, 0, sh.x, sh.y, r * 2.6);
-    g.addColorStop(0, th.core); g.addColorStop(0.28, th.mid); g.addColorStop(1, th.glow + '0)');
-    c.fillStyle = g; c.beginPath(); c.arc(sh.x, sh.y, r * 2.6, 0, 6.283); c.fill();
     if (sh.style === 'talisman') {
-      c.translate(sh.x, sh.y); c.rotate(Math.sin(u * 12) * 0.25 - 0.5);
-      c.shadowBlur = 18; c.shadowColor = 'rgba(255,196,90,.95)';
-      c.fillStyle = '#ffe6a0'; c.strokeStyle = '#b8742a'; c.lineWidth = 2;
-      c.beginPath(); c.rect(-9, -15, 18, 30); c.fill(); c.stroke();
-      c.fillStyle = '#a52a2b'; c.fillRect(-3, -8, 6, 16);
+      /* 세이메이 평타: 회전하며 곧게 날아가는 한지 부적 1장 (발광 구체 없음) */
+      const ang = Math.atan2(sh.to.y - sh.from.y, sh.to.x - sh.from.x);
+      c.translate(sh.x, sh.y); c.rotate(ang + Math.sin(u * 14) * 0.32);
+      c.shadowBlur = 10; c.shadowColor = 'rgba(255,206,110,.85)';
+      const g = c.createLinearGradient(-9, -16, 9, 16);
+      g.addColorStop(0, '#fff3cf'); g.addColorStop(.55, '#ffe4a0'); g.addColorStop(1, '#f4c874');
+      c.fillStyle = g; c.strokeStyle = '#a8641f'; c.lineWidth = 1.6;
+      c.beginPath(); c.rect(-8.5, -15, 17, 30); c.fill(); c.stroke();
+      c.shadowBlur = 0;
+      c.strokeStyle = 'rgba(165,42,43,.85)'; c.lineWidth = 1.4;
+      c.strokeRect(-5.6, -12.2, 11.2, 24.4);
+      c.fillStyle = '#a52a2b';
+      c.fillRect(-1.6, -9.5, 3.2, 7.5); c.fillRect(-4.2, -1.2, 8.4, 1.8); c.fillRect(-2.6, 3, 5.2, 1.6); c.fillRect(-0.9, 6, 1.8, 5);
     } else if (sh.style === 'metsu') {
-      /* 언령·멸: 주홍 불꽃이 감싼 커다란 황금 부적 */
-      c.translate(sh.x, sh.y); c.rotate(Math.sin(u * 12) * 0.3 - 0.35);
-      c.shadowBlur = 26; c.shadowColor = 'rgba(255,90,40,.95)';
-      const g2 = c.createRadialGradient(0, 0, 2, 0, 0, 34);
-      g2.addColorStop(0, 'rgba(255,180,90,.95)'); g2.addColorStop(0.5, 'rgba(255,90,40,.6)'); g2.addColorStop(1, 'rgba(255,60,20,0)');
-      c.fillStyle = g2; c.beginPath(); c.arc(0, 0, 34, 0, 6.283); c.fill();
-      c.fillStyle = '#ffe9a8'; c.strokeStyle = '#a52a2b'; c.lineWidth = 2.6;
-      c.beginPath(); c.rect(-12, -21, 24, 42); c.fill(); c.stroke();
-      c.fillStyle = '#b4272c'; c.fillRect(-4, -12, 8, 24);
-      c.fillStyle = '#7a1216'; c.fillRect(-8, -12, 16, 3); c.fillRect(-8, 9, 16, 3);
+      /* 언령·멸: 주홍 인장을 두른 황금 부적 1장이 회전하며 날아간다 (구체 광휘 없음) */
+      const ang = Math.atan2(sh.to.y - sh.from.y, sh.to.x - sh.from.x);
+      c.translate(sh.x, sh.y); c.rotate(ang + Math.sin(u * 14) * 0.36);
+      c.shadowBlur = 12; c.shadowColor = 'rgba(255,100,50,.9)';
+      const g2 = c.createLinearGradient(-12, -20, 12, 20);
+      g2.addColorStop(0, '#fff0c0'); g2.addColorStop(.6, '#ffd98c'); g2.addColorStop(1, '#f0a860');
+      c.fillStyle = g2; c.strokeStyle = '#a52a2b'; c.lineWidth = 2.2;
+      c.beginPath(); c.rect(-11.5, -20, 23, 40); c.fill(); c.stroke();
+      c.shadowBlur = 0;
+      c.strokeStyle = 'rgba(165,42,43,.9)'; c.lineWidth = 1.6; c.strokeRect(-7.6, -16.4, 15.2, 32.8);
+      c.fillStyle = '#b4272c';
+      c.fillRect(-2, -13, 4, 10); c.fillRect(-5.4, -1.6, 10.8, 2.2); c.fillRect(-3.4, 3.4, 6.8, 2); c.fillRect(-1.2, 7.4, 2.4, 6);
+    } else if (sh.style === 'icebolt') {
+      /* 설녀 평타: 손끝에서 잠깐 맺혔다가 곧게 날아가는 날카로운 반투명 고드름 1개 */
+      const ang = Math.atan2(sh.to.y - sh.from.y, sh.to.x - sh.from.x);
+      const grow = born ? 1 : clamp(0.25 + (sh.age / Math.max(1, sh.mat || 150)) * 0.75, 0.25, 1);
+      c.translate(sh.x, sh.y); c.rotate(ang);
+      c.globalAlpha = born ? 1 : clamp(sh.age / Math.max(1, (sh.mat || 150) * 0.5), 0.2, 1);
+      c.scale(grow, grow);
+      const L = 46, W = 8.4;
+      const g = c.createLinearGradient(-L * 0.5, 0, L * 0.5, 0);
+      g.addColorStop(0, 'rgba(214,240,255,.18)'); g.addColorStop(.4, 'rgba(214,242,255,.82)'); g.addColorStop(1, '#ffffff');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(L * 0.5, 0); c.lineTo(L * 0.12, W * 0.5); c.lineTo(-L * 0.5, W * 0.2); c.lineTo(-L * 0.5, -W * 0.2); c.lineTo(L * 0.12, -W * 0.5); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 1.1; c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = 'rgba(143,201,238,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-L * 0.44, 0); c.lineTo(L * 0.42, 0); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(-L * 0.1, -W * 0.14, L * 0.2, W * 0.1, 0, 0, 6.283); c.fill();
     } else if (sh.style === 'hex') {
-      /* 언령·수: 은빛·황금빛 육각 결계 인장 */
+      /* 언령·수: 은빛·황금빛 육각 결계 인장 (구체 광휘 없음) */
       c.translate(sh.x, sh.y); c.rotate(u * 5);
-      c.strokeStyle = 'rgba(255,244,210,.95)'; c.lineWidth = 3; c.shadowBlur = 20; c.shadowColor = 'rgba(170,215,255,.95)';
+      c.strokeStyle = 'rgba(255,244,210,.95)'; c.lineWidth = 3; c.shadowBlur = 12; c.shadowColor = 'rgba(170,215,255,.95)';
       c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const x = Math.cos(a) * 16, y = Math.sin(a) * 16; if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); } c.closePath(); c.stroke();
+      c.shadowBlur = 0;
       c.strokeStyle = 'rgba(180,220,255,.9)'; c.lineWidth = 1.8; c.beginPath(); c.arc(0, 0, 21, 0, 6.283); c.stroke();
-    } else if (sh.style === 'ice') {
-      /* 설녀 평타: 눈덩이 — 푸른-흰 결정 덩어리 + 냉기 광휘 */
-      const g2 = c.createRadialGradient(sh.x - 4, sh.y - 5, 1, sh.x, sh.y, 17);
-      g2.addColorStop(0, '#ffffff'); g2.addColorStop(0.45, '#d8f2ff'); g2.addColorStop(0.82, '#8fd0ff'); g2.addColorStop(1, 'rgba(110,180,255,0)');
-      c.fillStyle = g2; c.beginPath(); c.arc(sh.x, sh.y, 17, 0, 6.283); c.fill();
-      c.translate(sh.x, sh.y); c.rotate(u * 7);
-      c.strokeStyle = 'rgba(240,252,255,.95)'; c.lineWidth = 2.2; c.shadowBlur = 12; c.shadowColor = 'rgba(130,205,255,.95)';
-      for (let i = 0; i < 3; i++) { c.rotate(1.047); c.beginPath(); c.moveTo(-12, 0); c.lineTo(12, 0); c.stroke(); }
     } else if (sh.style === 'foxfire') {
       c.translate(sh.x, sh.y); c.rotate(Math.atan2(sh.y - sh.ctrl.y, sh.x - sh.ctrl.x) + Math.PI);
-      c.fillStyle = 'rgba(120,240,215,.85)'; c.shadowBlur = 16; c.shadowColor = 'rgba(90,230,200,.95)';
+      c.fillStyle = 'rgba(120,240,215,.85)'; c.shadowBlur = 14; c.shadowColor = 'rgba(90,230,200,.95)';
       c.beginPath(); c.moveTo(-34, 0); c.quadraticCurveTo(-12, -9, 6, 0); c.quadraticCurveTo(-12, 9, -34, 0); c.fill();
       c.fillStyle = '#fff3c0'; c.beginPath(); c.arc(6, 0, 5, 0, 6.283); c.fill();
     } else if (sh.style === 'fire') {
@@ -1807,9 +1881,17 @@ const VFX = {
       c.strokeStyle = 'rgba(160,245,195,.9)'; c.lineWidth = 2.4;
       for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, 9 + i * 5, i * 2, i * 2 + 2.6); c.stroke(); }
     } else {
-      c.fillStyle = th.core; c.beginPath(); c.arc(sh.x, sh.y, 5.5, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(255,244,214,.95)'; c.beginPath(); c.arc(sh.x, sh.y, 3.2, 0, 6.283); c.fill();
     }
     c.restore();
+    /* 잔상: 불꽃류만 은은한 불티 · 고드름은 작은 서리 알갱이만 (구체 광휘·두꺼운 잔상 없음) */
+    if ((sh.style === 'fire' || sh.style === 'foxfire') && sh.age - sh.lastTrail > 30) {
+      sh.lastTrail = sh.age; const th = vfxTheme(sh.style);
+      this.add({ kind: 'ember', x: sh.x + rnd(-6, 6), y: sh.y + rnd(-6, 6), vx: rnd(-1, 1), vy: rnd(-1.4, 0.2), g: -0.02, life: rnd(300, 520), size: rnd(1.4, 2.6), col: pick(th.spark), glow: th.glow });
+    } else if (sh.style === 'icebolt' && born && sh.age - sh.lastTrail > 34) {
+      sh.lastTrail = sh.age;
+      this.add({ kind: 'snow', x: sh.x + rnd(-5, 5), y: sh.y + rnd(-5, 5), vx: rnd(-0.8, 0.2), vy: rnd(-0.4, 0.6), r: rnd(0.7, 1.5), life: rnd(180, 300) });
+    }
   },
   drawArray(c, e, k) {
     const ease = 1 - Math.pow(1 - Math.min(1, k * 3), 3);
@@ -1854,29 +1936,26 @@ const VFX = {
   drawPart(c, p, k) {
     const fade = 1 - k;
     c.save();
-    if (p.kind === 'icicle') {
-      /* 통통한 고드름 결정 — 사선으로 내리꽂히는 육각 기둥 파편 (옅은 청백 단면 + 하얀 하이라이트) */
-      const L = p.len || 52, W = p.wd || 14;
-      c.translate(p.x, p.y); c.rotate((p.rot || 0.62) + (p.rotAdd || 0));
-      c.globalAlpha = Math.min(1, k * 6) * Math.min(1, (1 - k) * 3.2) * 0.96;
-      const g = c.createLinearGradient(-W * 0.6, 0, W * 0.6, 0);
-      g.addColorStop(0, '#f6fdff'); g.addColorStop(0.42, '#cdeeff'); g.addColorStop(0.78, '#96d2f6'); g.addColorStop(1, '#6fb4e6');
-      c.fillStyle = g; c.shadowBlur = 10; c.shadowColor = 'rgba(140,205,255,.85)';
-      c.beginPath();
-      c.moveTo(0, L * 0.58); c.lineTo(W * 0.5, L * 0.16); c.lineTo(W * 0.5, -L * 0.34); c.lineTo(W * 0.22, -L * 0.52);
-      c.lineTo(-W * 0.22, -L * 0.52); c.lineTo(-W * 0.5, -L * 0.34); c.lineTo(-W * 0.5, L * 0.16); c.closePath(); c.fill();
-      c.shadowBlur = 0;
-      /* 단면 능선 + 밝은 모서리 */
-      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.4; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(0, L * 0.56); c.lineTo(0, -L * 0.5); c.stroke();
-      c.strokeStyle = 'rgba(110,170,220,.55)'; c.lineWidth = 1.1;
-      c.beginPath(); c.moveTo(W * 0.5, L * 0.16); c.lineTo(W * 0.5, -L * 0.34); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(-W * 0.16, -L * 0.2, W * 0.12, L * 0.16, 0.18, 0, 6.283); c.fill();
-      /* 낙하 잔상 (짧고 굵은 유백빛 꼬리) */
-      const tg = c.createLinearGradient(0, -L * 0.5, 0, -L * 1.15);
-      tg.addColorStop(0, 'rgba(226,246,255,.5)'); tg.addColorStop(1, 'rgba(200,236,255,0)');
-      c.fillStyle = tg; c.beginPath(); c.moveTo(-W * 0.3, -L * 0.48); c.lineTo(W * 0.3, -L * 0.48); c.lineTo(0, -L * 1.18); c.closePath(); c.fill();
-    } else if (p.kind === 'fog') {
+    if (p.kind === 'needle') {
+      /* v1.3.4 수채화 톤 서리 칼날 — 가늘고 또렷한 침(needle). 가까울수록 크고 진하며, 멀수록 작고 부드럽다 */
+      const L = p.len || 56, W = p.wd || 2.0, dp = (p.depth == null ? 0.6 : p.depth);
+      c.translate(p.x, p.y); c.rotate(p.rot || 0.58);
+      c.globalAlpha = Math.min(1, k * 7) * Math.min(1, (1 - k) * 3.4) * (0.42 + 0.56 * dp);
+      const g = c.createLinearGradient(0, L * 0.5, 0, -L * 0.5);
+      g.addColorStop(0, 'rgba(255,255,255,.98)'); g.addColorStop(0.34, 'rgba(228,246,255,.86)'); g.addColorStop(1, 'rgba(206,236,255,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(0, L * 0.5); c.lineTo(W * 0.5, L * 0.1); c.lineTo(W * 0.34, -L * 0.5); c.lineTo(-W * 0.34, -L * 0.5); c.lineTo(-W * 0.5, L * 0.1); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,' + (0.42 + 0.45 * dp).toFixed(2) + ')'; c.lineWidth = Math.max(0.7, W * 0.42);
+      c.beginPath(); c.moveTo(0, L * 0.47); c.lineTo(0, -L * 0.3); c.stroke();
+    } else if (p.kind === 'ripple') {
+      /* 바닥 서리 파문 — 납작한 타원 고리가 옅게 퍼진다 */
+      const rr = p.r || 4, dp = (p.depth == null ? 0.6 : p.depth);
+      c.translate(p.x, p.y); c.scale(1, 0.36);
+      c.globalAlpha = Math.min(1, k * 6) * Math.pow(fade, 1.1) * (0.34 + 0.4 * dp);
+      c.strokeStyle = 'rgba(232,248,255,1)'; c.lineWidth = 1.7;
+      c.beginPath(); c.arc(0, 0, rr, 0, 6.283); c.stroke();
+      c.globalAlpha *= 0.55; c.strokeStyle = 'rgba(190,228,255,1)'; c.lineWidth = 1.1;
+      c.beginPath(); c.arc(0, 0, rr * 0.62, 0, 6.283); c.stroke();
       /* 넓고 부드러운 바람 안개 띠 (가는 선 없음 — 소프트 방사형 볼륨) */
       const rx = p.rx || 150, ry = p.ry || 50, op = p.op || 0.25, tn = p.tint || '224,242,255';
       c.translate(p.x, p.y); if (p.rot) c.rotate(p.rot);
@@ -1944,7 +2023,8 @@ function skillTags(sk) {
   if (sk.shieldPct) t.push('보호막');
   if (sk.status && sk.kind !== 'debuff') t.push('디버프');
   if (sk.buff && sk.kind !== 'buff') t.push('버프');
-  if (sk.energy > 0) t.push('행동게이지');
+  if (sk.cost > 0) t.push('도깨비불 ' + sk.cost); else if (sk.key && sk.key !== 'basic') t.push('도깨비불 0');
+  if (sk.cd) t.push('재사용 ' + sk.cd + '턴');
   return t;
 }
 function skillDetailLines(sk) {
@@ -1984,8 +2064,8 @@ function skillDetailLines(sk) {
     else if (sk.buff === 'atkUp') L.push(sk.buffAll ? '아군 전체 공격 증가 +32% · 3턴' : '자신 공격 증가 +32% · 3턴');
   }
   if (sk.kind === 'shield' && sk.buff === 'defUp') L.push('아군 전체 방어 증가 +45% · 3턴');
-  if (sk.energy > 0) L.push(`도깨비불 +${sk.energy}${sk.cost ? ` (소모 ${sk.cost})` : ''}`);
-  else if (sk.cost) L.push(`도깨비불 소모 ${sk.cost}`);
+  if (sk.cost) L.push(`도깨비불 소모 ${sk.cost}`);
+  else if (sk.key && sk.key !== 'basic') L.push(sk.cd ? `도깨비불 0 · 재사용 대기 ${sk.cd}턴` : '도깨비불 0');
   return L;
 }
 
@@ -2015,7 +2095,7 @@ function makeAllyUnit(charId, slot) {
   return {
     uid: 'a' + slot, side: 'ally', charId, name: def.name, img: def.img, backImg: CHAR_BACK[charId] || null, lv: cs.lv, role: def.role, rarity: def.rarity,
     maxHp: st.hp, hp: st.hp, atk: st.atk, def: st.def, spd: st.spd, crit: st.crit, gauge: 0, statuses: [], shield: 0, dead: false,
-    immune: [], vuln: null, boss: false, kit: def.kit, isPlayer: !!def.fixed, el: null, slotEl: null, dmgDealt: 0
+    cds: {}, immune: [], vuln: null, boss: false, kit: def.kit, isPlayer: !!def.fixed, el: null, slotEl: null, dmgDealt: 0
   };
 }
 function makeEnemyUnit(ref, lv, idx) {
@@ -2041,18 +2121,21 @@ function startBattle(ch, st, opts) {
   $('#btBg').style.backgroundImage = `url("${battleBgFor(ch, st)}")`;
   $('#btStageName').textContent = `${ch.name.split(' · ')[0]} · ${st.name}`;
   B = {
-    ch, st, allies, enemies, round: 1, dokko: 2, auto: false, fast: false, over: false, running: false,
+    ch, st, allies, enemies, round: 1, dokko: 3, auto: false, fast: false, over: false, running: false,
     awaiting: false, awaitTarget: null, resolveAction: null, actor: null, actionOwner: null, lastTick: performance.now(), lastOrder: 0,
-    turnCount: 0, started: false
+    turnCount: 0, started: false,
+    /* v1.3.4: 도깨비불은 3/8로 시작 · 아군 5턴마다 +3 → +4 → +5 충전 · 적 클릭으로 선택한 대상 */
+    allyTurns: 0, regenStep: 0, selectedTarget: null
   };
   if (partyFieldBuff) { allies.forEach(a => addStatus(a, 'defUp', 99)); partyFieldBuff = 0; }
-  $('#btAllies').innerHTML = ''; $('#btEnemies').innerHTML = ''; $('#btFx').innerHTML = ''; $('#btActions').innerHTML = '';
+  $('#btAllies').innerHTML = ''; $('#btEnemies').innerHTML = ''; $('#btFx').innerHTML = ''; $('#btActions').innerHTML = ''; $('#btTurnOrder').innerHTML = '';
   hideActor(); hideSkillTip(); VFX.stop();
   if (Battle3D) { Battle3D.detach(true); Battle3D.load(); }
   const aps = allySlotsFor(allies.length);
   allies.forEach((u, i) => { const el = buildUnitEl(u); u.slotEl = el; $('#btAllies').appendChild(el); placeUnit(u, aps[i] || aps[aps.length - 1]); });
   const eps = enemySlots(enemies);
   enemies.forEach((u, i) => { const el = buildUnitEl(u); u.slotEl = el; $('#btEnemies').appendChild(el); placeUnit(u, eps[i]); });
+  B.selectedTarget = enemies.find(e => !e.dead) || null;   /* 기본 선택: 첫 번째 살아 있는 적 (발밑 붉은 링) */
   if (Battle3D && Battle3D.ready) Battle3D.attach();
   if (opts.auto != null) B.auto = !!opts.auto;
   if (opts.fast != null) B.fast = !!opts.fast;
@@ -2117,6 +2200,7 @@ function buildUnitEl(u) {
       <circle cx="100" cy="100" r="47" fill="none" stroke="rgba(255,204,112,.5)" stroke-width="1.6"/>
     </svg></div>
     <div class="u-shadow"></div>
+    <div class="u-tgt" aria-hidden="true"><i></i></div>
     <div class="unit ${u.side} ${isBack ? 'back' : 'alt'}">
       <img class="u-art" src="${art}" alt="${esc(u.name)}" draggable="false">
       <div class="u-fx"><span class="u-dome"></span><span class="u-frost"><i></i><i></i><i></i></span><span class="u-mark"></span></div>
@@ -2145,12 +2229,21 @@ function refreshUnit(u) {
   const pct = clamp(u.hp / u.maxHp * 100, 0, 100);
   const bar = u.el.querySelector('.u-bar i'); if (bar) bar.style.width = pct + '%';
   const bf = u.el.querySelector('.u-buffs');
-  if (bf) bf.innerHTML = u.statuses.map(s => {
+  if (bf) bf.innerHTML = u.statuses.filter(s => s.type !== 'freeze' && s.type !== 'stun').map(s => {
+    /* v1.3.4: 지속 텍스트 칩 금지 — 체력바 위 작은 색상 아이콘(붉은 ▲ 긍정 / 푸른 ▼ 부정) + 우하단 남은 턴 숫자 */
     const st = STATUS[s.type];
-    return `<span class="bf ${st.kind}" title="${st.name} (${s.turns}턴)">${st.short}${s.turns < 90 && s.turns > 1 ? '<sup>' + s.turns + '</sup>' : ''}</span>`;
+    const bad = st.kind === 'bad' || st.kind === 'cc';
+    const glyph = s.type === 'shield' ? BF_SVG.shield : (bad ? BF_SVG.down : BF_SVG.up);
+    const num = s.turns < 90 ? `<i class="bf-n">${s.turns}</i>` : '';
+    return `<span class="bf-ic ${bad ? 'bad' : 'good'} t-${s.type}" title="${st.name} (${s.turns}턴)">${glyph}${num}</span>`;
   }).join('');
   u.el.classList.toggle('dead', u.dead);
   u.slotEl && u.slotEl.classList.toggle('dead', u.dead);
+  if (B && u.side === 'enemy' && u.dead && B.selectedTarget === u) {
+    const nx = B.enemies.find(e => !e.dead) || null; B.selectedTarget = nx;
+    B.enemies.forEach(e => { if (e.slotEl) e.slotEl.classList.toggle('selected', !e.dead && e === nx); });
+  }
+  if (u.slotEl) u.slotEl.classList.toggle('selected', !u.dead && !!B && B.selectedTarget === u);
   const has = t => u.statuses.some(s => s.type === t);
   u.el.classList.toggle('frozen', has('freeze'));
   u.el.classList.toggle('stunned', has('stun'));
@@ -2161,11 +2254,14 @@ function refreshUnit(u) {
   u.el.classList.toggle('silenced', has('silence'));
 }
 function refreshAllUnits() { if (!B) return; [...B.allies, ...B.enemies].forEach(refreshUnit); }
-/* v1.3 도깨비불 오브 바: 좌측 숫자 배지 + 8개 조각 소켓 속 청록 도깨비불 + 다음 충전 진행 바 + '+n' 태그 */
+/* v1.3.4 도깨비불: 아군 5턴마다 +3 → +4 → +5 충전 — 다음 충전까지 쌓인 아군 턴 비율을 가는 진행 스트립에 */
 function dokkoProgress() {
   if (!B) return 0;
-  const al = B.allies.filter(a => !a.dead);
-  return clamp(al.length ? Math.max.apply(null, al.map(a => a.gauge || 0)) : 0, 0, 100);
+  return clamp(((B.allyTurns || 0) % 5) / 5 * 100, 0, 100);
+}
+function dokkoNextGain() {
+  if (!B) return 3;
+  return [3, 4, 5][Math.min(B.regenStep || 0, 2)];
 }
 function updateDokkoProgress() {
   const pe = document.querySelector('#btDokko .dk-prog i'); if (!pe) return;
@@ -2187,9 +2283,7 @@ function renderDokko() {
     const on = i < B.dokko;
     socks += `<span class="dk-sock${on ? ' on' : ''}" style="--i:${i}">${on ? DK_GHOST_SVG : ''}</span>`;
   }
-  const al = B.allies.filter(a => !a.dead);
-  const nxt = al.slice().sort((a, b) => (b.gauge || 0) - (a.gauge || 0))[0];
-  const gain = nxt ? Math.max(1, (nxt.kit && nxt.kit.basic && nxt.kit.basic.energy) || 1) : 1;
+  const gain = dokkoNextGain();
   box.innerHTML = `<svg class="dk-defs" width="0" height="0" aria-hidden="true"><defs>
       <linearGradient id="dkFlameGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8fbff"/><stop offset=".32" stop-color="#8fe9ff"/><stop offset=".68" stop-color="#43b8f6"/><stop offset="1" stop-color="#2a7fe0" stop-opacity=".25"/></linearGradient>
       <linearGradient id="dkCoreGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4fdff" stop-opacity=".95"/><stop offset=".42" stop-color="#bff4ff" stop-opacity=".72"/><stop offset="1" stop-color="#8fe8ff" stop-opacity="0"/></linearGradient>
@@ -2199,7 +2293,10 @@ function renderDokko() {
       <div class="dk-socks">${socks}</div>
       <div class="dk-prog"><i style="width:${dokkoProgress().toFixed(1)}%"></i></div>
     </div>
-    <span class="dk-next"><i class="dk-swirl" aria-hidden="true"></i>+${gain}</span>`;
+    <span class="dk-next" title="아군 5턴마다 도깨비불 +${gain}"><svg class="dk-next-flame" viewBox="0 0 32 56" aria-hidden="true">
+      <path class="nd-outer" d="M16 54.5C10.2 54.5 5.8 50.2 5.8 44.6C5.8 39.4 8.8 36 11.2 32.2C13.4 28.6 14.8 24.6 14.4 20.4C14.1 17.2 13.2 14.2 11.4 11.6C14.2 13.2 16.4 15.6 18 18.4C20 21.8 23 24.2 25.2 28C27.4 31.8 27.8 36.8 27 41.2C26 48.6 22 54.5 16 54.5Z" fill="url(#dkFlameGrad)"/>
+      <path class="nd-core" d="M16 53.4C13 53.4 10.6 50.6 10.7 47C10.8 43.8 12.8 41.4 14.4 38.4C15.6 36.2 16.2 33.8 16.6 31.2C17.7 33.6 19 35.8 20.1 38.2C21.4 41 21.7 43.8 21.3 47C20.8 51 19 53.4 16 53.4Z" fill="url(#dkCoreGrad)"/>
+    </svg><b>+${gain}</b></span>`;
   refreshActionAffordability();
 }
 function renderRound() { $('#btRound').textContent = '턴 ' + B.round; }
@@ -2210,10 +2307,32 @@ function renderTg() {
   s.classList.toggle('on', B.fast);
 }
 function renderTurnOrder() {
+  /* v1.3.4: 우측 세로 ATB 트랙 — 각 유닛 아이콘을 u.gauge(0→100)에 1:1로 매핑해 절대 위치(top:g%)
+     · 빠른/비슷한 속도의 유닛은 서로 바짝 붙거나 살짝 겹치고, 느린 유닛은 위에 한참 처져 있다
+     · 궤도(레일) 위를 실시간으로 미끄러져 내려와 바닥의 턴 도래 지점에서 행동 */
   const box = $('#btTurnOrder'); if (!box || !B) return;
-  const list = [...B.allies, ...B.enemies].filter(u => !u.dead)
-    .sort((a, b) => (b.gauge + (b === B.actor ? 200 : 0)) - (a.gauge + (a === B.actor ? 200 : 0)));
-  box.innerHTML = list.map(u => `<div class="to-item ${u.side} ${u === B.actor ? 'cur' : ''} ${u.boss ? 'boss' : ''}" style="--g:${clamp(u.gauge, 0, 100)}" title="${esc(u.name)}"><img src="${u.img}" alt=""></div>`).join('');
+  if (!box.querySelector('.atb-rail')) box.innerHTML = '<i class="atb-rail"></i><i class="atb-cap"></i>';
+  const all = [...B.allies, ...B.enemies];
+  const list = all.filter(u => !u.dead).sort((a, b) => (b.gauge + (b === B.actor ? 200 : 0)) - (a.gauge + (a === B.actor ? 200 : 0)));
+  const seen = {};
+  list.forEach((u, i) => {
+    seen[u.uid] = 1;
+    let el = box.querySelector('.to-item[data-uid="' + u.uid + '"]');
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.uid = u.uid; el.title = u.name;
+      const ord = all.indexOf(u);
+      el.style.setProperty('--o', ([-15, -5, 5, 15][ord % 4]) + 'px');   /* 고정 가로 오프셋으로 겹쳐도 얼굴이 읽히게 */
+      el.innerHTML = `<img src="${u.img}" alt="" draggable="false">`;
+      box.appendChild(el);
+    }
+    const g = clamp(u.gauge || 0, 0, 100);
+    el.className = 'to-item ' + u.side + (u === B.actor ? ' cur' : '') + (u.boss ? ' boss' : '') + (g >= 99.5 ? ' ready' : '') + (u === B.selectedTarget ? ' selected' : '');
+    el.style.setProperty('--g', g.toFixed(1));
+    el.style.top = g.toFixed(1) + '%';
+    el.style.zIndex = String(10 + Math.round(g));
+  });
+  [...box.querySelectorAll('.to-item')].forEach(el => { if (!seen[el.dataset.uid]) el.remove(); });
 }
 $('#tgAuto').addEventListener('click', () => {
   if (!B) return; SFX.click(); B.auto = !B.auto; renderTg();
@@ -2332,12 +2451,19 @@ function aliveOf(side) { return (side === 'ally' ? B.allies : B.enemies).filter(
 function hasStatus(u, t) { return u.statuses.some(s => s.type === t); }
 function addStatus(u, type, turns, val) {
   const ex = u.statuses.find(s => s.type === type);
+  const isNew = !ex;
   if (type === 'shield') {
     const amt = val || Math.round(u.maxHp * 0.18);
     if (ex) { ex.turns = Math.max(ex.turns, turns); ex.val = Math.max(ex.val, amt); } else u.statuses.push({ type, turns, val: amt });
     u.shield = u.statuses.find(s => s.type === 'shield').val;
   } else if (ex) ex.turns = Math.max(ex.turns, turns); else u.statuses.push({ type, turns });
   refreshUnit(u);
+  /* v1.3.4: 버프/디버프가 '새로' 걸릴 때만 이름을 한 번 띄뜬다 (공격력 증가 · 받는 피해 증가 · 방어력 감소 …) —
+     지속 중에는 체력바 위 미니 아이콘(▲/▼ + 남은 턴)만 보인다 */
+  if (isNew && turns < 90 && u.el) {
+    const st = STATUS[type];
+    popText(u, st.name, (st.kind === 'bad' || st.kind === 'cc') ? 'debuff' : 'buff');
+  }
 }
 function removeStatus(u, type) {
   u.statuses = u.statuses.filter(s => s.type !== type);
@@ -2352,8 +2478,7 @@ function tryStatus(src, t, type, chance, turnsOv) {
   }
   if (Math.random() >= chance) return;
   const turns = turnsOv || (type === 'freeze' ? 2 : (type === 'stun' ? 1 : 3));
-  addStatus(t, type, turns);
-  setTimeout(() => popText(t, STATUS[type].short, 'dot'), 120);
+  addStatus(t, type, turns);   /* 플로팅 이름 팝업은 addStatus가 한 번만 띄운다 */
 }
 
 function unitPos(u) {
@@ -2470,14 +2595,14 @@ async function takeTurn(u) {
     if (u.hp <= 0) { startKO(u); await sl(720); if (u.side === 'ally') hideActor(); return endTurn(u); }
   }
   if (hasStatus(u, 'stun')) {
-    popText(u, '기절', 'miss'); removeStatus(u, 'stun');
+    popText(u, '기절', 'status'); removeStatus(u, 'stun');
     await sl(620);
     if (u.side === 'ally') hideActor();
     u.el.classList.remove('active'); u.slotEl.classList.remove('turn');
     return endTurn(u);
   }
   if (hasStatus(u, 'freeze')) {
-    popText(u, '빙결', 'miss'); removeStatus(u, 'freeze');
+    popText(u, '빙결', 'status'); removeStatus(u, 'freeze');
     await sl(650);
     if (u.side === 'ally') hideActor();
     u.el.classList.remove('active'); u.slotEl.classList.remove('turn');
@@ -2511,12 +2636,59 @@ function endTurn(u) {
   u.statuses.forEach(s => { if (s.turns < 90) s.turns--; });
   u.statuses = u.statuses.filter(s => s.turns > 0);
   if (!u.statuses.some(s => s.type === 'shield')) u.shield = 0;
+  if (u.side === 'ally' && u.cds) { for (const k in u.cds) if (u.cds[k] > 0 && k !== u.cdFresh) u.cds[k]--; u.cdFresh = null; }
+  let regenGain = 0;
+  /* v1.3.4: 아군 턴이 5번 돌 때마다 도깨비불 +3 → +4 → +5 (최대 +5) */
+  if (u.side === 'ally' && B) {
+    B.allyTurns = (B.allyTurns || 0) + 1;
+    if (B.allyTurns % 5 === 0) {
+      regenGain = dokkoNextGain();
+      B.dokko = Math.min(8, B.dokko + regenGain);
+      B.regenStep = Math.min(2, (B.regenStep || 0) + 1);
+    }
+  }
   refreshUnit(u);
   if (B) { renderDokko(); renderTurnOrder(); }
+  if (regenGain) {
+    const box = $('#btDokko');
+    if (box) { const f = document.createElement('span'); f.className = 'dk-gain-pop'; f.textContent = '+' + regenGain; box.appendChild(f); setTimeout(() => f.remove(), 1100); }
+  }
 }
 /* v1.3.3: 전투 중 2D 초상화 제거 — showActor 는 우하단 스킬 메달의 주인만 바꾼다(흐린 대기 상태) */
 function showActor(u) { setActionOwner(u, false); }
 function hideActor() { setActionsBusy(); }
+
+/* ---- v1.3.4 선택 대상 / 스킬 사용 가능 판정 (도깨비불 + 재사용 대기) ---- */
+function skillCdLeft(u, sk) { return (sk && sk.cd && u && u.cds) ? (u.cds[sk.key] || 0) : 0; }
+function isSpecialSkill(sk) { return !!(sk && sk.key && sk.key !== 'basic'); }
+function skillBlocked(u, sk) {
+  if (!sk) return true;
+  if (hasStatus(u, 'silence') && isSpecialSkill(sk)) return true;
+  if ((sk.cost || 0) > 0 && B && B.dokko < sk.cost) return true;
+  if (skillCdLeft(u, sk) > 0) return true;
+  return false;
+}
+function setSelectedTarget(u, silent) {
+  if (!B) return;
+  if (u && u.dead) u = null;
+  B.selectedTarget = u;
+  [...B.allies, ...B.enemies].forEach(x => {
+    if (x.slotEl) x.slotEl.classList.toggle('selected', !x.dead && x === u);
+    const ti = $$('#btTurnOrder .to-item[data-uid="' + x.uid + '"]')[0];
+    if (ti) ti.classList.toggle('selected', !x.dead && x === u);
+  });
+  if (!silent) refreshActionAffordability();
+}
+function currentTarget(u) {
+  if (!B) return null;
+  const foes = aliveOf(u && u.side === 'enemy' ? 'ally' : 'enemy');
+  if (!foes.length) return null;
+  if (!u || u.side === 'ally') {
+    const sel = B.selectedTarget;
+    if (sel && !sel.dead && foes.includes(sel)) return sel;
+  }
+  return foes.slice().sort((a, b) => a.hp - b.hp)[0];
+}
 
 /* ---- player action UI : 원형 스킬 메달 + 길게 누르기/호버 설명 ---- */
 function waitPlayerAction(u) {
@@ -2532,19 +2704,98 @@ function clearTargeting() {
   $$('#btActions .medal').forEach(b => b.classList.remove('picked'));
 }
 function onEnemyClick(u) {
-  if (!B || !B.awaitTarget || u.dead) return;
-  const { sk } = B.awaitTarget;
-  clearTargeting(); hideSkillTip();
-  const r = B.resolveAction; B.resolveAction = null; B.awaiting = false;
-  setActionsBusy();
-  r({ sk, target: u });
+  if (!B || !u || u.dead || B.over) return;
+  if (B.awaitTarget) {
+    /* 대상 지정 모드: 클릭한 적으로 즉시 확정 */
+    B.selectedTarget = u;
+    const { sk } = B.awaitTarget;
+    clearTargeting(); hideSkillTip();
+    const r = B.resolveAction; B.resolveAction = null; B.awaiting = false;
+    setActionsBusy();
+    r({ sk, target: u });
+    return;
+  }
+  if (B.paused) return;
+  /* 평상시에도 적을 누르면 대상으로 선택된다 (발밑 붉은 과녁 링) */
+  SFX.click(); vib(8);
+  setSelectedTarget(u);
 }
+/* =====================================================================
+   v1.3.4 스킬 문장(엠블럼) — AI풍 그림 아이콘 대신, 뜻이 또렷한 동양풍 먹선 SVG
+   ===================================================================== */
+function skillEmblemSvg(charId, key, sk) {
+  const A = (inner) => `<svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
+  /* 세이메이: 부적 · 주홍 오망성 봉인(멸) · 금빛 해/별(성) · 육각 결계 방패(수) */
+  if (charId === 'sira') {
+    if (key === 'basic') return A(`<g transform="rotate(-14 32 32)">
+      <rect x="21" y="9" width="22" height="46" rx="2.5" fill="#f3e2b4" stroke="#e7c273" stroke-width="2.4"/>
+      <rect x="25" y="14" width="14" height="36" rx="1.5" fill="none" stroke="#b3262c" stroke-width="2"/>
+      <path d="M32 17v13M27 23h10M28.5 30h7M32 33v14M28 37.5c2.6 2.4 5.4 2.4 8 0M28 42c2.6 2.4 5.4 2.4 8 0" fill="none" stroke="#b3262c" stroke-width="2.4" stroke-linecap="round"/>
+    </g>`);
+    if (key === 'skill') return A(`
+      <circle cx="32" cy="32" r="22.5" fill="none" stroke="#e0523e" stroke-width="2.8"/>
+      <circle cx="32" cy="32" r="18.5" fill="none" stroke="#e9b873" stroke-width="1.3" opacity=".85"/>
+      <path d="M32 14.5l4.9 14.2 15 .6-11.9 9.2 4.4 14.4L32 44.2 19.6 52.9l4.4-14.4L12.1 29.3l15-.6z" fill="rgba(224,82,62,.22)" stroke="#ff6b52" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="3.4" fill="#ffd88a"/>
+    `);
+    if (key === 'skill2') return A(`
+      <circle cx="32" cy="32" r="9.5" fill="#f2c65a"/>
+      <circle cx="32" cy="32" r="9.5" fill="none" stroke="#a8702a" stroke-width="2"/>
+      <g stroke="#f6d47e" stroke-width="2.8" stroke-linecap="round">
+        <path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.5 16.5l4.2 4.2M43.3 43.3l4.2 4.2M47.5 16.5l-4.2 4.2M20.7 43.3l-4.2 4.2"/>
+        <path d="M32 17.5v3.4M32 43v3.4M17.5 32h3.4M43 32h3.4" opacity=".7"/>
+      </g>
+      <path d="M32 27.4l1.7 3.9 4 .4-3 2.7.9 4.1-3.6-2.2-3.6 2.2.9-4.1-3-2.7 4-.4z" fill="#fff4cf"/>
+    `);
+    return A(`
+      <path d="M32 9.5l19 10.6v21.8L32 52.5 13 41.9V20.1z" fill="rgba(150,200,255,.14)" stroke="#cfe3ff" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M32 17.5l12.4 7v15.4L32 47 19.6 39.9V24.5z" fill="none" stroke="#9fc6f2" stroke-width="1.6" opacity=".9"/>
+      <path d="M32 24.5c4.4 2 7 4 7 8 0 4.6-3 7.3-7 9.3-4-2-7-4.7-7-9.3 0-4 2.6-6 7-8z" fill="rgba(207,227,255,.28)" stroke="#f2f7ff" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M32 27v11" stroke="#f2f7ff" stroke-width="1.8" stroke-linecap="round"/>
+    `);
+  }
+  /* 설녀: 고드름 하나(평타) · 소용돌이 치는 서리 바람(빙갑술) · 여섯 갈래 눈꽃(눈보라) */
+  if (charId === 'yukino') {
+    if (key === 'basic') return A(`
+      <path d="M32 6.5L41 23l-4.6 26.5L32 57.5l-4.4-8L23 23z" fill="rgba(214,240,255,.32)" stroke="#d9f1ff" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 8v47" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".92"/>
+      <path d="M32 23l-4.4 6M32 23l4.4 6M32 34l-3.2 4.4" stroke="#a9d8f5" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+      <path d="M14 15l2.4 4.8L21 22l-4.6 2.2L14 29l-2.4-4.8L7 22l4.6-2.2z" fill="#eaf8ff" opacity=".9"/>
+      <path d="M50 42l1.8 3.6 3.6 1.6-3.6 1.8L50 52.6l-1.8-3.6-3.6-1.8 3.6-1.6z" fill="#eaf8ff" opacity=".85"/>
+    `);
+    if (key === 'skill') return A(`
+      <path d="M32 32c6-1 9.6-5.4 9-10.8-5.5-1.2-10.2 1.4-11.8 5.8" fill="none" stroke="#cfeaff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M32 32c1 6 5.6 9.4 11 8.6 1-5.6-1.8-10.2-6.2-11.6" fill="none" stroke="#9fd2f2" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M32 32c-6 .8-9.8 5.2-9.4 10.6 5.6 1.4 10.4-1 12-5.4" fill="none" stroke="#cfeaff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M32 32c-1.2-6-5.8-9.6-11.2-8.8-1.2 5.6 1.6 10.2 6 11.8" fill="none" stroke="#9fd2f2" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="3.2" fill="#f4fcff"/>
+    `);
+    return A(`
+      <g stroke="#dcf2ff" stroke-width="2.8" stroke-linecap="round" fill="none">
+        <path d="M32 7v50M10.3 19.5l43.4 25M53.7 19.5L10.3 44.5"/>
+        <path d="M26 12l6 5 6-5M26 52l6-5 6 5M13.5 24l7.6-.8-1 7.6M50.5 40l-7.6.8 1-7.6M50.5 24l-7.6-.8 1 7.6M13.5 40l7.6.8-1-7.6"/>
+      </g>
+      <circle cx="32" cy="32" r="3.6" fill="#ffffff"/>
+    `);
+  }
+  /* 그 외 식신: 스킬 성격에 따른 기본 문장 */
+  const fx = sk && sk.fx;
+  if (sk && sk.kind === 'heal') return A(`<path d="M32 10c10 10 14 17 14 24a14 14 0 0 1-28 0c0-7 4-14 14-24z" fill="rgba(160,240,200,.28)" stroke="#9fe6c0" stroke-width="2.6"/><path d="M32 26v18M23 35h18" stroke="#eafff4" stroke-width="2.6" stroke-linecap="round"/>`);
+  if (sk && (sk.kind === 'buff' || sk.kind === 'shield')) return A(`<circle cx="32" cy="32" r="20" fill="none" stroke="#f6d47e" stroke-width="2.8"/><path d="M32 14l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="rgba(246,212,126,.26)" stroke="#ffe6a6" stroke-width="2.2" stroke-linejoin="round"/>`);
+  if (fx === 'fire' || fx === 'lightning') return A(`<path d="M34 6l-14 28h10l-4 24 18-30H34l6-22z" fill="rgba(255,190,110,.32)" stroke="#ffc978" stroke-width="2.6" stroke-linejoin="round"/>`);
+  if (fx === 'dark') return A(`<path d="M40 10a22 22 0 1 0 12 32A18 18 0 0 1 40 10z" fill="rgba(190,150,255,.3)" stroke="#cfb0ff" stroke-width="2.6" stroke-linejoin="round"/>`);
+  if (fx === 'wind' || fx === 'ring') return A(`<path d="M10 26h28a7 7 0 1 0-7-7M10 36h38a7 7 0 1 1-7 7M16 46h16a6 6 0 1 1-6 6" fill="none" stroke="#a8f0cc" stroke-width="2.8" stroke-linecap="round"/>`);
+  return A(`<path d="M12 48L44 12l8 8-32 36-12 2z" fill="rgba(255,228,180,.26)" stroke="#ffe2b0" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 42l8 8" stroke="#ffe2b0" stroke-width="2.2" stroke-linecap="round"/>`);
+}
+
 function showSkillTip(u, key, sk, pinned) {
   const tip = $('#btTip'); if (!tip) return;
-  const silenced = hasStatus(u, 'silence');
+  const silenced = hasStatus(u, 'silence'), special = isSpecialSkill(sk), cd = skillCdLeft(u, sk);
   let foot = '눌러서 사용';
-  if (silenced && sk.cost > 0) foot = '침묵 중 — 스킬을 쓸 수 없음';
+  if (cd > 0) foot = `재사용 대기 중 — ${cd}턴 후 다시 사용`;
+  else if (silenced && special) foot = '침묵 중 — 스킬을 쓸 수 없음';
   else if (B.dokko < sk.cost) foot = '도깨비불이 부족함';
+  else if (special && sk.target === 'one') foot = '눌러서 사용 · 적을 누르면 대상 선택';
   tip.innerHTML = `<h4>${esc(sk.name)} <span class="tip-owner">${esc(u.name)} · ${MEDAL_INFO[key].label}</span></h4>
     <div class="tip-tags">${skillTags(sk).map(t => `<span class="tip-tag">${t}</span>`).join('')}</div>
     ${skillDetailLines(sk).map(l => `<div class="tip-line">${esc(l)}</div>`).join('')}
@@ -2555,14 +2806,14 @@ function hideSkillTip() { const tip = $('#btTip'); if (tip) { tip.classList.remo
 
 function renderActionButtons(u, live) {
   const acts = $('#btActions');
-  const silenced = hasStatus(u, 'silence');
   const mk = (key, sk) => {
-    const dis = (B.dokko < sk.cost) || (silenced && sk.cost > 0);
+    const cd = skillCdLeft(u, sk);
+    const dis = skillBlocked(u, sk);
     const acc = FX_ACCENT[sk.fx] || '#f0d9a8';
-    const icon = sk.icon || skillIconFor(u.charId, key, sk);
     return `<button class="medal ${key} ${dis ? 'off' : ''}" data-sk="${key}" ${dis ? 'disabled' : ''} aria-label="${esc(sk.name)}">
-      <span class="medal-disc" style="--acc:${acc}"><img class="medal-img" src="${icon}" alt="" draggable="false"></span>
-      <span class="medal-cost">${sk.cost}</span>
+      <span class="medal-disc" style="--acc:${acc}">${skillEmblemSvg(u.charId, key, sk)}</span>
+      <span class="medal-cost${sk.cost ? '' : ' free'}">${sk.cost || 0}</span>
+      ${cd > 0 ? `<span class="medal-cd">${cd}</span>` : ''}
     </button>`;
   };
   acts.innerHTML = MEDAL_KEYS.filter(k => u.kit[k]).map(k => mk(k, u.kit[k])).join('');
@@ -2589,7 +2840,9 @@ function renderActionButtons(u, live) {
       cancelLp();
       if (lpFired) { lpFired = false; return; }
       if (!B || !B.awaiting || !acts.classList.contains('live')) return;
-      if (silenced && sk.cost > 0) { SFX.err(); toast('침묵 상태 — 스킬을 쓸 수 없어요.'); return; }
+      const cd = skillCdLeft(u, sk);
+      if (cd > 0) { SFX.err(); toast('아직 재사용 대기 중이에요 (' + cd + '턴).'); return; }
+      if (isSpecialSkill(sk) && hasStatus(u, 'silence')) { SFX.err(); toast('침묵 상태 — 스킬을 쓸 수 없어요.'); return; }
       if (B.dokko < sk.cost) { SFX.err(); toast('도깨비불이 부족해요!'); return; }
       SFX.click(); hideSkillTip();
       const needTarget = sk.kind === 'dmg' && sk.target === 'one';
@@ -2598,6 +2851,12 @@ function renderActionButtons(u, live) {
         r({ sk, target: null }); return;
       }
       const alive = aliveOf('enemy');
+      /* v1.3.4: 선택된 대상(발밑 붉은 링)이 살아 있으면 클릭 없이 바로 그 적에게 사용 */
+      const sel = B.selectedTarget && !B.selectedTarget.dead && alive.includes(B.selectedTarget) ? B.selectedTarget : null;
+      if (sel) {
+        clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; setActionsBusy();
+        r({ sk, target: sel }); return;
+      }
       if (alive.length === 1) {
         clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; setActionsBusy();
         r({ sk, target: alive[0] }); return;
@@ -2621,42 +2880,53 @@ function setActionsBusy() {
   $$('.medal', acts).forEach(b => b.classList.remove('picked'));
   hideSkillTip();
 }
-/* 도깨비불/침묵 변화 시 메달 사용가능 표시(.off)만 다시 계산 */
+/* 도깨비불/침묵/재사용 대기 변화 시 메달 사용가능 표시(.off)와 대기 숫자만 다시 계산 */
 function refreshActionAffordability() {
   const acts = $('#btActions'); if (!acts || !B || !B.actionOwner) return;
-  const u = B.actionOwner, silenced = hasStatus(u, 'silence');
+  const u = B.actionOwner;
   $$('.medal', acts).forEach(btn => {
     const sk = u.kit[btn.dataset.sk]; if (!sk) return;
-    const dis = (B.dokko < sk.cost) || (silenced && sk.cost > 0);
+    const dis = skillBlocked(u, sk), cd = skillCdLeft(u, sk);
     btn.classList.toggle('off', dis);
     if (dis) btn.setAttribute('disabled', ''); else btn.removeAttribute('disabled');
+    let cdEl = btn.querySelector('.medal-cd');
+    if (cd > 0) { if (!cdEl) { cdEl = document.createElement('span'); cdEl.className = 'medal-cd'; btn.appendChild(cdEl); } cdEl.textContent = cd; }
+    else if (cdEl) cdEl.remove();
   });
 }
 
 /* v1.3 세이메이 AI — 원작 기준: 받피해 증가(멸) → 아군 공격 증가(성) → 결계(수) → 부적 평타 */
 function siraAI(u) {
+  /* v1.3.4: 세이메이 스킬은 도깨비불 0 — 재사용 대기(턴)만 확인한다 */
   const k = u.kit, foes = aliveOf('enemy'), mates = aliveOf('ally');
   if (hasStatus(u, 'silence')) return k.basic;
+  const ok = sk => sk && !skillBlocked(u, sk);
+  if (!ok(k.skill) && !ok(k.skill2) && !ok(k.ult)) return k.basic;
   const weakable = foes.filter(f => !hasStatus(f, 'weak') && !(f.immune || []).includes('weak'));
-  if (k.skill && B.dokko >= k.skill.cost && weakable.length >= 1) return k.skill;
+  if (ok(k.skill) && weakable.length >= 1) return k.skill;
   const noAtk = mates.filter(m => !hasStatus(m, 'atkUp'));
-  if (k.skill2 && B.dokko >= k.skill2.cost && noAtk.length >= 2) return k.skill2;
+  if (ok(k.skill2) && noAtk.length >= 2) return k.skill2;
   const noShield = mates.filter(m => !hasStatus(m, 'shield') && m.shield <= 0);
-  if (k.ult && B.dokko >= k.ult.cost && noShield.length >= 2) return k.ult;
-  if (k.skill2 && B.dokko >= k.skill2.cost && noAtk.length >= 1) return k.skill2;
+  if (ok(k.ult) && noShield.length >= 2) return k.ult;
+  if (ok(k.skill2) && noAtk.length >= 1) return k.skill2;
   return k.basic;
 }
 function allyAI(u) {
   if (u.charId === 'sira') return siraAI(u);
   const k = u.kit, foes = aliveOf('enemy'), mates = aliveOf('ally');
   if (hasStatus(u, 'silence')) return k.basic;
+  const ok = sk => sk && !skillBlocked(u, sk);
   const hurt = mates.filter(m => m.hp / m.maxHp < 0.62).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-  if (k.ult.kind === 'heal' && hurt && mates.filter(m => m.hp / m.maxHp < 0.7).length >= 2 && B.dokko >= k.ult.cost) return k.ult;
-  if (k.skill.kind === 'heal' && hurt && B.dokko >= k.skill.cost) return k.skill;
-  if (k.skill.kind === 'shield' && B.dokko >= k.skill.cost && mates.filter(m => !hasStatus(m, 'shield')).length >= 2) return k.skill;
-  if (k.skill.kind === 'buff' && B.dokko >= k.skill.cost && mates.filter(m => !hasStatus(m, k.skill.buff)).length >= 2) return k.skill;
-  if (B.dokko >= k.ult.cost && (k.ult.kind !== 'dmg' || foes.length >= 2 || k.ult.mult >= 2)) return k.ult;
-  if (B.dokko >= k.skill.cost && k.skill.kind === 'dmg' && Math.random() < 0.55) return k.skill;
+  if (k.ult.kind === 'heal' && hurt && mates.filter(m => m.hp / m.maxHp < 0.7).length >= 2 && ok(k.ult)) return k.ult;
+  if (k.skill.kind === 'heal' && hurt && ok(k.skill)) return k.skill;
+  if (k.skill.kind === 'shield' && ok(k.skill)) {
+    if (k.skill.target === 'self') { if (!hasStatus(u, 'shield') && u.shield <= 0) return k.skill; }
+    else if (mates.filter(m => !hasStatus(m, 'shield')).length >= 2) return k.skill;
+  }
+  if (k.skill.kind === 'buff' && ok(k.skill) && mates.filter(m => !hasStatus(m, k.skill.buff)).length >= 2) return k.skill;
+  /* v1.3.4 설녀 눈보라(도깨비불 3): 적이 여럿이면 최우선으로 */
+  if (ok(k.ult) && (k.ult.kind !== 'dmg' || k.ult.target === 'all' || k.ult.mult >= 2)) return k.ult;
+  if (k.skill.kind === 'dmg' && ok(k.skill) && Math.random() < 0.55) return k.skill;
   return k.basic;
 }
 function enemyAI(u) {
@@ -2677,6 +2947,9 @@ function pickTargetForAI(u, sk) {
     if (Math.random() < 0.45) return foes.slice().sort((a, b) => a.hp - b.hp)[0];
     return pick(foes);
   }
+  /* v1.3.4: 아군 단일 대상 스킬은 선택된 대상(발밑 붉은 링) 우선, 없으면 가장 생명이 낮은 적 */
+  const sel = currentTarget(u);
+  if (sel) return sel;
   return foes.slice().sort((a, b) => a.hp - b.hp)[0];
 }
 
@@ -2743,11 +3016,11 @@ async function resolveHit(u, t, sk, style, isUlt, isAlly) {
   if (isAlly) { u.dmgDealt = (u.dmgDealt || 0) + res.dmg; state.stats.totalDmg = (state.stats.totalDmg || 0) + res.dmg; }
   const tp = unitPos(t);
   const bstyle = style === 'blizzard' ? 'ice' : style === 'foxdance' ? 'foxfire' : style;
-  VFX.burst(tp.x, tp.y, bstyle, res.crit);
+  VFX.burst(tp.x, tp.y, bstyle, res.crit, style === 'ice' && !res.crit);
   if (style === 'blizzard') VFX.frostBurst(tp.x, tp.y);
   hitImpact(t, res.crit);
   popText(t, res.crit ? '✦ ' + ap.loss : '' + ap.loss, res.crit ? 'crit' : '');
-  if (ap.absorbed > 0) setTimeout(() => popText(t, '보호막 -' + ap.absorbed, 'miss'), 110);
+  if (ap.absorbed > 0) setTimeout(() => popText(t, '보호막 -' + ap.absorbed, 'tag'), 110);
   if (res.crit) { shakeStage(); if (isUlt) flashStage(); }
   if (t.hp <= 0 && !t.dead) startKO(t);
   refreshUnit(t);
@@ -2762,11 +3035,12 @@ async function performAction(u, sk, target) {
   const isAlly = u.side === 'ally';
   const key = sk.key || (sk === u.kit.basic ? 'basic' : sk === u.kit.skill ? 'skill' : sk === u.kit.skill2 ? 'skill2' : 'ult');
   const style = sk.vfx || 'slash';
-  const isUlt = sk.cost >= 3;
+  const isUlt = key === 'ult' || sk.cost >= 3;
   const P = Battle3D ? Battle3D.profile(u) : null;      /* 3D 배우 프로필 ('sira'|'yukino'|'kohaku'|'oni'), 없으면 2D 폴백 */
   const A3 = P ? Battle3D : null;
   if (sk.cost && isAlly) B.dokko = Math.max(0, B.dokko - sk.cost);
-  const maybeCutin = () => { if (isAlly && sk.cost >= 2) showCutin(u, sk, isUlt); };   /* 전진 후 시전 직전에 컷인 */
+  if (isAlly && sk.cd && u.cds) { u.cds[key] = sk.cd; u.cdFresh = key; if (B.actionOwner === u) renderActionButtons(u, false); }   /* v1.3.4 재사용 대기 턴 시작 */
+  const maybeCutin = () => { if (isAlly && key !== 'basic') showCutin(u, sk, isUlt); };   /* 기본 공격을 뺀 모든 아군 스킬에 이름 배지 */
   /* 일본어 기합 보이스 + BGM 덕킹 */
   if (isAlly) {
     const vsrc = (SKILL_VOICE[u.charId] && SKILL_VOICE[u.charId][key]) || (key === 'ult' && CHARS[u.charId] ? CHARS[u.charId].voice : null);
@@ -2790,7 +3064,6 @@ async function performAction(u, sk, target) {
       const p2 = unitPos(t); const pl = document.createElement('div'); pl.className = 'fx-pillar warm'; pl.style.left = p2.x + 'px'; pl.style.top = (p2.y - 30) + 'px'; pl.style.height = '400px'; $('#btFx').appendChild(pl); setTimeout(() => pl.remove(), 950);
     });
     if (sk.buff) targets.forEach(t => addStatus(t, sk.buff, sk.buffTurns));
-    if (isAlly) { B.dokko = Math.min(8, B.dokko + (sk.energy || 0)); renderDokko(); }
     await sl(640);
     if (A3) await A3.retreat(u);
     u.el.classList.remove('acting');
@@ -2808,11 +3081,9 @@ async function performAction(u, sk, target) {
     if (A3) A3.cast(u, 'star');
     await sl(340);
     targets.forEach(t => {
-      addStatus(t, sk.buff, sk.buffTurns);
-      popText(t, sk.buff === 'atkUp' ? '공↑' : sk.buff === 'spdUp' ? '속↑' : '방↑', 'heal');
-      const p2 = unitPos(t); VFX.burst(p2.x, p2.y, 'talisman');
+      addStatus(t, sk.buff, sk.buffTurns);   /* v1.3.4: 짧은 플로팅 팝업(공격력 증가 등)은 addStatus가 한 번만 띄운다 */
+      const p2 = unitPos(t); VFX.burst(p2.x, p2.y, 'talisman', false, true);
     });
-    if (isAlly) { B.dokko = Math.min(8, B.dokko + (sk.energy || 0)); renderDokko(); }
     await sl(620);
     if (A3) await A3.retreat(u);
     u.el.classList.remove('acting');
@@ -2848,14 +3119,13 @@ async function performAction(u, sk, target) {
   if (sk.kind === 'shield') {
     if (!A3) await sl(200); else await sl(140);         /* v1.3.2: 제자리 시전 */
     maybeCutin();
-    const targets = aliveOf(u.side);
+    const targets = sk.target === 'self' ? [u] : aliveOf(u.side);   /* v1.3.4: 설녀 빙갑술은 자기 자신에게 */
     spawnFx('ring', u);
     if (A3) A3.cast(u, 'hex');
     await sl(260);
     targets.forEach(t => {
-      addStatus(t, 'shield', 3, Math.round(t.maxHp * sk.shieldPct));
+      addStatus(t, 'shield', 2, Math.round(t.maxHp * sk.shieldPct));
       if (sk.buff) addStatus(t, sk.buff, sk.buffTurns);
-      popText(t, '보호막', 'heal');
       const f = unitFeetPos(t);
       VFX.array(f.x, f.y, 'rgba(255,226,150,1)', 1300, 0, { sy: 0.42, maxR: 108 });
       VFX.array(f.x, f.y, 'rgba(160,220,255,1)', 1500, 0.9, { sy: 0.42, maxR: 98 });
@@ -2865,7 +3135,6 @@ async function performAction(u, sk, target) {
       }
     });
     refreshAllUnits();
-    if (isAlly) { B.dokko = Math.min(8, B.dokko + (sk.energy || 0)); renderDokko(); }
     await sl(700);
     if (A3) await A3.retreat(u);
     u.el.classList.remove('acting');
@@ -2875,7 +3144,12 @@ async function performAction(u, sk, target) {
 
   /* ---------- 피해 ---------- */
   let targets = sk.target === 'all' ? aliveOf(u.side === 'ally' ? 'enemy' : 'ally') : [target].filter(t => t && !t.dead);
-  if (!targets.length) targets = aliveOf(u.side === 'ally' ? 'enemy' : 'ally').slice(0, 1);
+  if (!targets.length) {
+    /* v1.3.4: 대상이 없거나 쓰러졌으면 선택된 대상(붉은 링) → 가장 생명이 낮은 적 → 첫 번째 적 */
+    const fb = (u.side === 'ally' ? currentTarget(u) : null) || aliveOf(u.side === 'ally' ? 'enemy' : 'ally')[0];
+    targets = fb ? [fb] : [];
+  }
+  if (!targets.length) return;
   const multi = targets.length > 1;
   const hits = sk.hits || 1;
   const lungeCls = u.side === 'ally' ? 'lunge-right' : 'lunge-left';
@@ -2893,7 +3167,6 @@ async function performAction(u, sk, target) {
       }
     });
     if (sk.buff) { const list = sk.buffAll ? aliveOf('ally') : [u]; list.forEach(t => { if (!t.dead) addStatus(t, sk.buff, sk.buffTurns); }); }
-    if (isAlly) { B.dokko = Math.min(8, B.dokko + (sk.energy || 0)); renderDokko(); }
     u.el.classList.remove('acting');
     await sl(140);
     return;
@@ -2908,10 +3181,10 @@ async function performAction(u, sk, target) {
   /* 광역/필드 연출 + 고유 시전 모션 */
   if (style === 'blizzard') {
     if (A3) A3.cast(u, 'blizzard');          /* 설녀: mage_soell_cast — 제자리에서 하늘로 팔을 들어 올리며 부유 상승 */
-    const fc = A3 ? A3.focusFeet(aliveOf('enemy')) : unitFeetPos(targets[0] || u);
-    VFX.blizzard(2400, { x: fc.x, y: fc.y });   /* 눈보라·고드름은 적 진형 구역에만 */
-    VFX.frostBurst(fc.x, fc.y);   /* 적 진형에 고드름 세례 + 얼음 파편 */
-    await sl(720);
+    /* v1.3.4: 눈보라 — 발사체 없음. 적 발밑 좌표들만 넘겨 그 구역에만 수채화 서리 칼날이 후두두둑 내린다 */
+    const pts = aliveOf('enemy').map(t => { const a = A3 ? A3.actorOf(t) : null; return a ? { x: a.curSx, y: a.curSy } : unitFeetPos(t); });
+    VFX.blizzard(2150, pts);
+    await sl(700);
   } else if (style === 'foxdance') {
     if (A3) A3.cast(u, 'dance');               /* 코하쿠: 여우불 소용돌이 + 회전 춤 */
     const f = unitFeetPos(u);
@@ -2920,8 +3193,8 @@ async function performAction(u, sk, target) {
     await sl(560);
   } else if (style === 'ice' && isUlt) {
     if (A3) A3.cast(u, 'blizzard');
-    const fc = A3 ? A3.focusFeet(aliveOf('enemy')) : unitFeetPos(targets[0] || u);
-    VFX.blizzard(1800, { x: fc.x, y: fc.y });
+    const pts = aliveOf('enemy').map(t => { const a = A3 ? A3.actorOf(t) : null; return a ? { x: a.curSx, y: a.curSy } : unitFeetPos(t); });
+    VFX.blizzard(1800, pts);
     await sl(620);
   } else {
     if (A3) A3.cast(u, key === 'basic' ? 'basic' : 'skill');
@@ -2934,10 +3207,19 @@ async function performAction(u, sk, target) {
     await Promise.all(live.map(async t => {
       const from = unitPos(u), to = unitPos(t);
       if (style === 'lightning') { spawnFx('lightning', t, isUlt); await sl(300); return; }
+      /* v1.3.4: 눈보라는 발사체가 없다 — 서리 칼날은 이미 적 구역에만 내리고 있다 (손에서 푸른 구체 금지) */
+      if (style === 'blizzard') { await sl(120); return; }
       if (isProj) {
-        const flyStyle = (style === 'blizzard') ? 'ice' : (style === 'foxdance') ? 'foxfire' : style;
-        const dest = { x: to.x + rnd(-14, 14), y: to.y + rnd(-18, 6) };
-        await VFX.shot(from, dest, flyStyle, (multi ? 440 : 540) / SPEED());
+        if (style === 'ice') {
+          /* 설녀 평타: 손끝 앞에서 고드름이 잠깐 맺혔다가 → 곧게 날아간다 */
+          const dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy) || 1;
+          const start = { x: from.x + dx / L * 46, y: from.y + dy / L * 46 - 8 };
+          await VFX.iceBolt(start, { x: to.x + rnd(-6, 6), y: to.y + rnd(-10, 2) }, (multi ? 220 : 250) / SPEED());
+        } else {
+          const flyStyle = (style === 'foxdance') ? 'foxfire' : style;
+          const dest = { x: to.x + rnd(-10, 10), y: to.y + rnd(-14, 4) };
+          await VFX.shot(from, dest, flyStyle, (multi ? 400 : 480) / SPEED());
+        }
       } else { await sl(240); }
     }));
     for (const t of live) { await resolveHit(u, t, sk, style, isUlt, isAlly); }
@@ -2948,7 +3230,6 @@ async function performAction(u, sk, target) {
     const list = sk.buffAll ? aliveOf('ally') : [u];
     list.forEach(t => { if (!t.dead) addStatus(t, sk.buff, sk.buffTurns); });
   }
-  if (isAlly) { B.dokko = Math.min(8, B.dokko + (sk.energy || 0)); renderDokko(); }
   await sl(A3 ? 300 : 360);
   if (A3) await A3.retreat(u); else u.el.classList.remove(lungeCls, 'acting');
   if (!A3) u.el.classList.remove('acting');
@@ -3438,7 +3719,8 @@ function openSettings() {
     <div class="st-row"><div class="grow">화면 흔들림<small>치명타·필살 명중 시 화면이 살짝 흔들립니다 (기본 OFF 권장)</small></div><button class="sw ${state.shake ? 'on' : ''}" id="swShake">${state.shake ? 'ON' : 'OFF'}</button></div>
     <div class="st-row"><div class="grow">마을 풍경<small>현재: ${SKINS[state.skin].name} · 내 프로필에서 전환</small></div><button class="sw" id="swSkin">변경</button></div>
     <div class="st-row"><div class="grow">저장<small>진행 상황은 이 기기의 계정(${esc(currentUser || '')})에 자동 저장됩니다</small></div><button class="sw" id="swSave">지금 저장</button></div>
-    <div class="st-row"><div class="grow">게임 정보<small>도담록 · 오리지널 IP · 등급 N · R · SR · SSR</small></div><span style="font-size:14px;color:var(--muted)">v1.2</span></div>
+    <div class="st-row"><div class="grow">계정 · 자동 로그인<small>이 기기에서는 다음 접속 때 「${esc(currentUser || '')}」(으)로 바로 입장합니다 · 로그아웃하면 자동 로그인이 풀리고 입장 화면으로 돌아갑니다</small></div><button class="st-danger" id="swLogout">로그아웃</button></div>
+    <div class="st-row"><div class="grow">게임 정보<small>도담록 · 오리지널 IP · 등급 N · R · SR · SSR</small></div><span style="font-size:14px;color:var(--muted)">v1.3.4</span></div>
     <div class="st-row" style="border:none"><div class="grow">처음부터<small>이 계정의 진행도를 지우고 새로 시작합니다</small></div><button class="st-danger" id="swReset">초기화</button></div>`;
   openOverlay('setModal');
   $('#swSound').addEventListener('click', () => {
@@ -3453,6 +3735,8 @@ function openSettings() {
   });
   $('#swSkin').addEventListener('click', () => { SFX.click(); closeOverlay('setModal'); openProfile('scenery'); });
   $('#swSave').addEventListener('click', () => { saveNow(); SFX.coin(); toast('저장되었습니다.'); });
+  const swLogout = $('#swLogout');
+  if (swLogout) swLogout.addEventListener('click', () => { SFX.click(); closeOverlay('setModal'); logoutToTitle(); });
   let armed = false;
   $('#swReset').addEventListener('click', () => {
     if (!armed) { armed = true; $('#swReset').textContent = '정말 초기화?'; return; }
@@ -3486,10 +3770,10 @@ const B3D_MODELS = {
 };
 /* 개성 프로필: 이동 방식·속도·대기 호흡·시전 모션 (식신별 무게감) */
 const B3D_PERSONA = {
-  sira:   { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.85, stepPx: 62, hover: 0.0,  bobAmp: 0.012, bobFreq: 1.5, sway: 0.014, yawSway: 0.028, lean: 0.03 },
-  yukino: { move: 'glide', speed: 195, anim: null,   animScale: 1.0,  stepPx: 74, hover: 0.17, bobAmp: 0.055, bobFreq: 1.15, sway: 0.018, yawSway: 0.045, lean: 0.10 },
-  kohaku: { move: 'run',   speed: 300, anim: 'run',  animScale: 1.22, stepPx: 82, hover: 0.0,  bobAmp: 0.048, bobFreq: 3.0, sway: 0.016, yawSway: 0.05,  lean: 0.09 },
-  oni:    { move: 'run',   speed: 190, anim: 'run',  animScale: 1.45, stepPx: 70, hover: 0.0,  bobAmp: 0.03,  bobFreq: 2.2, sway: 0.045, yawSway: 0.04,  lean: 0.07 }
+  sira:   { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.85, stepPx: 62, hover: 0.0,  bobAmp: 0.022, bobFreq: 1.3, sway: 0.022, yawSway: 0.038, lean: 0.03 },
+  yukino: { move: 'glide', speed: 195, anim: null,   animScale: 1.0,  stepPx: 74, hover: 0.13, bobAmp: 0.062, bobFreq: 1.05, sway: 0.026, yawSway: 0.05,  lean: 0.10 },
+  kohaku: { move: 'run',   speed: 300, anim: 'run',  animScale: 1.22, stepPx: 82, hover: 0.0,  bobAmp: 0.048, bobFreq: 3.0,  sway: 0.016, yawSway: 0.05,  lean: 0.09 },
+  oni:    { move: 'run',   speed: 190, anim: 'run',  animScale: 1.45, stepPx: 70, hover: 0.0,  bobAmp: 0.036, bobFreq: 2.0,  sway: 0.055, yawSway: 0.045, lean: 0.08 }
 };
 /* 스킨드 메시(clone) — 본·스켈레톤 참조를 복제본 안으로 다시 연결 */
 function b3dCloneSkinned(source) {
@@ -3727,6 +4011,13 @@ const Battle3D = {
     });
     /* 도깨비(N급)는 살짝 더 작고 통통하게 (키 -6% · 폭 +8%) */
     const sx2 = key === 'oni' ? 1.08 : 1, sy2 = key === 'oni' ? 0.94 : 1;
+    /* v1.3.4: Mixamo 본 추출 — 대기 호흡·소매 휘두르기·몰아치기 등 절차적 포즈용 */
+    const bones = {};
+    model.traverse(o => {
+      if (!o.isBone) return;
+      const mm = /(RightHand|LeftHand|RightForeArm|LeftForeArm|RightArm|LeftArm|RightShoulder|LeftShoulder|Spine2|Spine1|Spine|Neck|Head|Hips)$/.exec(o.name || '');
+      if (mm && !bones[mm[1]]) bones[mm[1]] = o;
+    });
     const root = new THREE.Group();
     root.add(model);
     root.scale.set(scale * sx2, scale * sy2, scale * sx2);
@@ -3751,7 +4042,8 @@ const Battle3D = {
       mv: null, castFx: null, spin: 0, hopT: null, leanT: null, strike: null, hitT: 0, hitAmp: 0.12, ko: null, dead: false,
       props: [], propG: null, fxG: null, ice: null, star: null, ringGold: null, ringBad: null, shield: null,
       burst: null, burstAge: 9, burstLife: 1, castRing: null, castG: null, castM: null, castMat: null,
-      curSx: slot.x, curSy: slot.y, curTop: slot.y - slot.h, lastMist: 0, owned: []
+      curSx: slot.x, curSy: slot.y, curTop: slot.y - slot.h, lastMist: 0, owned: [],
+      bones, boneBase: null, baseSX: scale * sx2, baseSY: scale * sy2, windup: null
     };
     u._a3 = a;
     if (u.el) u.el.classList.add('has3d');
@@ -3958,6 +4250,7 @@ const Battle3D = {
     const next = a.actions[name];
     if (a.curName === name && a.curAct === (next || null)) return;
     const prev = a.curAct;
+    if (name !== 'idle') a.boneBase = null;   /* 클립이 본을 움직이는 동안은 절차적 본 포즈를 끔다 */
     if (next) {
       next.reset();
       if (name === 'idle') { next.time = a.idleT; next.paused = true; next.setEffectiveTimeScale(1); next.setLoop(THREE.LoopRepeat, Infinity); }
@@ -4021,7 +4314,8 @@ const Battle3D = {
     a.burst.mat.color.setHex(col); a.burstAge = 0; a.burstLife = (kind === 'blizzard' || kind === 'hex') ? 1200 : 780;
     a.burst.pts.visible = true;
     a.castRing.mat.color.setHex(col); a.castRing.m.visible = true; a.castRing.t = 0;
-    if (kind === 'blizzard') { if (a.actions.cast) this.setAct(a, 'cast', 0.2); a.riseT = 0.30; }   /* 설녀: 하늘로 팔을 들어 올리며 조금 더 상승 */
+    if (kind === 'blizzard') { if (a.actions.cast) this.setAct(a, 'cast', 0.2); a.riseT = 0.30; }   /* 설녀: 하늘로 팔을 들어 올리며 크게 부유 상승 */
+    else if (a.key === 'yukino' && a.actions.cast) { this.setAct(a, 'cast', 0.15); a.riseT = kind === 'basic' ? 0.16 : 0.22; }   /* 설녀 평타·빙갑술도 팔을 우아하게 들어 올리며 부유 */
     else if (kind === 'dance') { a.spin = 0.0001; a.hopT = 0.0001; }                                /* 코하쿠: 회전 춤 */
     else if (a.key === 'kohaku' && kind === 'basic') { a.hopT = 0.0001; }
     else { a.leanT = 0.0001; }
@@ -4029,6 +4323,11 @@ const Battle3D = {
   async meleeStrike(u, t, onHit) {
     const a = this.actorOf(u);
     if (!a) { await sl(200); try { await onHit(); } catch (e) { console.error(e); } return; }
+    /* v1.3.4: 도깨비는 몸을 움츠리는 귀여운 준비 동작(웅크리기) 뒤에 힘차게 달려든다 */
+    a.windup = { t0: performance.now(), dur: 300 / SPEED() };
+    await sl(290 / SPEED());
+    a.windup = null;
+    if (a.ko) return;
     const tgt = this.feetOf(t);
     const dx = a.home.sx - tgt.x, dy = a.home.sy - tgt.y; const L = Math.hypot(dx, dy) || 1;
     const spot = { x: tgt.x + dx / L * 64, y: tgt.y + dy / L * 64 };     /* 대상 바로 앞(내 쪽) */
@@ -4053,6 +4352,136 @@ const Battle3D = {
     if (a.curAct && a.curName !== 'idle') this.setAct(a, 'idle', 0.2);
   },
 
+  /* ---------- v1.3.4 절차적 본 포즈 (Mixamo 본 add-on) ---------- */
+  captureBones(a) {
+    const base = {};
+    for (const n in a.bones) base[n] = a.bones[n].quaternion.clone();
+    a.boneBase = base;
+  },
+  applyBones(a, deltas, frozen) {
+    if (!a.bones || !a.boneBase) return;
+    const q = this._pq || (this._pq = new THREE.Quaternion());
+    const e = this._pe || (this._pe = new THREE.Euler());
+    for (const name in a.bones) {
+      const bone = a.bones[name], base = a.boneBase[name]; if (!bone || !base) continue;
+      bone.quaternion.copy(base);
+      const dl = deltas && deltas[name];
+      if (dl && !frozen) { e.set(dl[0] || 0, dl[1] || 0, dl[2] || 0, 'XYZ'); q.setFromEuler(e); bone.quaternion.multiply(q); }
+    }
+  },
+  computePose(a, dt, sec, t, now, ctx) {
+    const P = { yaw: 0, pitch: 0, roll: 0, push: 0, y: 0, squash: 1, bones: {} };
+    const key = a.key, phase = a.phase, B0 = P.bones;
+    const br = Math.sin(t * 0.001 * (a.persona.bobFreq || 1) * 6.283 + phase);
+    const s2 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    /* 1) 대기: 살아 있는 호흡 + 머리·소매·옷자락 바람 흔들림 (제자리 걷기 없음 · 멈춘 조각상 금지) */
+    if (!ctx.frozen) {
+      if (key === 'sira') {
+        const sway = Math.sin(t * 0.0011 + phase), sway2 = Math.sin(t * 0.0007 + phase * 1.7);
+        P.pitch += br * 0.014; P.roll += sway2 * 0.02;
+        B0.Spine = [br * 0.024, sway2 * 0.045, 0];
+        B0.Spine2 = [br * 0.02, 0, sway2 * 0.022];
+        B0.Neck = [br * -0.012, sway * 0.03, 0];
+        B0.Head = [br * -0.018, sway * 0.075, 0];
+        B0.RightArm = [0, 0, 0.06 + sway * 0.05 + br * 0.02];
+        B0.LeftArm = [0, 0, -0.06 + sway * 0.05 + br * 0.02];
+        B0.RightForeArm = [0, 0, 0.04 + sway2 * 0.03];
+        B0.LeftForeArm = [0, 0, -0.04 - sway2 * 0.03];
+      } else if (key === 'yukino') {
+        const sway = Math.sin(t * 0.0012 + phase), sway2 = Math.sin(t * 0.0008 + phase * 1.4);
+        P.pitch += br * 0.018; P.roll += sway2 * 0.03;
+        B0.Spine = [br * 0.02, sway2 * 0.05, sway * 0.025];
+        B0.Spine2 = [br * 0.016, 0, sway * 0.022];
+        B0.Head = [br * -0.016, sway * 0.08, sway2 * 0.02];
+        B0.RightArm = [0, 0, 0.09 + sway * 0.07 + br * 0.025];
+        B0.LeftArm = [0, 0, -0.09 + sway * 0.07 + br * 0.025];
+        B0.RightForeArm = [0, 0, 0.06 + sway2 * 0.04];
+        B0.LeftForeArm = [0, 0, -0.06 - sway2 * 0.04];
+      } else if (key === 'oni') {
+        const sway = Math.sin(t * 0.0016 + phase);
+        P.pitch += br * 0.03; P.roll += sway * 0.05;
+        B0.Spine = [br * 0.035, sway * 0.07, 0];
+        B0.Head = [br * -0.03, -sway * 0.12, sway * 0.04];
+        B0.RightArm = [0, sway * 0.08, 0.08 + br * 0.03];
+        B0.LeftArm = [0, -sway * 0.08, -0.08 + br * 0.03];
+      } else if (key === 'kohaku') {
+        P.roll += Math.sin(t * 0.0014 + phase) * 0.04;
+        B0.Spine = [br * 0.025, Math.sin(t * 0.001 + phase) * 0.06, 0];
+        B0.Head = [0, Math.sin(t * 0.0009 + phase) * 0.1, 0];
+      }
+    }
+    /* 2) 세이메이: 품위 있는 예비 동작(몸 돌리기) → 팔·소매를 크게 휘둘러 부적을 내보내는 궤적 → 천천히 여운 정리 */
+    if (a.castFx && !ctx.frozen) {
+      const dur = ({ blizzard: 980, basic: 780, skill: 860, metsu: 860, star: 1000, hex: 1000, basic2: 780, heal: 820, dance: 900 })[a.castFx.kind] || 820;
+      const ck = (now - a.castFx.t0) / dur;
+      if (ck < 1.3) {
+        const c = clamp(ck, 0, 1);
+        const wind = s2(c / 0.24) * (1 - s2((c - 0.24) / 0.32));
+        const sweep = s2((c - 0.24) / 0.32) * (1 - s2((c - 0.62) / 0.38));
+        if (key === 'sira') {
+          P.yaw += wind * 0.44 - sweep * 0.52;
+          P.pitch += -wind * 0.07 + sweep * 0.17;
+          P.roll += -wind * 0.06 + sweep * 0.11;
+          P.push += sweep * 0.34;
+          P.y += -wind * 0.03 + sweep * 0.07;
+          B0.Spine = [-wind * 0.08 + sweep * 0.2, wind * 0.32 - sweep * 0.38, sweep * 0.06];
+          B0.Spine2 = [-wind * 0.06 + sweep * 0.15, wind * 0.2 - sweep * 0.24, 0];
+          B0.Head = [0, -wind * 0.2 + sweep * 0.26, 0];
+          /* 팔: 예비 동작에서 뒤·위로 들어올린 오른팔을, 내보낼 때 앞으로 크게 휘둘러 내린다 */
+          if (a.castFx.kind === 'basic') {
+            B0.RightArm = [0, wind * 0.45 - sweep * 1.1, wind * 1.25 - sweep * 1.1];
+            B0.RightForeArm = [0, wind * 0.25 - sweep * 0.55, wind * 0.15 - sweep * 0.3];
+            B0.LeftArm = [0, wind * -0.2 + sweep * 0.55, -wind * 0.3 + sweep * 0.85];
+          } else if (a.castFx.kind === 'metsu') {
+            B0.RightArm = [0, wind * 0.5 - sweep * 0.85, wind * 1.35 - sweep * 1.2];
+            B0.RightForeArm = [0, wind * 0.3 - sweep * 0.45, 0];
+            B0.LeftArm = [0, wind * -0.25 + sweep * 0.75, -wind * 0.35 + sweep * 1.0];
+          } else {
+            B0.RightArm = [0, wind * 0.35 - sweep * 0.45, wind * 1.5 - sweep * 0.55];
+            B0.RightForeArm = [0, 0, wind * 0.3 - sweep * 0.2];
+            B0.LeftArm = [0, wind * -0.3 + sweep * 0.4, -wind * 1.5 + sweep * 0.6];
+            B0.LeftForeArm = [0, 0, -wind * 0.3 + sweep * 0.2];
+          }
+        } else if (key === 'oni' && !ctx.moving) {
+          P.squash *= 1 - sweep * 0.07;
+        }
+      }
+    }
+    /* 3) 도깨비 근접: 몸을 웅크리는 귀여운 예비 동작 → 통통 흔들며 돌진 → 크게 휘두르는 일격 */
+    if (key === 'oni') {
+      if (a.windup && !ctx.frozen) {
+        const k = s2((now - a.windup.t0) / a.windup.dur); const w = Math.sin(k * Math.PI * 0.5);
+        P.squash *= 1 - 0.2 * w; P.pitch += 0.28 * w; P.yaw += -0.38 * w; P.y += -0.05 * w;
+        B0.Spine = [(B0.Spine ? B0.Spine[0] : 0) + 0.24 * w, -0.25 * w, 0];
+        B0.RightArm = [0, 0.5 * w, 0.75 * w]; B0.RightForeArm = [0, 0.4 * w, 0];
+        B0.LeftArm = [0, -0.3 * w, -0.5 * w];
+        B0.Head = [-0.12 * w, 0.2 * w, 0];
+      }
+      if (a.mv && !ctx.frozen) {   /* 통통 흔들걸음 */
+        const wob = Math.sin(t * 0.017 + phase);
+        P.roll += wob * 0.12; P.squash *= 1 + wob * 0.055; P.y += Math.abs(wob) * 0.045;
+        B0.Spine = [(B0.Spine ? B0.Spine[0] : 0), wob * 0.16, wob * 0.06];
+      }
+      if (a.strike && !ctx.frozen) {   /* 몽둥이 일격 — 몸통 회전 + 팔 스윙 */
+        const sk3 = Math.min(1, (now - a.strike.t0) / a.strike.dur); const sw = Math.sin(sk3 * Math.PI);
+        P.yaw += Math.sin(sk3 * Math.PI * 2) * 0.62;
+        P.pitch += sw * 0.3; P.roll += sw * 0.15; P.squash *= 1 - sw * 0.07;
+        B0.Spine = [0.32 * sw, -0.5 * sw, 0];
+        B0.RightArm = [-1.5 * sw, 0.6 * sw, -1.0 * sw]; B0.RightForeArm = [-0.6 * sw, 0, 0];
+        B0.LeftArm = [0, -0.5 * sw, 0.4 * sw];
+      }
+    }
+    /* 4) 피격 반동 — 맞은 순간 몸이 뒤로 젖혀지며 움찔 */
+    if (a.hitT > 0 && !ctx.frozen) {
+      const hr = Math.sin(clamp(a.hitT / 0.24, 0, 1) * Math.PI);
+      P.pitch -= hr * 0.26; P.roll += hr * 0.1; P.squash *= 1 - hr * 0.075; P.push -= hr * 0.14;
+      B0.Spine = [(B0.Spine ? B0.Spine[0] : 0) - hr * 0.22, 0, hr * 0.06];
+      B0.Head = [(B0.Head ? B0.Head[0] : 0) - hr * 0.14, 0, 0];
+    }
+    /* 5) 빙결: 부유 정지 (얼음 결정은 별도 상태 FX가 그린다) */
+    if (ctx.frozen) { P.yaw = 0; P.pitch = 0; P.roll = 0; P.push = 0; P.y = 0; P.squash = 1; P.bones = {}; }
+    return P;
+  },
   /* ---------- 매 프레임 ---------- */
   loop(t) {
     if (!this.active) { this.raf = 0; return; }
@@ -4163,6 +4592,12 @@ const Battle3D = {
     if (a.contactRing) a.contactRing.position.y = 0.016 - y;
     if (a.mist) a.mist.position.y = 0.032 - y;
 
+    /* v1.3.4: 절차적 포즈 — 대기 호흡·바람 흔들림 · 세이메이 부적 휘두르기 · 설녀 부유 시전 · 도깨비 웅크리기·몰아치기·피격 반동 */
+    const pose = this.computePose(a, dt, sec, t, now, { frozen, stunned, moving });
+    pitch += pose.pitch; roll += pose.roll; twist += pose.yaw; push += pose.push; y += pose.y;
+    const sq = pose.squash || 1, invq = 1 / Math.sqrt(sq);
+    if (a.baseSX) root.scale.set(a.baseSX * invq, a.baseSY * sq, a.baseSX * invq);
+
     /* root 배치 */
     const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
     root.rotation.order = 'YXZ';
@@ -4172,6 +4607,8 @@ const Battle3D = {
     /* 8) 믹서 (빙결 중에는 캐릭터 애니메이션을 그 자리에 얼려 멈춘다) */
     a.mixer.timeScale = frozen ? 0 : ((B && B.fast) ? 2 : 1);
     a.mixer.update(sec);
+    if ((a.curName === 'idle' || !a.curName) && !a.boneBase && a.bones.RightArm) this.captureBones(a);
+    this.applyBones(a, pose.bones, frozen);
 
     /* 9) 프롭 */
     for (let i = 0; i < a.props.length; i++) {
@@ -4261,7 +4698,7 @@ const Battle3D = {
 };
 Battle3D.hitReact = function (u, crit) {
   const a = this.actorOf(u); if (!a || a.ko) return;
-  a.hitT = crit ? 0.34 : 0.24; a.hitAmp = crit ? 0.2 : 0.12;
+  a.hitT = crit ? 0.36 : 0.26; a.hitAmp = crit ? 0.3 : 0.18;
 };
 window.Battle3D = Battle3D;
 window.Seimei3D = Battle3D;   /* v1.2 호환 별칭 */
@@ -4430,8 +4867,8 @@ function openProfile(focus) {
         </div>
         <div class="pf-sec pf-acct">
           <h4><span>帳</span> 계정</h4>
-          <div class="pf-acct-row"><span>현재 아이디: <b>${esc(currentUser || state.name)}</b> · 이 기기에 저장 중</span>
-            <button class="st-danger" id="profLogout">다른 계정으로 전환 (로그아웃)</button></div>
+          <div class="pf-acct-row"><span>현재 아이디: <b>${esc(currentUser || state.name)}</b> · 이 기기 자동 로그인 중 (다음 접속 때 바로 입장)</span>
+            <button class="st-danger" id="profLogout">로그아웃 · 다른 계정으로 전환</button></div>
         </div>
       </div>
       <div class="pf-col">
@@ -4536,12 +4973,37 @@ function enterGame(id, pw, mode) {
   showScreen('courtyard');
   BGM.play(bgmForCourtyard());
   saveNow();
+  /* v1.3.4: 같은 기기·브라우저에서는 다음부터 자동 로그인 */
+  try { localStorage.setItem(AUTO_LOGIN_KEY, id); } catch (e) { }
   toast(existing ? `「${esc(id)}」의 기록을 이어갑니다. 어서 오세요!` : `「${esc(id)}」의 달빛 기록이 시작됩니다!`, 2300);
+}
+/* v1.3.4: 자동 로그인 — 저장된 계정이 있으면 입장 화면을 건너뛰고 바로 마을로. 로그아웃/계정 변경 시 플래그 삭제 */
+function autoLoginResume() {
+  try {
+    const id = cleanUserId(localStorage.getItem(AUTO_LOGIN_KEY) || '');
+    if (!id) return '';
+    const reg = acctRegistry();
+    if (!reg[id] || !hasAccount(id)) { localStorage.removeItem(AUTO_LOGIN_KEY); return ''; }
+    loadState(id);
+    freshDaily();
+    applySkin(state.skin);
+    updateRes();
+    renderSummonTop();
+    setDockOpen(false, true);
+    pan.inited = false;
+    BGM.unlock();
+    showScreen('courtyard');
+    BGM.play(bgmForCourtyard());
+    saveNow();
+    toast(`자동 로그인 — 「${esc(id)}」의 달빛 기록을 이어갑니다.`, 2200);
+    return id;
+  } catch (e) { console.warn('auto login failed', e); return ''; }
 }
 function logoutToTitle() {
   saveNow(); stopVoices(); BGM.pauseAll(); BGM.cur = null; VFX.stop();
   B = null;
   const prev = currentUser;
+  try { localStorage.removeItem(AUTO_LOGIN_KEY); } catch (e) { }   /* 자동 로그인 해제 — 계정 전환 가능 */
   state = null; currentUser = null;
   const inp = $('#loginId'); if (inp) inp.value = prev || '';
   const pw = $('#loginPw'); if (pw) pw.value = '';
@@ -4575,6 +5037,7 @@ function init() {
   const inp = $('#loginId'); if (inp) inp.value = last || '';
   refreshTitleUi();
   showScreen('title');
+  autoLoginResume();   /* v1.3.4: 같은 기기면 자동 로그인으로 바로 마을 입장 */
   /* 툴팁: 다른 곳을 누르면 닫힘 */
   stage.addEventListener('pointerdown', e => {
     const tip = $('#btTip');
@@ -4585,9 +5048,9 @@ function init() {
     CHARS, ENEMIES, CHAPTERS, SKINS, SKIN_LIST, STORY, SOULS, BGM, SFX, VFX, pan, RAR_COLOR, TITLES,
     openExplore, openSummon, openPanel, openRanking, openProfile, startBattle, tryEnterStage, doSummon, playSummonCinematic,
     applySkin, updateRes, showScreen, enterGame, logoutToTitle, renderExplore, renderPanel, renderRanking, renderCast, renderBubbles,
-    saveNow, setDockOpen, skinUnlocked, unlockSkin, skillIconFor, Seimei3D, Battle3D, BattleAmbient, getB: () => B,
+    saveNow, setDockOpen, skinUnlocked, unlockSkin, skillIconFor, skillEmblemSvg, setSelectedTarget, currentTarget, dokkoNextGain, autoLoginResume, Seimei3D, Battle3D, BattleAmbient, getB: () => B,
     dbgDraw: () => ({ drawnLen, drawEnergy, amuletDone, strokes: strokes.length, chain: vertexChain.length }),
-    dbg: { tryStatus, onUnitDamaged, applyDamage, calcDamage, addStatus, hasStatus, refreshUnit, renderDokko, VFX, startKO, hitImpact, popText }
+    dbg: { tryStatus, onUnitDamaged, applyDamage, calcDamage, addStatus, hasStatus, refreshUnit, renderDokko, VFX, startKO, hitImpact, popText, endTurn }
   };
 }
 init();

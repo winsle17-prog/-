@@ -1845,3 +1845,172 @@ html,body{height:100dvh;}
 .bt-actions.busy .medal:hover{transform:none;filter:brightness(.9) saturate(.88) drop-shadow(0 4px 8px rgba(0,0,0,.5));}
 .bt-actions.busy .medal.picked{transform:none;}
 .bt-actions.busy .medal.off{opacity:.5;}
+
+/* =====================================================================
+   ★ v1.3.4 — 최종 통일 · 밸런스 · 원작 연출 마감
+   ATB 세로 트랙 · 적 선택 과녁 링 · 먹선 스킬 문장(엠블럼) · 미니 버프/디버프 아이콘
+   · 원작풍 대미지 텍스트 · 흰 백자 접시 도깨비불 · +n 유령불꽃
+   ===================================================================== */
+
+/* 1) 우측 세로 ATB 속도 트랙 — 아이콘이 게이지(0→100%)에 1:1로 붙어 내려온다 */
+.bt-turnorder{
+  position:absolute; right:10px; top:74px; bottom:156px; width:66px;
+  display:block; padding:0; margin:0; z-index:10; pointer-events:none; overflow:visible;
+}
+.bt-turnorder::before{ /* 세로 궤도 레일 */
+  content:""; position:absolute; left:50%; top:-8px; bottom:-12px; width:2px; margin-left:-1px; border-radius:2px;
+  background:linear-gradient(180deg,rgba(236,206,150,.04) 0%,rgba(236,206,150,.26) 20%,rgba(236,206,150,.44) 62%,rgba(255,226,150,.82) 100%);
+  box-shadow:0 0 5px rgba(0,0,0,.65);
+}
+.bt-turnorder .atb-cap{position:absolute; left:50%; top:-13px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:rgba(232,196,128,.55); box-shadow:0 0 6px rgba(240,190,100,.4);}
+.bt-turnorder .atb-rail{ /* 바닥 턴 도래 지점 — 청동 고리 */
+  position:absolute; left:50%; bottom:-22px; width:24px; height:24px; margin-left:-12px; border-radius:50%;
+  border:1.5px solid rgba(236,198,126,.62); box-shadow:0 0 10px rgba(240,190,100,.28), inset 0 0 7px rgba(0,0,0,.65);
+  background:radial-gradient(circle at 50% 45%,rgba(60,42,24,.55),rgba(14,10,8,.4) 72%);
+}
+.bt-turnorder .atb-rail::after{content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; transform:rotate(45deg); border-right:1.6px solid rgba(255,228,160,.85); border-bottom:1.6px solid rgba(255,228,160,.85);}
+.bt-turnorder .to-item{
+  position:absolute; left:50%; top:0; width:46px; height:46px; padding:2.5px; margin:0; border-radius:50%;
+  transform:translate(calc(-50% + var(--o,0px)), -50%);
+  transition:top .16s linear, box-shadow .2s, filter .2s;
+  background:conic-gradient(#ffd86a calc(var(--g,0)*1%), rgba(255,255,255,.13) 0);
+  box-shadow:0 2px 8px rgba(0,0,0,.6);
+  will-change:top;
+}
+.bt-turnorder .to-item img{width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 3%; background:radial-gradient(circle at 50% 30%,#3b3566,#12102a); display:block;}
+.bt-turnorder .to-item.enemy{background:conic-gradient(#ff8a7a calc(var(--g,0)*1%), rgba(255,255,255,.13) 0);}
+.bt-turnorder .to-item.boss{box-shadow:0 0 0 1px rgba(255,120,100,.7), 0 2px 8px rgba(0,0,0,.55);}
+.bt-turnorder .to-item.selected{box-shadow:0 0 0 2px rgba(255,96,84,.95), 0 0 14px rgba(255,80,70,.72), 0 2px 8px rgba(0,0,0,.55);}
+.bt-turnorder .to-item.ready{filter:brightness(1.08);}
+.bt-turnorder .to-item.cur{transform:translate(calc(-50% + var(--o,0px)), -50%) scale(1.16); box-shadow:0 0 0 2px #fff2c8, 0 0 16px rgba(255,214,120,.9);}
+
+/* 2) 적 직접 클릭 대상 선택 — 발밑에 또렷하고 은은한 붉은 과녁 링 */
+.uslot.enemy .unit{pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.uslot.enemy .unit.dead, .uslot.enemy .unit.dying{pointer-events:none; cursor:default;}
+.uslot .u-tgt{position:absolute; left:50%; bottom:-13px; width:78%; height:30px; transform:translateX(-50%); pointer-events:none; z-index:3; opacity:0; transition:opacity .18s ease;}
+.uslot .u-tgt i{position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,88,76,.92);
+  box-shadow:0 0 10px rgba(255,70,60,.55), inset 0 0 9px rgba(255,90,70,.22);}
+.uslot .u-tgt i::after{content:""; position:absolute; inset:6px 13px; border-radius:50%; border:1.2px dashed rgba(255,150,130,.8);}
+.uslot.enemy.selected .u-tgt{opacity:1; animation:tgtPulse 1.9s ease-in-out infinite;}
+@keyframes tgtPulse{0%,100%{transform:translateX(-50%) scale(1); opacity:.92;}50%{transform:translateX(-50%) scale(1.05); opacity:1;}}
+
+/* 3) 스킬 메달 — AI풍 그림 아이콘 대신 먹선 SVG 문장을 고동빛 청동·나무 베젤 안에 */
+.bt-actions .medal .medal-disc{
+  overflow:hidden;
+  background:radial-gradient(circle at 38% 28%, #4b3a29 0%, #2b2018 48%, #15100d 100%);
+  border:3px solid #9a7a44;
+  box-shadow:inset 0 0 0 2.5px #1b1410, inset 0 0 0 4px rgba(196,160,96,.28), inset 0 0 20px rgba(0,0,0,.72), 0 6px 14px rgba(0,0,0,.65), 0 0 0 1px rgba(255,226,165,.24);
+}
+.bt-actions .medal.ult .medal-disc{border-color:#b68d4c; box-shadow:inset 0 0 0 2.5px #1b1410, inset 0 0 0 4px rgba(214,176,108,.32), inset 0 0 18px rgba(0,0,0,.7), 0 0 16px rgba(240,170,70,.35), 0 6px 14px rgba(0,0,0,.65), 0 0 0 1px rgba(255,230,170,.3);}
+.bt-actions .medal .medal-disc::after{ /* 유광 하이라이트 제거 — 은은한 안쪽 테두리만 */
+  content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  background:none; box-shadow:inset 0 0 0 2px rgba(14,10,8,.85), inset 0 0 12px rgba(0,0,0,.5);
+}
+.bt-actions .medal .medal-disc svg.emblem{display:block; width:54px; height:54px; position:relative; z-index:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.7));}
+.bt-actions .medal .medal-img{display:none !important;}
+.bt-actions .medal .medal-cost{
+  position:absolute; right:-1px; bottom:-1px; min-width:25px; height:25px; padding:0 5px; border-radius:13px;
+  background:radial-gradient(circle at 50% 58%, #b6e2ff 0%, #4a8ae6 48%, #214bb4 100%);
+  border:1.5px solid #d9eeff; color:#fff; font-family:var(--sans); font-weight:600; font-size:13px;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 0 8px rgba(80,150,255,.7), inset 0 1px 0 rgba(255,255,255,.55);
+  text-shadow:0 1px 1px rgba(0,20,70,.8);
+}
+.bt-actions .medal .medal-cost.free{
+  background:linear-gradient(180deg,#4c3c28 0%,#2a1f15 60%,#18110c 100%);
+  border-color:rgba(206,168,104,.72); color:#f2dfbb; box-shadow:inset 0 1px 0 rgba(255,228,180,.22), 0 2px 4px rgba(0,0,0,.55); text-shadow:0 1px 1px rgba(0,0,0,.8);
+}
+.bt-actions .medal .medal-cd{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-width:30px; height:30px; padding:0 5px; border-radius:15px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(8,6,14,.84); border:1.5px solid rgba(214,178,110,.7); color:#ffe9bd;
+  font-family:var(--serif); font-weight:700; font-size:17px; line-height:1; z-index:3;
+  box-shadow:0 2px 6px rgba(0,0,0,.7), inset 0 0 8px rgba(0,0,0,.6);
+}
+.bt-actions .medal .medal-cd::after{content:"턴"; font-size:9px; margin-left:1px; opacity:.75; font-family:var(--sans); font-weight:500;}
+
+/* 4) 지속 버프/디버프 — 체력바 위 작은 색상 아이콘(붉은 ▲ / 푸른 ▼) + 우하단 남은 턴 숫자만 (텍스트 칩 금지) */
+.uslot .u-buffs{top:-36px; left:50%; transform:translateX(-50%); display:flex; gap:3px; align-items:flex-end; white-space:nowrap; z-index:6;}
+.uslot .u-buffs .bf-ic{
+  position:relative; display:flex; align-items:center; justify-content:center; width:18px; height:18px; padding:0; border-radius:50%;
+  background:radial-gradient(circle at 50% 35%, rgba(26,20,22,.94), rgba(8,6,12,.94) 75%);
+  border:1px solid rgba(0,0,0,.75); box-shadow:0 1px 4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.uslot .u-buffs .bf-ic svg{width:12px; height:12px; display:block;}
+.uslot .u-buffs .bf-ic.good{color:#ff6a54; border-color:rgba(255,120,96,.6); box-shadow:0 0 6px rgba(255,96,70,.38), 0 1px 4px rgba(0,0,0,.6);}
+.uslot .u-buffs .bf-ic.bad{color:#62a9ff; border-color:rgba(104,168,255,.62); box-shadow:0 0 6px rgba(80,150,255,.4), 0 1px 4px rgba(0,0,0,.6);}
+.uslot .u-buffs .bf-ic .bf-n{
+  position:absolute; right:-4px; bottom:-5px; min-width:11px; height:11px; padding:0 2px; border-radius:6px;
+  background:#0b0812; border:.5px solid rgba(255,236,200,.5); color:#fff; font-style:normal;
+  font-family:var(--sans); font-weight:700; font-size:9px; line-height:10px; text-align:center; letter-spacing:0;
+  box-shadow:0 1px 2px rgba(0,0,0,.8);
+}
+
+/* 5) 원작풍 대미지 텍스트 — 또렷한 흰/노랑 외곽선 일반 숫자 · 크고 굵은 주황-금 치명타 · 부드러운 초록 회복 · 작은 상태 태그 */
+.uslot .dmg-pop{
+  font-family:'Noto Sans KR', var(--sans); font-weight:700; font-size:34px; letter-spacing:.3px;
+  color:#fffdf4; text-shadow:0 0 2px #1a1208, 0 2px 0 #2a1c0a, 1.5px 0 0 #1a1208, -1.5px 0 0 #1a1208, 0 -1.5px 0 #1a1208, 0 0 12px rgba(255,206,110,.55);
+  animation:popUp134 1.25s cubic-bezier(.2,.8,.25,1) forwards;
+}
+@keyframes popUp134{
+  0%{opacity:0; transform:translate(-50%,14px) scale(.7);}
+  12%{opacity:1; transform:translate(-50%,-8px) scale(1.14);}
+  24%{transform:translate(-50%,-14px) scale(1);}
+  70%{opacity:1; transform:translate(-50%,-30px) scale(1);}
+  100%{opacity:0; transform:translate(-50%,-52px) scale(.98);}
+}
+.uslot .dmg-pop.crit{
+  font-size:52px; font-weight:900; letter-spacing:.5px;
+  color:#ffb23e; -webkit-text-stroke:1.2px #7a2a05;
+  text-shadow:0 0 1px #5a1a00, 0 3px 0 #7a2a05, 0 0 16px rgba(255,150,40,.85), 0 0 30px rgba(255,90,30,.45);
+}
+.uslot .dmg-pop.heal{font-size:32px; font-weight:700; color:#a6efc4; -webkit-text-stroke:.8px #144a30; text-shadow:0 2px 0 #0e3a24, 0 0 12px rgba(120,255,180,.45);}
+.uslot .dmg-pop.buff{font-size:24px; font-weight:700; color:#ffd27a; -webkit-text-stroke:.7px #4a2a06; text-shadow:0 2px 0 #3a1e04, 0 0 10px rgba(255,190,90,.5);}
+.uslot .dmg-pop.debuff{font-size:24px; font-weight:700; color:#8ec2ff; -webkit-text-stroke:.7px #0d2a55; text-shadow:0 2px 0 #0a2148, 0 0 10px rgba(90,160,255,.5);}
+.uslot .dmg-pop.status, .uslot .dmg-pop.immune, .uslot .dmg-pop.tag{
+  display:inline-block; font-family:var(--serif); font-weight:700; font-size:15px; letter-spacing:2px; padding:2px 9px 2px 11px; border-radius:10px;
+  color:#fff2dc; background:rgba(14,10,20,.82); border:1px solid rgba(255,214,150,.5); text-shadow:0 1px 2px #000;
+  box-shadow:0 2px 6px rgba(0,0,0,.55); animation:popTag134 1.2s ease-out forwards;
+}
+.uslot .dmg-pop.status{color:#cfe6ff; border-color:rgba(150,200,255,.6);}
+.uslot .dmg-pop.dot{font-size:22px; font-family:var(--serif); font-weight:700; color:#c6a0ff; letter-spacing:1px; text-shadow:0 1px 0 #2a1048, 0 0 10px rgba(160,90,255,.5);}
+@keyframes popTag134{
+  0%{opacity:0; transform:translate(-50%,8px) scale(.82);}
+  14%{opacity:1; transform:translate(-50%,-6px) scale(1);}
+  72%{opacity:1; transform:translate(-50%,-14px) scale(1);}
+  100%{opacity:0; transform:translate(-50%,-26px) scale(.98);}
+}
+
+/* 6) 도깨비불 빈 접시 — 어두운 숯색이 아니라 은은한 백자/상아빛 사발 (불 들어오면 청록 영불) */
+.bt-dokko .dk-sock{
+  background:linear-gradient(180deg,#fbf5e8 0%,#e3d9c3 52%,#b7aa90 100%) !important;
+  box-shadow:inset 0 -2px 2px rgba(86,66,40,.35), inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(0,0,0,.55) !important;
+}
+.bt-dokko .dk-sock::before{
+  background:radial-gradient(ellipse at 50% 42%, #fffdf6 0%, #efe6d2 46%, #cbbfa6 84%, #9e9078 100%) !important;
+  box-shadow:0 0 0 .5px rgba(255,246,226,.75), inset 0 1px 2px rgba(96,76,48,.4) !important;
+}
+.bt-dokko .dk-sock.on::before{
+  background:radial-gradient(ellipse at 50% 46%, #e8fbff 0%, #8fe4ff 40%, #38a6ee 78%, #2384da 100%) !important;
+  box-shadow:0 0 8px rgba(104,214,255,.9), inset 0 0 3px rgba(255,255,255,.65) !important;
+}
+
+/* 7) +n 충전 표시 — 파란 알약·동그란 구체 대신, 접시 위 유령불꽃과 똑같은 작은 청록 영불 모양으로 바 끝에 자연스럽게 */
+.bt-dokko .dk-next{
+  align-self:flex-end; display:flex; align-items:center; gap:1px; padding:0; margin:0 0 2px 1px; border:none; border-radius:0;
+  background:none; box-shadow:none; color:#c6f3ff; font-family:var(--sans); font-weight:500; font-size:12px; letter-spacing:.2px;
+  text-shadow:0 0 8px rgba(90,200,250,.85), 0 1px 2px rgba(0,0,0,.8);
+}
+.bt-dokko .dk-next .dk-next-flame{
+  width:15px; height:27px; display:block; overflow:visible; margin-right:-1px;
+  filter:drop-shadow(0 0 4px rgba(130,230,255,.9)) drop-shadow(0 0 9px rgba(60,170,250,.6));
+  animation:dkFloat 2.6s ease-in-out infinite;
+}
+.bt-dokko .dk-next .dk-next-flame .nd-outer, .bt-dokko .dk-next .dk-next-flame .nd-core{transform-box:fill-box; transform-origin:50% 100%; animation:dkSway 1.55s ease-in-out infinite, dkBreath 1.15s ease-in-out infinite;}
+.bt-dokko .dk-next b{font-weight:600;}
+.bt-dokko .dk-swirl{display:none !important;}
+.dk-gain-pop{
+  position:absolute; right:-28px; top:-6px; font-family:var(--sans); font-weight:700; font-size:15px; color:#bff2ff;
+  text-shadow:0 0 10px rgba(90,200,255,.95), 0 1px 2px #000; pointer-events:none;
+  animation:dkGainPop 1.1s ease-out forwards;
+}
+@keyframes dkGainPop{0%{opacity:0; transform:translateY(6px) scale(.8);}18%{opacity:1; transform:translateY(-2px) scale(1.12);}70%{opacity:1; transform:translateY(-10px) scale(1);}100%{opacity:0; transform:translateY(-20px) scale(1);}}
