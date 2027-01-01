@@ -42,6 +42,7 @@ startBattle = function (ch, st, opts) {
   if (Battle3D && Battle3D.ready) Battle3D.attach();
   if (opts.auto != null) B.auto = !!opts.auto;
   if (opts.fast != null) B.fast = !!opts.fast;
+  if (opts.speed != null) B.speed = clamp(opts.speed, 1, 3);
   refreshAllUnits(); renderDokko(); renderRound(); renderTg(); renderTurnOrder();
   setActionOwner(allies.find(a => !a.dead) || allies[0], false);
   showScreen('battle');

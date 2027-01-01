@@ -1,0 +1,198 @@
+/* =====================================================================
+   도담록 v1.9 — 일일 임무(任務) · 업적(成就) · 전투 ×1/×2/×3 · 타격감 ·
+                 설정(음량/음소거/흔들림/세이브 JSON 백업·복원)
+                 (style.css → v14 → v15 → v16 → v17 → v18 뒤에 로드)
+   ===================================================================== */
+
+/* ============================================================
+   1. 임무 패널 (독 탭 '임무' · 일일 임무 / 업적 / 의뢰)
+   ============================================================ */
+.v19-mis{display:flex;flex-direction:column;gap:10px;}
+.v19-mis-head{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(92,46,26,.55),rgba(26,18,54,.94));
+  border:1px solid rgba(240,196,106,.45);box-shadow:inset 0 1px 0 rgba(255,230,180,.18),0 5px 14px rgba(0,0,0,.4);}
+.v19-mis-seal{flex:0 0 42px;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:700;font-size:25px;color:#f6e3c4;
+  background:linear-gradient(155deg,#a52a2b,#5e1516);border:1px solid #ffd9a0;
+  box-shadow:inset 0 0 0 1px rgba(255,226,180,.35),0 3px 8px rgba(0,0,0,.5);}
+.v19-mis-tt{flex:1;min-width:0;}
+.v19-mis-tt b{display:block;font-family:var(--serif);font-size:24px;letter-spacing:2px;color:#ffe9c4;line-height:1.15;}
+.v19-mis-tt small{display:block;font-size:13px;color:#c6b7de;line-height:1.3;}
+.v19-mis-sum{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.v19-mis-sum span{display:flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;
+  font-size:13px;color:#cdbfe2;background:rgba(10,8,22,.62);border:1px solid rgba(240,196,106,.28);white-space:nowrap;}
+.v19-mis-sum span b{font-family:var(--serif);font-size:15px;color:#ffe6ae;}
+.v19-mis-sum .v19-mis-day{font-family:var(--serif);letter-spacing:.5px;color:#ffd98a;}
+
+.v19-mis-tabs{display:flex;gap:7px;flex-wrap:wrap;}
+.v19-mtab{position:relative;display:flex;align-items:center;gap:6px;padding:6px 20px;border-radius:12px;
+  font-family:var(--serif);font-size:18px;letter-spacing:1px;color:#d8cce8;
+  background:rgba(30,24,58,.72);border:1px solid rgba(240,196,106,.28);transition:filter .12s;}
+.v19-mtab:hover{filter:brightness(1.2);}
+.v19-mtab.on{background:linear-gradient(180deg,#7a2330,#4c121c);color:#ffe9bd;border-color:#f0c46a;box-shadow:0 0 12px rgba(240,150,70,.3);}
+.v19-mtab .v19-tab-n{font-style:normal;font-family:var(--sans);font-size:12px;color:#b9a9d4;}
+.v19-mtab.on .v19-tab-n{color:#ffe6ae;}
+.v19-reddot{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+  background:#e23b3b;border:1.5px solid #fff0d0;color:#fff8ea;font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:700;
+  line-height:1;box-shadow:0 0 8px rgba(255,70,70,.85),0 2px 4px rgba(0,0,0,.5);}
+.v19-mtab .v19-reddot{position:absolute;right:-6px;top:-7px;}
+.v19-reddot.sm{width:12px;min-width:12px;height:12px;min-height:12px;padding:0;margin-left:7px;vertical-align:middle;}
+
+.v19-mis-body{display:flex;flex-direction:column;gap:7px;}
+.v19-daily{display:flex;flex-direction:column;gap:7px;}
+
+.v19-mrow, .v19-acard{position:relative;display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:12px;
+  background:linear-gradient(90deg,rgba(46,34,84,.66),rgba(20,15,42,.6));border:1px solid rgba(240,196,106,.24);
+  box-shadow:inset 0 1px 0 rgba(255,232,190,.08);}
+.v19-mrow.ready, .v19-acard.ready{border-color:rgba(255,214,130,.9);background:linear-gradient(90deg,rgba(96,58,40,.6),rgba(36,22,46,.72));
+  box-shadow:0 0 14px rgba(240,170,80,.28),inset 0 1px 0 rgba(255,236,200,.2);}
+.v19-mrow.done, .v19-acard.done{filter:saturate(.8) brightness(.86);}
+.v19-mic{flex:0 0 42px;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:700;font-size:21px;color:#ffe9c4;line-height:1;
+  background:radial-gradient(circle at 36% 28%,rgba(128,88,44,.92),rgba(40,24,34,.92));border:1px solid rgba(240,196,106,.45);
+  text-shadow:0 2px 6px rgba(0,0,0,.6);}
+.v19-mic.ach{font-size:18px;background:radial-gradient(circle at 36% 28%,rgba(110,70,150,.95),rgba(30,18,54,.95));border-color:rgba(206,176,255,.6);}
+.v19-mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.v19-mname{display:flex;align-items:center;font-family:var(--serif);font-size:18.5px;color:#fff1d8;letter-spacing:.4px;line-height:1.18;}
+.v19-mdesc{font-size:12.5px;color:#b9a9d4;line-height:1.25;}
+.v19-mbar{height:7px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;max-width:330px;}
+.v19-mbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c93b47,#ffd86a);transition:width .25s ease;}
+.v19-mrow.done .v19-mbar i, .v19-acard.done .v19-mbar i{background:linear-gradient(90deg,#3f8a4a,#9be08a);}
+.v19-mprog{font-family:var(--serif);font-size:11.5px;color:#ffd98a;letter-spacing:.3px;}
+
+.v19-mrw{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;min-width:170px;max-width:270px;}
+.v19-acard .v19-mrw{justify-content:flex-start;min-width:0;max-width:none;margin-top:2px;}
+.v19-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:8px;white-space:nowrap;
+  font-size:11.5px;font-family:var(--serif);font-weight:700;color:#ffe6b8;
+  background:rgba(60,44,20,.55);border:1px solid rgba(240,196,106,.34);}
+.v19-chip.gold{color:#ffe08a;}
+.v19-chip.jade{color:#7fe6d6;border-color:rgba(110,220,200,.5);}
+.v19-chip.ticket{color:#fff1d0;}
+.v19-chip.sushi{color:#ffbf8a;border-color:rgba(255,170,110,.5);}
+.v19-chip.shard{color:#ffd98a;border-color:rgba(255,214,140,.55);}
+.v19-chip.dr-red{color:#ffb3a8;border-color:rgba(255,120,110,.6);}
+.v19-chip.dr-white{color:#fff3da;border-color:rgba(255,240,210,.65);}
+.v19-chip.dr-black{color:#d6ccff;border-color:rgba(170,150,255,.65);}
+.v19-chip.title{color:#ffe9bd;background:linear-gradient(180deg,rgba(122,35,48,.85),rgba(64,20,32,.9));border-color:rgba(240,196,106,.75);}
+
+.v19-claim{flex:0 0 auto;min-width:96px;padding:6px 16px;border-radius:999px;
+  font-family:var(--serif);font-size:15.5px;letter-spacing:.6px;color:#d8cce8;
+  background:linear-gradient(180deg,rgba(48,40,72,.9),rgba(22,16,40,.94));border:1px solid rgba(240,196,106,.34);
+  box-shadow:inset 0 1px 0 rgba(255,232,190,.16),0 3px 8px rgba(0,0,0,.45);transition:filter .12s,transform .1s;}
+.v19-claim:hover:not(:disabled){filter:brightness(1.18);}
+.v19-claim:active:not(:disabled){transform:scale(.97);}
+.v19-claim.claim{color:#fffbe8;background:linear-gradient(180deg,#2f7a3a,#154a1e);border-color:#9be08a;
+  box-shadow:inset 0 1px 0 rgba(230,255,220,.35),0 0 14px rgba(110,220,120,.45),0 4px 10px rgba(0,0,0,.45);}
+.v19-claim:disabled{filter:grayscale(.8) brightness(.68);cursor:default;}
+
+.v19-bonus{position:relative;display:flex;align-items:center;gap:13px;padding:11px 15px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(120,70,24,.55),rgba(30,20,54,.9));border:1.5px dashed rgba(240,196,106,.6);}
+.v19-bonus.ready{border-style:solid;border-color:#ffe09a;box-shadow:0 0 18px rgba(255,200,90,.4),inset 0 1px 0 rgba(255,240,200,.25);}
+.v19-bonus.done{filter:saturate(.8) brightness(.86);}
+.v19-bic{position:relative;flex:0 0 50px;width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:700;font-size:26px;color:#2a1b08;
+  background:radial-gradient(circle at 36% 28%,#fff0b8,#e0a53a 60%,#8a5512);border:2px solid #7a4a12;
+  box-shadow:0 0 14px rgba(255,200,90,.5),0 4px 10px rgba(0,0,0,.5);}
+.v19-bic .v19-reddot.sm{position:absolute;right:-5px;top:-5px;margin:0;}
+.v19-btx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.v19-btx b{font-family:var(--serif);font-size:20px;color:#ffe9c4;letter-spacing:.5px;}
+.v19-btx b em{font-style:normal;font-family:var(--sans);font-size:12.5px;color:#ffd98a;margin-left:6px;}
+.v19-btx small{font-size:13.5px;color:#cdbfe2;line-height:1.35;}
+.v19-bonus .v19-mrw{min-width:0;justify-content:flex-start;}
+.v19-mis-note{font-size:13px;color:#a99bc6;line-height:1.45;padding:2px 4px;}
+
+/* ============================================================
+   2. 설정(設) — 음량 슬라이더 · 음소거 · 백업/복원
+   ============================================================ */
+.v19-set{display:flex;flex-direction:column;}
+.v19-set .st-row{padding:10px 4px;}
+.v19-volrow .grow{flex:1;min-width:0;}
+.v19-vol{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.v19-vol b{display:inline-block;min-width:52px;text-align:right;font-family:var(--serif);font-size:18px;color:#ffe6ae;}
+.v19-range{-webkit-appearance:none;appearance:none;width:220px;height:22px;background:transparent;cursor:pointer;accent-color:#f0c46a;}
+.v19-range::-webkit-slider-runnable-track{height:8px;border-radius:6px;
+  background:linear-gradient(90deg,#c93b47,#ffd86a);border:1px solid rgba(240,196,106,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);}
+.v19-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff6d8,#f0c46a 55%,#a86c1e);border:2px solid #5e3b12;box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 10px rgba(255,200,90,.6);}
+.v19-range::-moz-range-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#c93b47,#ffd86a);border:1px solid rgba(240,196,106,.5);}
+.v19-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6d8,#f0c46a 55%,#a86c1e);border:2px solid #5e3b12;}
+.v19-exp{background:linear-gradient(180deg,#7a5a1c,#3c2a0c) !important;border-color:#ffd98a !important;color:#fff1d0 !important;}
+
+/* ============================================================
+   3. 전투 — ×3 배속 표시 · 타격감(금빛 파편 링 · 히트스톱)
+   ============================================================ */
+#tgSpeed.sp3{color:#fff8e0;border-color:#fff0b8;
+  background:linear-gradient(180deg,rgba(160,112,36,.98),rgba(84,54,12,.96));
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.45),inset 0 -2px 3px rgba(0,0,0,.5),0 0 16px rgba(255,200,90,.7),0 4px 10px rgba(0,0,0,.55);}
+#tgSpeed.sp3::after{content:"3";position:absolute;right:-4px;top:-7px;width:15px;height:15px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#3a2408;background:#ffe08a;border:1px solid #7a4a12;}
+#tgSpeed{position:relative;}
+
+.v19-hitring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:8;}
+.v19-hring{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+  border:3px solid #ffe6a0;transform:translate(-50%,-50%);
+  box-shadow:0 0 16px 5px rgba(255,200,100,.8),inset 0 0 10px rgba(255,230,150,.6);
+  animation:v19Ring .56s cubic-bezier(.16,.84,.34,1) forwards;}
+.v19-hflash{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#fffbe6 0%,rgba(255,224,140,.85) 32%,rgba(255,190,90,0) 70%);
+  animation:v19Flash .34s ease-out forwards;}
+.v19-shard{position:absolute;left:0;top:0;width:9px;height:9px;
+  background:linear-gradient(135deg,#fff8d4 0%,#ffd45e 55%,#e08a1e 100%);
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  box-shadow:0 0 8px rgba(255,210,110,.9);
+  animation:v19Shard .62s cubic-bezier(.15,.75,.3,1) forwards;}
+.v19-hitring.crit .v19-hring{width:34px;height:34px;border-color:#fff3c0;
+  box-shadow:0 0 22px 8px rgba(255,190,80,.9),inset 0 0 12px rgba(255,240,190,.7);animation-duration:.66s;}
+.v19-hitring.crit .v19-hflash{width:86px;height:86px;}
+@keyframes v19Ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.35);}55%{opacity:.9;}100%{opacity:0;transform:translate(-50%,-50%) scale(4.6);}}
+@keyframes v19Flash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9);}}
+@keyframes v19Shard{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a,0deg)) translateX(0) rotate(45deg) scale(.4);}
+  18%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a,0deg)) translateX(calc(72px * var(--d,1))) rotate(45deg) scale(1.05);}
+}
+
+/* reduced-motion 존중 — 파편 링·화면 흔들림을 정지 */
+@media (prefers-reduced-motion: reduce){
+  .v19-hitring, .v19-hitring *{display:none !important;animation:none !important;}
+  #stage.shake{animation:none !important;}
+}
+
+/* ============================================================
+   4. 모바일 세로 — 임무 패널 가독성 마감 (스테이지가 fit 스케일로 축소됨)
+   ============================================================ */
+@media (max-width: 700px){
+  /* 설정·우편 같은 small 패널도 화면 폭을 채워 읽기 쉽게 */
+  #setModal .panel-card.small, #mailModal .panel-card.small{width:1180px;max-height:650px;}
+  #setModal .panel-card.small .panel-head, #mailModal .panel-card.small .panel-head{padding:16px 26px 12px;}
+  #setModal .panel-head .panel-title, #mailModal .panel-head .panel-title{font-size:40px;}
+  #setModal .panel-head .panel-sub, #mailModal .panel-head .panel-sub{font-size:20px;}
+  .v19-mis-head{flex-wrap:wrap;gap:6px;padding:6px 10px;}
+  .v19-mis-seal{flex:0 0 32px;width:32px;height:32px;font-size:19px;border-radius:9px;}
+  .v19-mis-tt b{font-size:28px;}
+  .v19-mis-tt small{font-size:15px;}
+  .v19-mis-sum{width:100%;justify-content:flex-start;gap:5px;}
+  .v19-mis-sum span{font-size:15px;padding:2px 10px;}
+  .v19-mis-sum span b{font-size:17px;}
+  .v19-mtab{font-size:22px;padding:6px 20px;}
+  .v19-mtab .v19-tab-n{font-size:14px;}
+  .v19-mrow, .v19-acard{flex-wrap:wrap;gap:8px;padding:8px 11px;}
+  .v19-mic{flex:0 0 40px;width:40px;height:40px;font-size:22px;}
+  .v19-mname{font-size:25px;}
+  .v19-mdesc{font-size:16.5px;}
+  .v19-mprog{font-size:15px;}
+  .v19-mbar{height:9px;max-width:none;}
+  .v19-mrw{flex:1 1 100%;min-width:0;max-width:none;justify-content:flex-start;}
+  .v19-chip{font-size:15px;padding:2px 8px;border-radius:9px;}
+  .v19-claim{min-width:112px;font-size:21px;padding:8px 18px;margin-left:auto;}
+  .v19-bonus{flex-wrap:wrap;padding:8px 11px;}
+  .v19-btx b{font-size:23px;}
+  .v19-btx small{font-size:16.5px;}
+  .v19-mis-note{font-size:15.5px;}
+  .v19-set .st-row{font-size:22px;padding:9px 2px;}
+  .v19-set .st-row small{font-size:16px;}
+  .v19-set .sw, .v19-set .st-danger{font-size:19px;padding:7px 18px;}
+  .v19-vol{flex-direction:column;align-items:flex-end;gap:4px;}
+  .v19-range{width:240px;height:28px;}
+  .v19-vol b{font-size:20px;min-width:46px;}
+}

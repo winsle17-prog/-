@@ -1575,7 +1575,7 @@ async function playSummonCinematic(results) {
    ===================================================================== */
 let B = null;
 const WIN_LINES = { '공격': '…끝났군.', '속공': '바람이 멎으면, 승부도 끝나지.', '치유': '다들 무사한가요. 그걸로 됐어요.', '보조': '모두의 힘이 닿았군.', '방어': '길은 지켜졌다.', '백귀술사': '달빛이 돌아왔다.' };
-const SPEED = () => (B && B.fast ? 2 : 1);
+const SPEED = () => (B && (B.speed || (B.fast ? 2 : 1))) || 1;   /* v1.9: 1x / 2x / 3x 배속 */
 const sl = ms => new Promise(r => setTimeout(r, ms / (B ? SPEED() : 1)));
 const FX_ACCENT = { slash: '#f0d9a8', fire: '#f0945a', dark: '#a892e8', heal: '#9fdcb8', lightning: '#f0dc7a', pillar: '#f0d9a8', ring: '#e8c78a', talisman: '#ffe6a0', metsu: '#ff9a5c', star: '#ffe08a', hex: '#bfe0ff', blizzard: '#bfe8ff', foxfire: '#9ff5e0', foxdance: '#ffd98a', ice: '#bfe8ff' };
 const MEDAL_INFO = { basic: { label: '기본 공격' }, skill: { label: '스킬' }, skill2: { label: '언령' }, ult: { label: '필살' } };
@@ -2142,6 +2142,7 @@ function startBattle(ch, st, opts) {
   if (Battle3D && Battle3D.ready) Battle3D.attach();
   if (opts.auto != null) B.auto = !!opts.auto;
   if (opts.fast != null) B.fast = !!opts.fast;
+  if (opts.speed != null) B.speed = clamp(opts.speed, 1, 3);
   refreshAllUnits();
   renderDokko(); renderRound(); renderTg(); renderTurnOrder();
   setActionOwner(allies.find(a => !a.dead) || allies[0], false);   /* v1.3.3: 우하단 스킬 메달 상시 표시(대기) */
@@ -2307,7 +2308,12 @@ function renderTg() {
   const a = $('#tgAuto'), s = $('#tgSpeed');
   a.textContent = B.auto ? '자동' : '수동';
   a.classList.toggle('on', !B.auto);
-  s.classList.toggle('on', B.fast);
+  const sp = B.speed || (B.fast ? 2 : 1);
+  s.textContent = '×' + sp;
+  s.classList.toggle('on', sp > 1);
+  s.classList.toggle('sp3', sp >= 3);
+  s.dataset.speed = String(sp);
+  s.setAttribute('aria-label', '전투 속도 ×' + sp);
 }
 function renderTurnOrder() {
   /* v1.3.4: 우측 세로 ATB 트랙 — 각 유닛 아이콘을 u.gauge(0→100)에 1:1로 매핑해 절대 위치(top:g%)
@@ -2345,7 +2351,12 @@ $('#tgAuto').addEventListener('click', () => {
     const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; r({ sk, target: tg });
   }
 });
-$('#tgSpeed').addEventListener('click', () => { if (!B) return; SFX.click(); B.fast = !B.fast; renderTg(); });
+$('#tgSpeed').addEventListener('click', () => {
+  if (!B) return; SFX.click();
+  const cur = B.speed || (B.fast ? 2 : 1);
+  const next = cur >= 3 ? 1 : cur + 1;   /* ×1 → ×2 → ×3 → ×1 순환 (v1.9) */
+  B.speed = next; B.fast = next > 1; renderTg();
+});
 /* ===== v1.3.1 전투 상단 아이콘 메뉴(↩ · 음양료 · 채팅) ===== */
 function resumeBattleFromMenu() {
   closeOverlay('btMenuModal');
@@ -2361,7 +2372,7 @@ function battleExitToExplore() {
 }
 async function restartBattleFromMenu() {
   const old = B; if (!old) return;
-  const ch = old.ch, st = old.st, auto = old.auto, fast = old.fast;
+  const ch = old.ch, st = old.st, auto = old.auto, fast = old.fast, speed = old.speed;
   old.over = true; old.running = false; old.paused = false;
   const r = old.resolveAction; old.resolveAction = null; old.awaiting = false; if (r) r({ abort: true });
   closeOverlay('btMenuModal'); $('#btActions').innerHTML = ''; hideActor(); hideSkillTip(); VFX.stop();
@@ -2373,7 +2384,7 @@ async function restartBattleFromMenu() {
   await new Promise(res => setTimeout(res, 60));
   B = null;
   state.sushi -= st.cost; state.lastSushiTs = Date.now(); updateRes(); save();
-  startBattle(ch, st, { skipStory: true, auto, fast });
+  startBattle(ch, st, { skipStory: true, auto, fast, speed });
 }
 function openBattleMenu() {
   if (!B) return;
@@ -4680,7 +4691,7 @@ const Battle3D = {
     root.position.set(a.wx + fx * (push - kb), y, a.wz + fz * (push - kb));
 
     /* 8) 믹서 (빙결 중에는 캐릭터 애니메이션을 그 자리에 얼려 멈춘다) */
-    a.mixer.timeScale = frozen ? 0 : ((B && B.fast) ? 2 : 1);
+    a.mixer.timeScale = frozen ? 0 : ((B && (B.speed || (B.fast ? 2 : 1))) || 1);
     a.mixer.update(sec);
     /* v1.5: 원샷 클립(공격·피격)이 끝나면 곧바로 대기 자세로 복귀 */
     if ((a.curName === 'attack' || a.curName === 'hit') && a.curAct && !a.curAct.isRunning() && !a.mv) this.setAct(a, 'idle', 0.16);
