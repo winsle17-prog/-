@@ -286,10 +286,10 @@ const V14_DUNGEONS = {
   awaken: {
     name: '각성 던전', sub: '각성 재료를 모아 식신을 각성시킨다',
     floors: [
-      { id: 'aw-fire', name: '화(火) 각성 · 1층', x: 24, y: 62, lv: 6, desc: '붉은 불꽃의 시련 — 화 속성 각성 재료.', enemies: [{ ref: 'e_kijo', lv: 6 }, { ref: 'e_oni', lv: 5 }, { ref: 'e_oni', lv: 5 }], cost: 4, rw: { gold: 1800, exp: 160, jade: 15 } },
-      { id: 'aw-water', name: '수(水) 각성 · 1층', x: 42, y: 44, lv: 8, desc: '잔잔한 물결의 시련 — 수 속성 각성 재료.', enemies: [{ ref: 'e_ubume', lv: 8 }, { ref: 'e_karasu', lv: 7 }, { ref: 'e_karasu', lv: 7 }], cost: 4, rw: { gold: 2000, exp: 180, jade: 15 } },
-      { id: 'aw-wind', name: '풍(風) 각성 · 1층', x: 60, y: 64, lv: 10, desc: '거센 바람의 시련 — 풍 속성 각성 재료.', enemies: [{ ref: 'e_karasu', lv: 10 }, { ref: 'e_hone', lv: 9 }, { ref: 'e_oni', lv: 9 }], cost: 4, rw: { gold: 2400, exp: 210, jade: 18 } },
-      { id: 'aw-thunder', name: '뇌(雷) 각성 · 1층', x: 78, y: 46, lv: 12, desc: '울리는 천둥의 시련 — 뇌 속성 각성 재료.', enemies: [{ ref: 'e_yasha', lv: 12 }, { ref: 'e_aoandon', lv: 11 }, { ref: 'e_karasu', lv: 11 }], cost: 4, rw: { gold: 2800, exp: 250, jade: 22 } }
+      { id: 'aw-fire', name: '화(火) 각성 · 1층', x: 24, y: 62, lv: 6, mat: 'fire', desc: '붉은 불꽃의 시련 — 화 속성 각성 재료(업화륜)를 모은다.', enemies: [{ ref: 'e_kijo', lv: 6 }, { ref: 'e_oni', lv: 5 }, { ref: 'e_oni', lv: 5 }], cost: 4, rw: { gold: 1800, exp: 160, jade: 15 } },
+      { id: 'aw-water', name: '수(水) 각성 · 1층', x: 42, y: 44, lv: 8, mat: 'water', desc: '잔잔한 물결의 시련 — 수 속성 각성 재료(수령리)를 모은다.', enemies: [{ ref: 'e_ubume', lv: 8 }, { ref: 'e_karasu', lv: 7 }, { ref: 'e_karasu', lv: 7 }], cost: 4, rw: { gold: 2000, exp: 180, jade: 15 } },
+      { id: 'aw-wind', name: '풍(風) 각성 · 1층', x: 60, y: 64, lv: 10, mat: 'wind', desc: '거센 바람의 시련 — 풍 속성 각성 재료(풍전부)를 모은다.', enemies: [{ ref: 'e_karasu', lv: 10 }, { ref: 'e_hone', lv: 9 }, { ref: 'e_oni', lv: 9 }], cost: 4, rw: { gold: 2400, exp: 210, jade: 18 } },
+      { id: 'aw-thunder', name: '뇌(雷) 각성 · 1층', x: 78, y: 46, lv: 12, mat: 'thunder', desc: '울리는 천둥의 시련 — 뇌 속성 각성 재료(천뢰고)를 모은다.', enemies: [{ ref: 'e_yasha', lv: 12 }, { ref: 'e_aoandon', lv: 11 }, { ref: 'e_karasu', lv: 11 }], cost: 4, rw: { gold: 2800, exp: 250, jade: 22 } }
     ]
   },
   breach: {

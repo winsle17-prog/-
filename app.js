@@ -2964,10 +2964,13 @@ function calcDamage(u, t, sk) {
   if (hasStatus(t, 'defUp')) dfn *= 1.45;
   if (hasStatus(t, 'defDown')) dfn *= 0.75;
   const perHit = sk.mult / (sk.hits || 1);
-  let base = atk * perHit * (1 - dfn / (dfn + 520));
-  base *= rnd(0.93, 1.07);
-  if (hasStatus(t, 'weak')) base *= 1.3;
+  const noise = rnd(0.93, 1.07);
   const crit = Math.random() < (u.crit || 0.05) && sk.kind === 'dmg';
+  /* v1.6: 아미키리(網切) — 치명타 발생 시 대상 방어력 20% 무시 (v16 훅) */
+  if (crit && typeof v16DefIgnore === 'function') { try { const ig = v16DefIgnore(u, t); if (ig) dfn *= (1 - ig); } catch (e) { } }
+  let base = atk * perHit * (1 - dfn / (dfn + 520));
+  base *= noise;
+  if (hasStatus(t, 'weak')) base *= 1.3;
   if (crit) base *= 1.65;
   return { dmg: Math.max(1, Math.round(base)), crit };
 }
@@ -3061,7 +3064,8 @@ async function performAction(u, sk, target) {
     if (A3) A3.cast(u, 'heal');
     await sl(340);
     targets.forEach(t => {
-      const heal = Math.round(t.maxHp * sk.healPct + u.atk * 0.5);
+      let heal = Math.round(t.maxHp * sk.healPct + u.atk * 0.5);
+      if (typeof v16HealAmp === 'function') { try { heal = v16HealAmp(u, t, heal); } catch (e) { } }   /* v1.6: 나무요괴 4세트 치유 +20% */
       t.hp = Math.min(t.maxHp, t.hp + heal);
       popText(t, '+' + heal, 'heal'); refreshUnit(t);
       const p2 = unitPos(t); const pl = document.createElement('div'); pl.className = 'fx-pillar warm'; pl.style.left = p2.x + 'px'; pl.style.top = (p2.y - 30) + 'px'; pl.style.height = '400px'; $('#btFx').appendChild(pl); setTimeout(() => pl.remove(), 950);
@@ -3127,7 +3131,9 @@ async function performAction(u, sk, target) {
     if (A3) A3.cast(u, 'hex');
     await sl(260);
     targets.forEach(t => {
-      addStatus(t, 'shield', 2, Math.round(t.maxHp * sk.shieldPct));
+      let shAmt = Math.round(t.maxHp * sk.shieldPct);
+      if (typeof v16HealAmp === 'function') { try { shAmt = v16HealAmp(u, t, shAmt); } catch (e) { } }   /* v1.6: 나무요괴 4세트 보호막 +20% */
+      addStatus(t, 'shield', 2, shAmt);
       if (sk.buff) addStatus(t, sk.buff, sk.buffTurns);
       const f = unitFeetPos(t);
       VFX.array(f.x, f.y, 'rgba(255,226,150,1)', 1300, 0, { sy: 0.42, maxR: 108 });

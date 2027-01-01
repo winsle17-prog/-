@@ -153,6 +153,7 @@ function renderExplore() {
     <div class="d-rw">
       <div>적: <b>${en.map(e => esc(e.name)).join(', ')}</b></div>
       <div>보상: <b>금화 ${fmt(st.rw.gold)} · 경험 ${fmt(st.rw.exp)} · 곡옥 ${st.rw.jade}</b></div>
+      ${typeof v16AwakenDropText === 'function' ? v16AwakenDropText(V14_EX.tab, floor) : ''}
       ${drop ? `<div>드롭: <b>${drop.name} (${drop.two})</b>${st.soul2 ? ' · ' + SOULS[st.soul2.id].name : ''}</div>` : ''}
       ${isSoul ? `<div style="color:var(--muted);font-size:13px">드랍 요일: ${drop ? drop.days : ''}요일</div>` : ''}
     </div>
@@ -281,17 +282,9 @@ function renderRoster() {
       </div>
     </div>`;
   } else if (rosterTab === 'awaken') {
-    const aw = !!state.awakened[id];
-    panel = `<div class="aw-wrap">
-      <div class="aw-art ${aw ? 'on' : ''}"><img src="${def.img}" alt=""></div>
-      <div class="aw-info">
-        <h4>${v15RoleBadge(def)} ${isOnmyoji ? '음양사 수행' : '각성 ' + (aw ? '완료' : '전')}</h4>
-        <p>${isOnmyoji ? '음양사는 각성 대신 업적으로 스킬을 익힌다.' : '각성 재료를 모아 식신을 각성시키면 능력치가 크게 상승한다.'}</p>
-        <div class="aw-mats"><span>각성 재료 · 화 8</span><span>수 8</span><span>풍 8</span><span>뇌 8</span></div>
-        <button class="btn-main" id="btnAwaken" ${aw || isOnmyoji ? 'disabled' : ''}><b>${aw ? '각성 완료' : '각성하기'}</b><small>각성 던전 재료 · 곡옥 80</small></button>
-        <small class="rs-note">${aw ? '각성된 모습은 각성 던전 · v1.5 외형 변화에서 확장됩니다.' : '각성 시 전투력이 소폭 상승합니다 (각성 던전 개방).'}</small>
-      </div>
-    </div>`;
+    /* v1.6: 각성 재료 보유/필요 표시 · 실제 각성 실행 · 각성 던전 바로가기 (v16.js) */
+    if (typeof v16AwakenPanel === 'function') panel = v16AwakenPanel(id);
+    else panel = '';
   } else {
     const st2 = statWithSouls(id, cs.lv);
     const parts = [
@@ -346,10 +339,10 @@ function bindRoster() {
   const aw = $('#btnAwaken');
   if (aw) aw.addEventListener('click', () => {
     const id = rosterSel;
-    if (state.jade < 80) { SFX.err(); toast('곡옥이 부족해요! (각성 곡옥 80)'); return; }
-    state.jade -= 80; state.awakened[id] = true; SFX.buff(); bigToast('각성!', CHARS[id].name + ' — 힘이 눈뜬다', 1400);
-    updateRes(); save(); renderPanel();
+    if (typeof v16AwakenDo === 'function') { v16AwakenDo(id); return; }
   });
+  const awg = $('#btnAwGo');
+  if (awg) awg.addEventListener('click', () => { if (typeof v16AwakenGo === 'function') v16AwakenGo(rosterSel); });
   $$('#panelBody [data-soulslot]').forEach(s => s.addEventListener('click', () => openSoulPicker(rosterSel, +s.dataset.soulslot)));
 }
 

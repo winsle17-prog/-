@@ -38,10 +38,14 @@
       <span class="cast-name">${esc(def.name)}</span>
     </div>`;
   }
+  /* v1.6: 종이 인형 3종을 캐릭터 실루엣과 겹치지 않는 빈 돌길·마루 가장자리로 재배치
+     · 우편(2016): 세이메이(1832~1968) ↔ 대표 식신1(2065~2171) 사이 빈 돌길
+     · 초밥(2212): 대표 식신1(…2171) ↔ 대표 식신2(2254~2346) 사이 빈 돌길
+     · 복주머니(1466): 코하쿠(1559~1645) 왼쪽 빈 돌길 (마루 앞) */
   const DOLLS = [
-    { id: 'mail', x: 1808, y: 662, ic: '封', label: '우편', cls: 'd-mail' },
-    { id: 'sushi', x: 2082, y: 664, ic: '力', label: '초밥', cls: 'd-sushi' },
-    { id: 'gift', x: 2258, y: 660, ic: '福', label: '복주머니', cls: 'd-gift' }
+    { id: 'mail', x: 2016, y: 666, ic: '封', label: '우편', cls: 'd-mail' },
+    { id: 'sushi', x: 2212, y: 664, ic: '力', label: '초밥', cls: 'd-sushi' },
+    { id: 'gift', x: 1466, y: 668, ic: '福', label: '복주머니', cls: 'd-gift' }
   ];
   function renderCast() {
     const box = $('#cyCast'); if (!box || !state) return;

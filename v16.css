@@ -1,0 +1,75 @@
+/* =====================================================================
+   도담록 v1.6 — 각성 覺 인장 · 보라/금빛 오라 · 각성 재료 칩 · 3D 프리로드 배지
+   (style.css → v14.css → v15.css 뒤에 로드)
+   ===================================================================== */
+
+/* ---------- 1. 각성 覺 인장 (공통) ---------- */
+.aw-mark{ font-style:normal; font-family:var(--serif); font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  color:#fff4dc; background:linear-gradient(155deg,#a56bff 0%,#6a2fd6 42%,#c9922a 100%); border:1px solid #ffe6a8;
+  box-shadow:0 0 10px rgba(170,110,255,.85),0 0 18px rgba(255,200,90,.45),inset 0 1px 0 rgba(255,255,255,.45);
+  text-shadow:0 1px 2px rgba(30,10,60,.95); border-radius:50%; pointer-events:none; z-index:6; line-height:1; }
+
+/* 식신 목록 */
+.rs-item{ position:relative; }
+.rs-item.aw{ border-color:rgba(190,150,255,.72); box-shadow:inset 0 0 14px rgba(160,110,255,.35),0 0 10px rgba(255,200,110,.28); }
+.rs-item.aw img{ filter:drop-shadow(0 0 9px rgba(180,130,255,.92)) drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.rs-item .aw-mark{ position:absolute; right:6px; bottom:5px; width:21px; height:21px; font-size:12px; }
+
+/* 초상화(중앙 전신 · 어혼 원형) */
+.rs-art.aw{ border-color:rgba(210,170,255,.75); box-shadow:inset 0 0 70px rgba(150,100,255,.4),0 0 28px rgba(190,140,255,.5),0 0 14px rgba(255,200,110,.35); }
+.rs-art.aw img{ filter:drop-shadow(0 0 28px rgba(175,120,255,.9)) drop-shadow(0 0 14px rgba(255,210,130,.55)) drop-shadow(0 12px 14px rgba(0,0,0,.7)); }
+.rs-art .aw-mark{ position:absolute; right:12px; top:10px; width:42px; height:42px; font-size:23px; box-shadow:0 0 16px rgba(170,110,255,.95),0 0 26px rgba(255,200,90,.55),inset 0 1px 0 rgba(255,255,255,.45); }
+.ss-portrait.aw img{ filter:drop-shadow(0 0 22px rgba(175,120,255,.92)) drop-shadow(0 0 10px rgba(255,210,130,.5)) drop-shadow(0 8px 10px rgba(0,0,0,.7)); }
+.ss-portrait .aw-mark{ position:absolute; right:-2px; top:6px; width:30px; height:30px; font-size:16px; }
+
+/* 도감 카드 · 상세 */
+.ch-card.aw .cc-art{ box-shadow:inset 0 0 24px rgba(150,100,255,.45); background:radial-gradient(ellipse at 50% 80%,rgba(150,100,255,.4),rgba(200,150,50,.16) 70%); }
+.ch-card.aw .cc-art img{ filter:drop-shadow(0 0 11px rgba(175,120,255,.9)) drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+.cc-art .aw-mark{ position:absolute; right:4px; top:4px; width:19px; height:19px; font-size:11px; }
+.cd-d-art.aw img{ filter:drop-shadow(0 0 14px rgba(175,120,255,.92)) drop-shadow(0 6px 8px rgba(0,0,0,.65)); }
+.cd-d-art .aw-mark{ position:absolute; right:-4px; top:-2px; width:24px; height:24px; font-size:13px; }
+.cd-d-art{ position:relative; }
+
+/* 전투 준비(READY) 식신 카드 */
+.rd-card.aw{ border-color:rgba(190,150,255,.78); box-shadow:0 0 13px rgba(160,110,255,.62),inset 0 0 12px rgba(160,110,255,.24); }
+.rd-card.aw img{ filter:drop-shadow(0 0 9px rgba(175,120,255,.92)) drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.rd-card .aw-mark.sm{ position:absolute; right:2px; top:2px; width:19px; height:19px; font-size:11px; }
+.rd-card.aw.in .aw-mark, .rd-card.aw.spec .aw-mark{ right:2px; top:20px; }
+
+/* 전투 유닛 */
+.uslot.aw .unit .u-art{ filter:drop-shadow(0 0 15px rgba(175,120,255,.88)) drop-shadow(0 0 8px rgba(255,210,130,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.uslot.aw .u-ring{ opacity:.55; }
+.uslot.aw .u-ring svg circle{ stroke:#dcbcff; }
+.uslot .aw-mark.u-aw{ position:absolute; right:0; top:4px; width:25px; height:25px; font-size:13px; }
+
+/* ---------- 2. 각성 탭 (재료 보유/필요 · 각성하기 · 각성 던전 가기) ---------- */
+.aw-art{ position:relative; }
+.aw-art.on{ border-color:rgba(210,170,255,.75); box-shadow:0 0 26px rgba(170,120,255,.55),0 0 12px rgba(255,200,110,.45); }
+.aw-art .aw-seal{ position:absolute; right:8px; top:8px; width:38px; height:38px; font-style:normal; font-family:var(--serif); font-weight:700; font-size:21px; display:flex; align-items:center; justify-content:center;
+  color:#fff4dc; background:linear-gradient(155deg,#a56bff 0%,#6a2fd6 42%,#c9922a 100%); border:1px solid #ffe6a8; border-radius:50%; text-shadow:0 1px 2px rgba(30,10,60,.95);
+  box-shadow:0 0 14px rgba(170,110,255,.95),0 0 22px rgba(255,200,90,.5); }
+.aw-art .aw-elem-tag{ position:absolute; left:7px; bottom:7px; font-size:11px; padding:1px 8px; border-radius:8px; background:rgba(10,8,22,.76); border:1px solid var(--ec,#ffd98a); color:var(--ec,#ffd98a); white-space:nowrap; }
+.aw-mats .aw-mat{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:10px; background:rgba(90,60,140,.5); border:1px solid rgba(180,140,240,.4); color:#f0e6ff; }
+.aw-mats .aw-mat b{ font-weight:700; } .aw-mats .aw-mat em{ font-style:normal; font-family:var(--serif); font-size:13px; }
+.aw-mats .aw-mat.ok{ background:rgba(40,110,80,.55); border-color:rgba(140,230,170,.62); color:#ddffe9; }
+.aw-mats .aw-mat.lack{ background:rgba(110,40,60,.48); border-color:rgba(255,150,160,.45); color:#ffd9de; }
+.aw-mats .aw-mat.done{ background:linear-gradient(90deg,rgba(120,70,220,.78),rgba(200,150,40,.72)); border-color:#ffe6a8; color:#fff6e0; }
+.aw-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:stretch; }
+.aw-actions .btn-main{ flex:0 1 auto; }
+.ex-awdrop{ color:#d9c9ee; }
+.ex-awdrop b{ color:#ffe6ae; } .ex-awdrop small{ color:#a99cc4; margin-left:6px; }
+.rs-drop.aw-drop{ box-shadow:0 0 10px rgba(170,120,255,.35); }
+.rs-drop.aw-mid{ box-shadow:0 0 10px rgba(255,200,110,.35); }
+
+/* ---------- 3. 3D GLB 프리로드 진행 배지 ---------- */
+.preload-badge{ position:absolute; left:14px; bottom:14px; z-index:70; display:flex; align-items:center; gap:6px; padding:4px 12px 4px 8px; border-radius:999px;
+  background:rgba(12,10,24,.72); border:1px solid rgba(240,196,106,.35); color:#f0e2c4; font-size:12px; letter-spacing:.4px; pointer-events:none;
+  opacity:0; transform:translateY(6px); transition:opacity .38s ease, transform .38s ease; box-shadow:0 4px 12px rgba(0,0,0,.45); }
+.preload-badge.show{ opacity:.92; transform:none; }
+.preload-badge.fade{ opacity:0; }
+.preload-badge.hidden{ display:none; }
+.preload-badge .pb-dot{ width:7px; height:7px; border-radius:50%; background:#ffd98a; box-shadow:0 0 8px rgba(255,210,130,.9); animation:pbPulse 1s ease-in-out infinite; }
+.preload-badge.done{ border-color:rgba(150,230,190,.5); color:#dcffe9; }
+.preload-badge.done .pb-dot{ background:#9ff0c0; box-shadow:0 0 8px rgba(140,240,190,.9); animation:none; }
+@keyframes pbPulse{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:scale(1.15); } }
+.stage.cy-portrait .preload-badge{ left:10px; bottom:46px; font-size:11.5px; padding:3px 10px 3px 7px; }
