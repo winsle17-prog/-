@@ -20,15 +20,20 @@
   --sp:#ff6b9a;
   --serif:'Noto Serif CJK KR','Noto Serif KR','Nanum Myeongjo',serif;
   --sans:'Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  /* v1.3.3: 모바일 안전영역(노치·홈바) — JS resize()가 읽어 무대를 그 안에 중앙 정렬한다 */
+  --sat:env(safe-area-inset-top,0px);
+  --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#07060f;color:var(--ink);font-family:var(--sans);}
+html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#07060f;color:var(--ink);font-family:var(--sans);overscroll-behavior:none;}
 button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0;}
 img{display:block;}
 .hidden{display:none !important;}
 
 /* ---------- stage scaling ---------- */
-#viewport{position:fixed;inset:0;overflow:hidden;background:#07060f;}
+#viewport{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#07060f;overscroll-behavior:none;}
 #viewport::before{content:"";position:absolute;inset:-40px;background-image:var(--cy-img,url("assets/courtyard_village.png"));background-size:cover;background-position:center;filter:blur(18px) brightness(.35) saturate(1.1);transform:scale(1.1);}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;transform:translate(-50%,-50%) scale(1);overflow:hidden;background:#0a0918;box-shadow:0 0 0 2px rgba(240,196,106,.25),0 30px 90px rgba(0,0,0,.85);}
 .portrait-hint{display:none;}
@@ -1676,3 +1681,167 @@ body{font-family:var(--sans);font-weight:400;}
 .uslot .unit.frozen .u-plate .u-snow{opacity:1;transform:scale(1) rotate(0deg);}
 /* 3) v1.3.2: 컷인 띠·일러스트는 더 이상 쓰지 않음 (혹시 남아도 3D를 가리지 않게) */
 .cutin{display:none !important;}
+
+/* =====================================================================
+   ★ v1.3.3 — 원작 도깨비불 게이지(얇은 바 + 접시 위 유령불꽃) · 2D 초상화 제거 · 모바일 뷰포트
+   ===================================================================== */
+/* 0) 모바일 뷰포트: 주소창·노치에 잘리지 않게 dvh + 안전영역(위 :root 변수) — JS resize()가 실제 보이는 영역에 맞춰 스케일·중앙정렬 */
+html,body{height:100dvh;}
+#viewport{height:100vh;height:100dvh;touch-action:manipulation;}
+
+/* 1) v1.3.3: 전투 중 2D 초상화(.bt-actor) 완전 제거 — 순수 3D 캐릭터만 */
+.bt-actor{display:none !important;}
+
+/* 2) 도깨비불 게이지 — 원작처럼 얇고 납작한 바 (기존 두꺼운 알약 박스 제거) */
+.bt-bottom .bt-dokko{
+  left:50%; bottom:8px; transform:translateX(-50%);
+  display:flex; align-items:flex-end; gap:6px;
+  padding:0; margin:0; border:none; border-radius:0;
+  background:none; box-shadow:none;
+  overflow:visible; pointer-events:none;
+}
+.bt-dokko .dk-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;}
+/* 좌측 청동 배지 2/8 */
+.bt-dokko .dk-frac{
+  display:flex; align-items:baseline; gap:1px;
+  padding:2px 7px 3px 8px; border-radius:6px;
+  background:linear-gradient(180deg,#4a3620 0%,#2c1e10 55%,#1c1209 100%);
+  border:1px solid rgba(214,168,102,.62);
+  box-shadow:inset 0 1px 0 rgba(255,224,170,.28),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.55);
+  font-family:var(--serif); color:#ffeac6; line-height:1;
+}
+.bt-dokko .dk-frac b{font-size:15px;font-weight:700;letter-spacing:.3px;color:#fff0d2;text-shadow:0 1px 2px rgba(0,0,0,.8);}
+.bt-dokko .dk-frac small{font-size:10px;color:#c9a878;}
+/* 가운데: 얇은 나무/청동 베이스 판 + 얕은 접시 8칸 + 그 아래 가는 청록 진행 스트립 */
+.bt-dokko .dk-mid{
+  display:flex; flex-direction:column; gap:2px;
+  padding:2px 6px 3px; border-radius:3px 3px 5px 5px;
+  background:linear-gradient(180deg,rgba(52,38,24,.94) 0%,rgba(26,18,11,.96) 55%,rgba(14,10,6,.97) 100%);
+  border:1px solid rgba(176,132,78,.5); border-top-color:rgba(232,190,124,.62);
+  box-shadow:inset 0 1px 0 rgba(255,224,170,.16),inset 0 -2px 3px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.55);
+}
+.bt-dokko .dk-socks{display:flex; align-items:flex-end; gap:6px; height:10px; overflow:visible;}
+/* 접시: 얕고 납작한 어두운 사발 — 빈 칸에는 아무 불꽃도 없다(두꺼운 빈 고리 제거) */
+.bt-dokko .dk-sock{
+  position:relative; width:26px; height:8px; border-radius:0 0 50% 50% / 0 0 100% 100%;
+  background:linear-gradient(180deg,#2f3742 0%,#151b23 48%,#070a0e 100%);
+  border:none; box-shadow:inset 0 -2px 2px rgba(0,0,0,.85),inset 0 1px 0 rgba(206,226,240,.22),0 1px 1px rgba(0,0,0,.7);
+  display:block; overflow:visible;
+}
+.bt-dokko .dk-sock::before{ /* 접시 윗면: 어두운 사발 입구 + 가느다란 밝은 테두리 */
+  content:""; position:absolute; left:-1px; right:-1px; top:-2px; height:5px; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 46%,#020406 0%,#06090d 58%,#1d242d 86%,rgba(214,196,160,.85) 100%);
+  box-shadow:0 0 0 .5px rgba(226,194,140,.35),inset 0 1px 2px rgba(0,0,0,.9);
+}
+.bt-dokko .dk-sock::after{content:none;}
+.bt-dokko .dk-sock.on{box-shadow:inset 0 -2px 2px rgba(0,0,0,.7),0 0 10px rgba(84,196,250,.55);}
+.bt-dokko .dk-sock.on::before{
+  background:radial-gradient(ellipse at 50% 46%,#d8f8ff 0%,#6fd8ff 38%,#2394e6 74%,rgba(126,220,255,.9) 100%);
+  box-shadow:0 0 8px rgba(104,214,255,.9),inset 0 0 3px rgba(255,255,255,.6);
+}
+/* 공중에 떠 있는 유령불꽃 (접시 위로 솟아오름) */
+.bt-dokko .dk-ghost{
+  position:absolute; left:50%; bottom:3px; width:28px; height:50px; margin-left:-14px;
+  overflow:visible; pointer-events:none; transform-origin:50% 100%;
+  filter:drop-shadow(0 0 4px rgba(130,230,255,.95)) drop-shadow(0 0 12px rgba(60,170,250,.7));
+  animation:dkFloat 2.6s ease-in-out infinite;
+  animation-delay:calc(var(--i) * -0.47s);
+}
+.bt-dokko .dk-ghost .gh-outer,
+.bt-dokko .dk-ghost .gh-core{
+  transform-box:fill-box; transform-origin:50% 100%;
+  animation:dkSway 1.55s ease-in-out infinite, dkBreath 1.15s ease-in-out infinite;
+  animation-delay:calc(var(--i) * -0.29s), calc(var(--i) * -0.17s);
+}
+.bt-dokko .dk-ghost .gh-tail{
+  transform-box:fill-box; transform-origin:50% 100%;
+  animation:dkWisp 1.25s ease-in-out infinite;
+  animation-delay:calc(var(--i) * -0.23s - .35s);
+}
+.bt-dokko .dk-ghost .gh-ember{
+  transform-box:fill-box; transform-origin:50% 50%;
+  animation:dkEmber 1.9s ease-out infinite;
+  animation-delay:calc(var(--i) * -0.31s);
+}
+.bt-dokko .dk-halo{
+  position:absolute; left:50%; bottom:-2px; width:46px; height:32px; margin-left:-23px; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 68%,rgba(140,232,255,.62) 0%,rgba(70,180,250,.28) 42%,rgba(60,160,240,0) 72%);
+  filter:blur(1px); pointer-events:none;
+  animation:dkHalo 2.2s ease-in-out infinite; animation-delay:calc(var(--i) * -0.41s);
+}
+@keyframes dkFloat{
+  0%,100%{transform:translateY(0) scaleY(1);}
+  28%{transform:translateY(-3.6px) scaleY(1.05);}
+  54%{transform:translateY(-1.4px) scaleY(.97);}
+  80%{transform:translateY(-4.2px) scaleY(1.03);}
+}
+@keyframes dkSway{
+  0%,100%{transform:skewX(-3.2deg) scaleX(1);}
+  50%{transform:skewX(3.6deg) scaleX(1.04);}
+}
+@keyframes dkBreath{
+  0%,100%{opacity:.86;}
+  45%{opacity:1;}
+  75%{opacity:.9;}
+}
+@keyframes dkWisp{
+  0%,100%{transform:translate(0,0) rotate(-10deg) scale(1);opacity:.75;}
+  50%{transform:translate(1.5px,-1.5px) rotate(14deg) scale(1.18);opacity:1;}
+}
+@keyframes dkEmber{
+  0%{transform:translate(0,2px) scale(.7);opacity:0;}
+  30%{opacity:.95;}
+  100%{transform:translate(2px,-6px) scale(.35);opacity:0;}
+}
+@keyframes dkHalo{
+  0%,100%{transform:scale(.92);opacity:.72;}
+  50%{transform:scale(1.14);opacity:1;}
+}
+/* 얇은 청록 진행 스트립 (접시 바로 아래) */
+.bt-dokko .dk-prog{
+  position:relative; height:3px; margin:0; border-radius:2px; overflow:hidden;
+  background:rgba(8,12,16,.88);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.9),0 0 0 1px rgba(150,110,62,.34);
+}
+.bt-dokko .dk-prog i{
+  display:block; height:100%; width:0%; border-radius:2px;
+  background:linear-gradient(90deg,#2a92dc 0%,#72e2ff 62%,#e8fcff 100%);
+  box-shadow:0 0 7px rgba(120,224,255,.95),0 0 12px rgba(60,170,250,.6);
+  transition:width .18s linear;
+}
+.bt-dokko .dk-prog::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),rgba(2,5,8,.8) calc(12.5% - 1px),rgba(2,5,8,.8) 12.5%);
+}
+/* 우측 +n 태그 */
+.bt-dokko .dk-next{
+  align-self:center; display:flex; align-items:center; gap:3px;
+  padding:2px 6px 2px 5px; border-radius:6px;
+  font-family:var(--sans); font-weight:500; font-size:12px; letter-spacing:.2px;
+  color:#c6f3ff; text-shadow:0 0 8px rgba(90,200,250,.85);
+  background:rgba(10,20,30,.8); border:1px solid rgba(110,190,230,.42);
+  box-shadow:inset 0 1px 0 rgba(190,236,255,.16),0 1px 4px rgba(0,0,0,.5);
+}
+.bt-dokko .dk-swirl{
+  width:10px; height:10px; border-radius:50%; display:block;
+  background:conic-gradient(from 0deg,#e8fbff,#4fc2f5 40%,#1a6fd0 70%,#e8fbff);
+  box-shadow:0 0 6px rgba(96,206,255,.9);
+  animation:dkSwirl 2.8s linear infinite;
+}
+@keyframes dkSwirl{to{transform:rotate(360deg);}}
+
+/* 3) 우하단 스킬 메달 상시 표시 — 플레이어 턴(live)엔 밝게 빛나고, 연출·적 턴·자동(busy)엔 흐리게 남되 터치만 막는다 */
+.bt-actions.live{pointer-events:auto;}
+.bt-actions.live .medal{animation:medalReady 1.9s ease-in-out infinite;}
+.bt-actions.live .medal:nth-child(2){animation-delay:.22s;}
+.bt-actions.live .medal:nth-child(3){animation-delay:.44s;}
+.bt-actions.live .medal:nth-child(4){animation-delay:.66s;}
+@keyframes medalReady{
+  0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,206,120,.35));}
+  50%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,214,130,.85));}
+}
+.bt-actions.busy{pointer-events:none;}
+.bt-actions.busy .medal{opacity:.8;filter:brightness(.9) saturate(.88) drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:none;}
+.bt-actions.busy .medal:hover{transform:none;filter:brightness(.9) saturate(.88) drop-shadow(0 4px 8px rgba(0,0,0,.5));}
+.bt-actions.busy .medal.picked{transform:none;}
+.bt-actions.busy .medal.off{opacity:.5;}

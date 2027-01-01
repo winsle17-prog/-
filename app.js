@@ -736,15 +736,35 @@ function showScreen(name) {
 function openOverlay(id) { $('#' + id).classList.remove('hidden'); }
 function closeOverlay(id) { $('#' + id).classList.add('hidden'); }
 
+/* v1.3.3: 모바일 실제 보이는 영역(주소창·안전영역 제외) 안에 16:9 무대를 통째로 맞춘다.
+   window.visualViewport 로 주소창이 떠 있을 때의 진짜 높이를 읽고, env(safe-area-inset-*) 만큼 비운다. */
+function safeInsets() {
+  const cs = getComputedStyle(document.documentElement);
+  const n = k => parseFloat(cs.getPropertyValue(k)) || 0;
+  return { t: n('--sat'), r: n('--sar'), b: n('--sab'), l: n('--sal') };
+}
 function resize() {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const s = Math.min(vw / 1280, vh / 720);
+  const iw = window.innerWidth || 1280, ih = window.innerHeight || 720;
+  const vv = window.visualViewport;
+  const vw = Math.max(1, vv ? Math.min(iw, vv.width) : iw);
+  const vh = Math.max(1, vv ? Math.min(ih, vv.height) : ih);
+  const ins = safeInsets();
+  const aw = Math.max(1, vw - ins.l - ins.r), ah = Math.max(1, vh - ins.t - ins.b);
+  const s = Math.min(aw / 1280, ah / 720);
   stage.style.setProperty('--sc', s);
+  stage.style.left = (ins.l + aw / 2) + 'px';
+  stage.style.top = (ins.t + ah / 2) + 'px';
   stage.style.transform = `translate(-50%,-50%) scale(${s})`;
   stage.classList.toggle('portrait-mode', vh > vw);
 }
 window.addEventListener('resize', resize);
-window.addEventListener('orientationchange', resize);
+window.addEventListener('orientationchange', () => { resize(); setTimeout(resize, 120); setTimeout(resize, 420); });
+window.addEventListener('pageshow', () => { resize(); setTimeout(resize, 140); });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resize);
+  window.visualViewport.addEventListener('scroll', resize);
+}
+window.addEventListener('load', () => { resize(); setTimeout(resize, 100); setTimeout(resize, 350); setTimeout(resize, 900); });
 
 /* =====================================================================
    5. RESOURCES / TOP BAR
@@ -2022,7 +2042,7 @@ function startBattle(ch, st, opts) {
   $('#btStageName').textContent = `${ch.name.split(' · ')[0]} · ${st.name}`;
   B = {
     ch, st, allies, enemies, round: 1, dokko: 2, auto: false, fast: false, over: false, running: false,
-    awaiting: false, awaitTarget: null, resolveAction: null, actor: null, lastTick: performance.now(), lastOrder: 0,
+    awaiting: false, awaitTarget: null, resolveAction: null, actor: null, actionOwner: null, lastTick: performance.now(), lastOrder: 0,
     turnCount: 0, started: false
   };
   if (partyFieldBuff) { allies.forEach(a => addStatus(a, 'defUp', 99)); partyFieldBuff = 0; }
@@ -2038,6 +2058,7 @@ function startBattle(ch, st, opts) {
   if (opts.fast != null) B.fast = !!opts.fast;
   refreshAllUnits();
   renderDokko(); renderRound(); renderTg(); renderTurnOrder();
+  setActionOwner(allies.find(a => !a.dead) || allies[0], false);   /* v1.3.3: 우하단 스킬 메달 상시 표시(대기) */
   showScreen('battle');
   BGM.play((st.boss || ch.id === 'dungeon') ? 'boss' : 'battle');
   const begin = () => {
@@ -2150,19 +2171,36 @@ function updateDokkoProgress() {
   const pe = document.querySelector('#btDokko .dk-prog i'); if (!pe) return;
   pe.style.width = dokkoProgress().toFixed(1) + '%';
 }
+/* v1.3.3 도깨비불 게이지 — 원작처럼 얇은 나무/청동 베이스 + 얕은 접시 8칸 위로 둥둥 떠다니는 유령불꽃
+   · 횃불 칸: 접시 위 공중에 떠 있는 유령불꽃 SVG(바깥불꽃·심지·꼬리·잔불) + 아래쪽 청록 광휘
+   · 빈 칸: 얕고 납작한 빈 접시만 (두꺼운 빈 고리 없음) */
+const DK_GHOST_SVG = `<span class="dk-halo"></span><svg class="dk-ghost" viewBox="0 0 32 56" aria-hidden="true">
+      <path class="gh-outer" d="M16 54.5C10.2 54.5 5.8 50.2 5.8 44.6C5.8 39.4 8.8 36 11.2 32.2C13.4 28.6 14.8 24.6 14.4 20.4C14.1 17.2 13.2 14.2 11.4 11.6C14.2 13.2 16.4 15.6 18 18.4C20 21.8 23 24.2 25.2 28C27.4 31.8 27.8 36.8 27 41.2C26 48.6 22 54.5 16 54.5Z" fill="url(#dkFlameGrad)"/>
+      <path class="gh-core" d="M16 53.4C13 53.4 10.6 50.6 10.7 47C10.8 43.8 12.8 41.4 14.4 38.4C15.6 36.2 16.2 33.8 16.6 31.2C17.7 33.6 19 35.8 20.1 38.2C21.4 41 21.7 43.8 21.3 47C20.8 51 19 53.4 16 53.4Z" fill="url(#dkCoreGrad)"/>
+      <path class="gh-tail" d="M11.4 12C9.2 8.4 9.6 4.2 13.6 0.8C13.9 1.1 14 1.4 14 1.7C11.8 4.4 12 7.4 15.2 9.2C13.7 9.9 12.4 10.8 11.4 12Z" fill="#c8f4ff"/>
+      <circle class="gh-ember" cx="19.5" cy="4" r="1.25" fill="#eafcff"/>
+    </svg>`;
 function renderDokko() {
   const box = $('#btDokko'); if (!box) return;
   let socks = '';
-  for (let i = 0; i < 8; i++) socks += `<span class="dk-sock${i < B.dokko ? ' on' : ''}"><i class="dk-fl"></i></span>`;
+  for (let i = 0; i < 8; i++) {
+    const on = i < B.dokko;
+    socks += `<span class="dk-sock${on ? ' on' : ''}" style="--i:${i}">${on ? DK_GHOST_SVG : ''}</span>`;
+  }
   const al = B.allies.filter(a => !a.dead);
   const nxt = al.slice().sort((a, b) => (b.gauge || 0) - (a.gauge || 0))[0];
   const gain = nxt ? Math.max(1, (nxt.kit && nxt.kit.basic && nxt.kit.basic.energy) || 1) : 1;
-  box.innerHTML = `<span class="dk-frac"><b>${B.dokko}</b><small>/8</small></span>
+  box.innerHTML = `<svg class="dk-defs" width="0" height="0" aria-hidden="true"><defs>
+      <linearGradient id="dkFlameGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8fbff"/><stop offset=".32" stop-color="#8fe9ff"/><stop offset=".68" stop-color="#43b8f6"/><stop offset="1" stop-color="#2a7fe0" stop-opacity=".25"/></linearGradient>
+      <linearGradient id="dkCoreGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4fdff" stop-opacity=".95"/><stop offset=".42" stop-color="#bff4ff" stop-opacity=".72"/><stop offset="1" stop-color="#8fe8ff" stop-opacity="0"/></linearGradient>
+    </defs></svg>
+    <span class="dk-frac"><b>${B.dokko}</b><small>/8</small></span>
     <div class="dk-mid">
       <div class="dk-socks">${socks}</div>
       <div class="dk-prog"><i style="width:${dokkoProgress().toFixed(1)}%"></i></div>
     </div>
-    <span class="dk-next">+${gain}</span>`;
+    <span class="dk-next"><i class="dk-swirl" aria-hidden="true"></i>+${gain}</span>`;
+  refreshActionAffordability();
 }
 function renderRound() { $('#btRound').textContent = '턴 ' + B.round; }
 function renderTg() {
@@ -2181,7 +2219,7 @@ $('#tgAuto').addEventListener('click', () => {
   if (!B) return; SFX.click(); B.auto = !B.auto; renderTg();
   if (B.auto && B.awaiting && B.resolveAction) {
     const u = B.currentActor; const sk = allyAI(u); const tg = pickTargetForAI(u, sk);
-    clearTargeting(); $('#btActions').innerHTML = ''; hideSkillTip();
+    clearTargeting(); setActionsBusy(); hideSkillTip();
     const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; r({ sk, target: tg });
   }
 });
@@ -2476,18 +2514,15 @@ function endTurn(u) {
   refreshUnit(u);
   if (B) { renderDokko(); renderTurnOrder(); }
 }
-function showActor(u) {
-  const a = $('#btActor');
-  $('#btActorImg').src = u.img; $('#btActorName').textContent = u.name; $('#btActorRole').textContent = `${ROLE_BADGE[u.role] || ''} ${u.role} · Lv.${u.lv}`;
-  a.classList.add('show');
-}
-function hideActor() { $('#btActor').classList.remove('show'); }
+/* v1.3.3: 전투 중 2D 초상화 제거 — showActor 는 우하단 스킬 메달의 주인만 바꾼다(흐린 대기 상태) */
+function showActor(u) { setActionOwner(u, false); }
+function hideActor() { setActionsBusy(); }
 
 /* ---- player action UI : 원형 스킬 메달 + 길게 누르기/호버 설명 ---- */
 function waitPlayerAction(u) {
   return new Promise(resolve => {
     B.awaiting = true; B.resolveAction = resolve; B.currentActor = u;
-    renderActionButtons(u);
+    setActionOwner(u, true);
   });
 }
 function clearTargeting() {
@@ -2501,7 +2536,7 @@ function onEnemyClick(u) {
   const { sk } = B.awaitTarget;
   clearTargeting(); hideSkillTip();
   const r = B.resolveAction; B.resolveAction = null; B.awaiting = false;
-  $('#btActions').innerHTML = '';
+  setActionsBusy();
   r({ sk, target: u });
 }
 function showSkillTip(u, key, sk, pinned) {
@@ -2518,7 +2553,7 @@ function showSkillTip(u, key, sk, pinned) {
 }
 function hideSkillTip() { const tip = $('#btTip'); if (tip) { tip.classList.remove('show'); tip.dataset.pinned = '0'; } }
 
-function renderActionButtons(u) {
+function renderActionButtons(u, live) {
   const acts = $('#btActions');
   const silenced = hasStatus(u, 'silence');
   const mk = (key, sk) => {
@@ -2531,14 +2566,19 @@ function renderActionButtons(u) {
     </button>`;
   };
   acts.innerHTML = MEDAL_KEYS.filter(k => u.kit[k]).map(k => mk(k, u.kit[k])).join('');
+  /* v1.3.3: 플레이어 턴=live(밝게·터치 가능) / 연출·적 턴·자동=busy(흐리게 보이되 터치만 막음) */
+  acts.classList.toggle('live', !!live);
+  acts.classList.toggle('busy', !live);
+  acts.dataset.owner = u.charId || '';
   $$('.medal', acts).forEach(btn => {
     const key = btn.dataset.sk, sk = u.kit[key];
     let lpTimer = null, lpFired = false;
-    btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showSkillTip(u, key, sk, false); });
+    btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && acts.classList.contains('live')) showSkillTip(u, key, sk, false); });
     btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && $('#btTip').dataset.pinned !== '1') hideSkillTip(); });
     btn.addEventListener('pointerdown', e => {
       lpFired = false;
       clearTimeout(lpTimer);
+      if (!acts.classList.contains('live')) return;
       lpTimer = setTimeout(() => { lpFired = true; showSkillTip(u, key, sk, true); }, 400);
     });
     const cancelLp = () => { clearTimeout(lpTimer); };
@@ -2548,18 +2588,18 @@ function renderActionButtons(u) {
     btn.addEventListener('click', () => {
       cancelLp();
       if (lpFired) { lpFired = false; return; }
-      if (!B || !B.awaiting) return;
+      if (!B || !B.awaiting || !acts.classList.contains('live')) return;
       if (silenced && sk.cost > 0) { SFX.err(); toast('침묵 상태 — 스킬을 쓸 수 없어요.'); return; }
       if (B.dokko < sk.cost) { SFX.err(); toast('도깨비불이 부족해요!'); return; }
       SFX.click(); hideSkillTip();
       const needTarget = sk.kind === 'dmg' && sk.target === 'one';
       if (!needTarget) {
-        clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; acts.innerHTML = '';
+        clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; setActionsBusy();
         r({ sk, target: null }); return;
       }
       const alive = aliveOf('enemy');
       if (alive.length === 1) {
-        clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; acts.innerHTML = '';
+        clearTargeting(); const r = B.resolveAction; B.resolveAction = null; B.awaiting = false; setActionsBusy();
         r({ sk, target: alive[0] }); return;
       }
       B.awaitTarget = { sk };
@@ -2567,6 +2607,29 @@ function renderActionButtons(u) {
       $$('.medal', acts).forEach(b => b.classList.toggle('picked', b === btn));
       toast('대상을 선택하세요', 1200);
     });
+  });
+}
+/* v1.3.3: 우하단 스킬 메달은 사라지지 않는다 — 주인(아군)만 바꾸고, 플레이어 턴일 때만 밝게 활성화 */
+function setActionOwner(u, live) {
+  if (!u || !B) return;
+  B.actionOwner = u;
+  renderActionButtons(u, !!live);
+}
+function setActionsBusy() {
+  const acts = $('#btActions'); if (!acts) return;
+  acts.classList.remove('live'); acts.classList.add('busy');
+  $$('.medal', acts).forEach(b => b.classList.remove('picked'));
+  hideSkillTip();
+}
+/* 도깨비불/침묵 변화 시 메달 사용가능 표시(.off)만 다시 계산 */
+function refreshActionAffordability() {
+  const acts = $('#btActions'); if (!acts || !B || !B.actionOwner) return;
+  const u = B.actionOwner, silenced = hasStatus(u, 'silence');
+  $$('.medal', acts).forEach(btn => {
+    const sk = u.kit[btn.dataset.sk]; if (!sk) return;
+    const dis = (B.dokko < sk.cost) || (silenced && sk.cost > 0);
+    btn.classList.toggle('off', dis);
+    if (dis) btn.setAttribute('disabled', ''); else btn.removeAttribute('disabled');
   });
 }
 
