@@ -243,7 +243,7 @@ const CHARS = {};
   CHARS[c.id] = c;
 });
 const ROSTER_IDS = Object.keys(CHARS).filter(id => !CHARS[id].fixed);
-const TOTAL_CODEX = Object.keys(CHARS).length;
+let TOTAL_CODEX = Object.keys(CHARS).length;
 const CHAR_BACK = { sira: 'assets/back_seimei.png', yukino: 'assets/back_yuki.png', kohaku: 'assets/back_kohaku.png' };
 
 /* ---- v1.2 스킬별 컬러 아이콘 & 전투 VFX 스타일 ---- */
@@ -990,7 +990,7 @@ function panFrame(t) {
 function panPointerDown(e) {
   if (curScreen !== 'courtyard') return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if (e.target.closest && e.target.closest('button, .overlay, .scroll-dock, .cy-dots, .cy-par, .toast, .modal-gen')) return;
+  if (e.target.closest && e.target.closest('button, .overlay, .scroll-dock, .cy-dots, .cy-par, .toast, .modal-gen, .cast-fig, .cy-kohaku, .cy-doll, .bubble')) return;
   pan.dragging = true; pan.pointerId = e.pointerId;
   pan.startX = e.clientX; pan.startPan = pan.x; pan.lastX = e.clientX; pan.lastT = performance.now(); pan.vel = 0;
   cancelAnimationFrame(pan.raf); pan.raf = requestAnimationFrame(panFrame);
@@ -3250,7 +3250,7 @@ function endBattle(outcome) {
     const drops = [];
     [st.drop, st.soul2].forEach(d => {
       if (d && Math.random() < d.chance) {
-        const inst = { uid: 's' + (state.soulUid++), id: d.id }; state.souls.push(inst);
+        const inst = { uid: 's' + (state.soulUid++), id: d.id, lv: 0 }; state.souls.push(inst);
         drops.push(SOULS[d.id]);
       }
     });
