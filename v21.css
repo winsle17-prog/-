@@ -1,0 +1,172 @@
+/* =====================================================================
+   도담록 v2.1 — 달빛 벚꽃 정원 (courtyard_sakura_v2.png) · 바닥 터치 이동 +
+   카메라 추종 패닝 · 접지 그림자/자세/비율 마감 · 떨어지는 벚꽃잎
+   (v20.css 뒤에 로드)
+   ===================================================================== */
+
+/* ---------- 1. 정원 파노라마: 새 벚꽃 정원 1장(1920×720) ---------- */
+#scr-courtyard .cy-panels .cy-panel[data-pan="center"]{
+  display:block !important;
+  flex:0 0 1920px !important;
+  width:1920px !important;
+  background-image:url("assets/courtyard_sakura_v2.jpg") !important;
+  background-size:1920px 720px !important;
+  background-repeat:no-repeat !important;
+  background-position:0 0 !important;
+  filter:saturate(1.10) brightness(1.05) contrast(1.03);
+}
+#scr-courtyard .cy-panels .cy-panel:not([data-pan="center"]){ display:none !important; }
+#scr-courtyard .cy-panel + .cy-panel::before{ display:none !important; }
+
+/* 톤: 연보라 벚꽃 + 남보라 달빛이 살아 있도록 기존 어두운 회색 틴트를 줄인다 */
+#scr-courtyard .cy-tint{
+  background:linear-gradient(180deg,rgba(12,9,30,.46) 0%,rgba(12,9,30,.12) 9%,rgba(12,9,30,0) 24%,rgba(12,9,30,0) 64%,rgba(12,9,30,.16) 84%,rgba(12,9,30,.66) 100%) !important;
+}
+#scr-courtyard .cy-vignette{
+  background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(6,4,18,.34) 100%) !important;
+}
+
+/* ---------- 2. 바닥 터치 레이어 · 달빛 파문/발자국 ---------- */
+#scr-courtyard .v21-ground{
+  position:absolute; left:0; top:0; width:1920px; height:720px;
+  margin:0; padding:0; border:0; background:transparent;
+  appearance:none; -webkit-appearance:none; outline:none;
+  cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent;
+  z-index:2; font-size:0; color:transparent;
+}
+#scr-courtyard .v21-ground:active{ cursor:grabbing; }
+#scr-courtyard .v21-fx{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+.v21-ripple{
+  position:absolute; width:132px; height:56px; margin-left:-66px; margin-top:-28px; border-radius:50%;
+  border:2px solid rgba(255,234,186,.92);
+  box-shadow:0 0 20px rgba(255,214,130,.7),inset 0 0 16px rgba(255,236,190,.38);
+  animation:v21Ripple 1.15s cubic-bezier(.2,.7,.3,1) forwards; pointer-events:none;
+}
+.v21-ripple::after{
+  content:""; position:absolute; inset:13px 28px; border-radius:50%;
+  border:1px solid rgba(255,242,208,.85); animation:v21RippleIn 1.15s ease-out forwards;
+}
+@keyframes v21Ripple{ 0%{transform:scale(.22);opacity:0;} 16%{opacity:.95;} 100%{transform:scale(1.38);opacity:0;} }
+@keyframes v21RippleIn{ 0%{transform:scale(1.7);opacity:.9;} 100%{transform:scale(.3);opacity:0;} }
+.v21-step{
+  position:absolute; width:28px; height:12px; margin:-6px 0 0 -14px; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,240,200,.95) 0%,rgba(255,208,124,.55) 52%,rgba(255,200,110,0) 76%);
+  filter:blur(.5px); animation:v21Step .85s ease-out forwards; pointer-events:none;
+}
+@keyframes v21Step{ 0%{opacity:0;transform:scale(.5);} 22%{opacity:.95;transform:scale(1);} 100%{opacity:0;transform:scale(1.28);} }
+
+/* ---------- 3. 나무 팻말(마을) · 안내 표시 ---------- */
+#scr-courtyard .v21-sign{ position:absolute; left:1130px; top:612px; width:0; height:0; z-index:5; pointer-events:none; filter:drop-shadow(0 5px 6px rgba(6,4,20,.55)); }
+#scr-courtyard .v21-sign .sg-post{
+  position:absolute; left:-5px; bottom:0; width:10px; height:96px; border-radius:3px;
+  background:linear-gradient(90deg,#4a2f1a 0%,#7c5431 34%,#9a6c41 58%,#5d3d22 100%);
+  box-shadow:inset -1px 0 0 rgba(30,16,8,.5);
+}
+#scr-courtyard .v21-sign .sg-plank{
+  position:absolute; left:-45px; bottom:58px; width:90px; height:54px; border-radius:6px;
+  background:
+    repeating-linear-gradient(90deg,rgba(70,42,20,.22) 0 2px,rgba(70,42,20,0) 2px 9px),
+    linear-gradient(180deg,#b98a58 0%,#96683c 46%,#7a5029 100%);
+  border:2px solid #472c16;
+  box-shadow:inset 0 1px 0 rgba(255,224,178,.45),inset 0 -2px 0 rgba(40,22,10,.4);
+  transform:rotate(-2deg);
+}
+#scr-courtyard .v21-sign .sg-plank::before{
+  content:""; position:absolute; left:8px; right:8px; top:7px; height:1px; background:rgba(60,34,14,.5);
+}
+#scr-courtyard .v21-sign .sg-plank::after{
+  content:""; position:absolute; left:8px; right:8px; bottom:8px; height:1px; background:rgba(60,34,14,.5);
+}
+#scr-courtyard .v21-sign .sg-rope{
+  position:absolute; left:-20px; bottom:106px; width:40px; height:6px; border-radius:3px;
+  background:linear-gradient(180deg,#e3c078,#a87a34); border:1px solid #5c3d18; transform:rotate(-3deg);
+}
+/* 현재 구역 표시는 화면(우상단 자원줄 아래)에 고정 */
+#scr-courtyard .cy-loc.v21-loc{ position:absolute; left:auto !important; top:62px !important; right:16px; transform:none; z-index:27; font-family:var(--serif); font-size:12px; letter-spacing:1px; color:#ffe9b8; background:rgba(12,9,28,.62); border:1px solid rgba(240,196,106,.35); border-radius:10px; padding:2px 10px; white-space:nowrap; pointer-events:none; }
+.stage.cy-portrait #scr-courtyard .cy-loc.v21-loc{ top:120px !important; left:8px !important; right:auto; font-size:10.5px; padding:1px 8px; }
+
+/* ---------- 4. 핫스팟: 토리이(탐험) · 큰 등불(소환) · 나무 팻말(마을) ---------- */
+#scr-courtyard .hotspot{ z-index:7; }
+#scr-courtyard .hs-journey{ left:826px; top:338px; width:170px; height:216px; }
+#scr-courtyard .hs-journey .hs-tag{ top:50%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:19px; padding:5px 15px; }
+#scr-courtyard .hs-journey:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
+#scr-courtyard .hs-summon{ left:1256px; top:232px; width:118px; height:132px; }
+#scr-courtyard .hs-summon .hs-tag{ top:58%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:18px; padding:4px 14px; }
+#scr-courtyard .hs-summon:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
+#scr-courtyard .hs-village{ left:1130px; top:548px; width:120px; height:116px; }
+#scr-courtyard .hs-village .hs-tag{ top:47%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:18px; padding:3px 12px; background:linear-gradient(180deg,rgba(150,36,44,.95),rgba(80,18,24,.95)); }
+#scr-courtyard .hs-village:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
+#scr-courtyard .hs-village::before{ inset:0; border-radius:14px; }
+#scr-courtyard .hs-village .hs-ring{ display:none; }
+
+/* ---------- 5. 캐릭터: 접지 그림자 · 비율 · 살짝 돌아선 자세 · 호흡/흔들림 ---------- */
+#cyCast .cast-fig.v21-fig, #cyCast .cy-kohaku.v21-fig{ pointer-events:auto; }
+#cyCast .cast-fig .cast-shadow{
+  left:50%; bottom:-5px; width:76%; height:24px; transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(13,11,34,.80) 0%,rgba(17,13,40,.54) 36%,rgba(20,16,46,.22) 60%,rgba(20,16,46,0) 78%);
+  filter:blur(2.4px);
+}
+#cyCast .cast-fig.v21-deck .cast-shadow{ bottom:-3px; width:70%; height:15px; opacity:.82; }
+#cyCast .cy-kohaku .ck-shadow{
+  left:50%; bottom:-3px; width:78%; height:17px; transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(13,11,34,.80) 0%,rgba(17,13,40,.46) 42%,rgba(20,16,46,0) 76%);
+  filter:blur(2px);
+}
+#cyCast .cast-fig img{
+  transform:perspective(760px) rotateY(var(--v21-turn,-12deg));
+  transform-origin:50% 100%; will-change:transform;
+  animation:v21Idle var(--v21-dur,5s) ease-in-out var(--v21-delay,0s) infinite !important;
+  filter:drop-shadow(0 6px 9px rgba(10,8,28,.5));
+}
+@keyframes v21Idle{
+  0%,100%{ transform:perspective(760px) rotateY(var(--v21-turn,-12deg)) translateY(0) rotate(.35deg) scaleY(1); }
+  50%{ transform:perspective(760px) rotateY(var(--v21-turn,-12deg)) translateY(-2.2px) rotate(-.45deg) scaleY(1.007); }
+}
+/* 세이메이: 정면 A-포즈 대신 오른쪽(히로마사 방향)으로 살짝 몸을 돌린 3/4 자세 */
+#cyCast .cast-fig.hero img{
+  transform:perspective(560px) rotateY(-36deg) scaleX(.9);
+  filter:drop-shadow(0 8px 12px rgba(8,6,24,.55));
+  animation:v21HeroIdle 4.8s ease-in-out infinite !important;
+}
+@keyframes v21HeroIdle{
+  0%,100%{ transform:perspective(560px) rotateY(-36deg) translateY(0) rotate(.4deg) scaleX(.9); }
+  50%{ transform:perspective(560px) rotateY(-36deg) translateY(-2.6px) rotate(-.5deg) scaleX(.9); }
+}
+#cyCast .cast-fig.hero.walking img{
+  animation:v21HeroWalk .30s ease-in-out infinite alternate !important;
+}
+@keyframes v21HeroWalk{
+  0%{ transform:perspective(640px) rotateY(-20deg) translateY(0) rotate(-1.7deg) scaleX(.92); }
+  100%{ transform:perspective(640px) rotateY(-20deg) translateY(-6px) rotate(1.9deg) scaleX(.92); }
+}
+#cyCast .cast-fig.hero.walking .cast-shadow{ animation:v21FootShadow .30s ease-in-out infinite alternate; }
+@keyframes v21FootShadow{ 0%{ transform:translateX(-50%) scaleX(1); opacity:.95; } 100%{ transform:translateX(-50%) scaleX(.8); opacity:.7; } }
+#cyCast .cast-fig.hero.walking .cast-inner{ transform-origin:50% 100%; }
+
+/* 코하쿠: 앉아 있는 느낌(?) — 살랑이는 꼬리 호흡 */
+#cyCast .cy-kohaku img{ animation:ckSit 3.8s ease-in-out infinite !important; filter:drop-shadow(0 6px 8px rgba(10,8,28,.5)); }
+
+/* 카구라: 오른쪽 툇마루에 걸터앉은 느낌 (발밑을 마루 앞단에 맞춰 자연스럽게 잘라 앉힘) */
+#cyCast .cast-fig.side-kagura.v21-seat img{
+  clip-path:inset(0 0 38% 0);
+  transform-origin:50% 100%;
+}
+#cyCast .cast-fig.side-kagura.v21-seat .cast-shadow{ bottom:37%; width:64%; height:12px; opacity:.6; }
+#cyCast .cast-fig.side-kagura.v21-seat .cast-name{ bottom:39%; }
+
+#cyCast .cast-name{
+  bottom:0; font-size:12.5px; letter-spacing:.5px; padding:0 8px;
+  color:#fff3de; background:rgba(14,10,34,.6); border:1px solid rgba(255,224,164,.3);
+}
+#cyCast .cast-fig.rest .cast-name{ opacity:.68; font-size:11.5px; }
+
+/* 종이 인형: 보랏빛 달빛에 맞춘 은은한 발광 */
+#cyCast .cy-doll .doll-halo{ background:radial-gradient(ellipse,rgba(255,228,176,.42),transparent 70%); }
+
+/* ---------- 6. reduced-motion 존중 ---------- */
+@media (prefers-reduced-motion: reduce){
+  #cyCast .cast-fig img, #cyCast .cast-fig.hero img, #cyCast .cast-fig.side-kagura img{ animation:none !important; }
+  #cyCast .cy-kohaku img, #cyCast .cy-doll .doll-body, #cyCast .cy-doll .doll-arm, #cyCast .cy-doll .doll-item{ animation:none !important; }
+  #scr-courtyard .hotspot .hs-ring, #scr-courtyard .hotspot::before{ animation:none !important; opacity:.5; }
+  .v21-ripple, .v21-ripple::after, .v21-step{ animation-duration:.35s; }
+}
