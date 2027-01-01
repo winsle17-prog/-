@@ -36,9 +36,9 @@ const ROLE_MOD = {
   '치유': { hp: 1.08, atk: 0.86, def: 1.0, spd: 4, crit: 0 },
   '보조': { hp: 1.0, atk: 0.9, def: 1.0, spd: 8, crit: 0 },
   '방어': { hp: 1.26, atk: 0.8, def: 1.45, spd: -4, crit: 0 },
-  '음양사': { hp: 1.0, atk: 1.0, def: 1.0, spd: 0, crit: 0 }
+  '백귀술사': { hp: 1.0, atk: 1.0, def: 1.0, spd: 0, crit: 0 }
 };
-const ROLE_BADGE = { '공격': '⚔', '속공': '🌀', '치유': '✿', '보조': '✦', '방어': '🛡', '음양사': '☯' };
+const ROLE_BADGE = { '공격': '⚔', '속공': '🌀', '치유': '✿', '보조': '✦', '방어': '🛡', '백귀술사': '☯' };
 
 /* ---- skill factories ---- */
 const SK = (o) => Object.assign({ cost: 0, kind: 'dmg', mult: 1.0, hits: 1, target: 'one', fx: 'slash', status: null, statusChance: 0, buff: null, buffTurns: 3, healPct: 0, energy: 1 }, o);
@@ -68,7 +68,7 @@ const DEFAULT_KITS = {
     skill: SK({ cost: 2, kind: 'buff', buff: 'defUp', target: 'all', fx: 'ring' }),
     ult: SK({ cost: 3, mult: 2.45, fx: 'slash', buff: 'defUp' })
   }),
-  '음양사': () => ({
+  '백귀술사': () => ({
     basic: SK({ mult: 1.0, fx: 'slash' }),
     skill: SK({ cost: 2, mult: 1.7, fx: 'dark', status: 'poison', statusChance: 0.4 }),
     ult: SK({ cost: 3, mult: 1.28, target: 'all', fx: 'pillar', buff: 'atkUp' })
@@ -92,7 +92,7 @@ const STATUS_ICON = { atkUp: '⚔↑', defUp: '🛡', atkDown: '💔', poison: '
 const CHARS = {};
 [
   {
-    id: 'sira', name: '백월의 시라', rarity: 'SSR', role: '음양사', img: 'assets/sira.png', voice: null, fixed: true,
+    id: 'sira', name: '백월의 시라', rarity: 'SSR', role: '백귀술사', img: 'assets/sira.png', voice: null, fixed: true,
     hp: 1450, atk: 240, def: 92, spd: 112, crit: 0.12,
     quote: '달이 기울면 이 뜰의 백귀가 길을 연다.',
     names: ['월광 베기', '월광 부적', '백월 강림'],
@@ -974,7 +974,7 @@ async function playSummonCinematic(results) {
    10. BATTLE
    ===================================================================== */
 let B = null;
-const WIN_LINES = { '공격': '…끝났군.', '속공': '바람이 멎으면, 승부도 끝나지.', '치유': '다들 무사한가요. 그걸로 됐어요.', '보조': '모두의 힘이 닿았군.', '방어': '길은 지켜졌다.', '음양사': '달빛이 돌아왔다.' };
+const WIN_LINES = { '공격': '…끝났군.', '속공': '바람이 멎으면, 승부도 끝나지.', '치유': '다들 무사한가요. 그걸로 됐어요.', '보조': '모두의 힘이 닿았군.', '방어': '길은 지켜졌다.', '백귀술사': '달빛이 돌아왔다.' };
 const SPEED = () => (B && B.fast ? 2 : 1);
 const sl = ms => new Promise(r => setTimeout(r, ms / (B ? SPEED() : 1)));
 
@@ -1772,7 +1772,7 @@ function renderSpells() {
   const sk = [def.kit.basic, def.kit.skill, def.kit.ult];
   const icons = ['🌙', '📜', '🌕']; const tags = ['기본', '스킬 · 도깨비불 2', '필살 · 도깨비불 3'];
   return `<div class="sp-wrap">
-    <div class="sp-art"><img src="${def.img}" alt=""><div class="sp-name"><b>${def.name}</b><small>☯ 음양사 · Lv.${lv}</small></div></div>
+    <div class="sp-art"><img src="${def.img}" alt=""><div class="sp-name"><b>${def.name}</b><small>☯ 백귀술사 · Lv.${lv}</small></div></div>
     <div class="sp-skills">
       ${sk.map((s, i) => `<div class="sp-skill"><div class="sk-ic">${icons[i]}</div><div><b>${esc(s.name)}</b><span class="sk-tag">${tags[i]}</span><p>${esc(s.desc)}</p></div></div>`).join('')}
       <div class="sp-stats">
