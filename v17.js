@@ -635,6 +635,7 @@
     chs.innerHTML = `<div class="br-side">
       <div class="br-side-h"><span class="br-seal">結</span><div><b>결계 돌파</b><small>상대 음양사 9인의 방어 결계</small></div></div>
       <div class="br-res"><div><small>보유 훈장</small><b>破 ${fmt(state.medals)}</b></div><div><small>달마 조각</small><b>${fmt(state.darumaShards)}</b></div></div>
+      <button class="v18-br-shop" id="btnBreachShop" type="button"><span class="v18-br-ic">店</span><span class="v18-br-tx"><b>달빛 상점</b><small>破 훈장 · 달마 조각 · 곡옥 교환</small></span><i class="v18-br-arrow">▸</i></button>
       <div class="br-prog"><div class="br-prog-t"><span>이번 주기 돌파</span><b>${doneN} / 9</b></div><div class="bar"><i style="width:${(doneN / 9 * 100).toFixed(1)}%"></i></div></div>
       <button class="v17-refresh" id="btnBreachRefresh"><b>전체 돌파 리프레시</b><small>새로운 상대 9인 소환</small></button>
       <div class="br-note">카드를 고르고 <b>도전</b>을 누르면 3D 전투로 진입한다.<br>승리하면 <b>破</b> 도장과 함께 <b>훈장 · 곡옥 · 금화 · 달마 조각</b>을 받는다.</div>
@@ -671,6 +672,8 @@
     map.querySelectorAll('.br-card').forEach(el => el.addEventListener('click', () => { try { SFX.click(); } catch (e) { } breachSel = +el.dataset.brc; v17BreachRender(); }));
     $$('[data-brc-go]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); try { SFX.click(); } catch (err) { } v17BreachStart(+b.dataset.brcGo); }));
     const rf = document.getElementById('btnBreachRefresh');
+    const bs = document.getElementById('btnBreachShop');
+    if (bs) bs.addEventListener('click', () => { if (window.V18 && V18.shop) V18.shop.open('medal'); });
     if (rf) rf.addEventListener('click', () => {
       try { SFX.coin(); } catch (e) { }
       state.breach.gen++; state.breach.cleared = {}; breachSel = 0; saveNow();
@@ -768,6 +771,7 @@
     HK.list.push(cut);
   }
   function hkBeanFly(sx, sy) {
+    if (window.V18 && V18.hyFx) return V18.hyFx.beanFly(sx, sy);   /* v1.8: 포물선 궤적 */
     const alley = document.getElementById('hkAlley'), fx = document.getElementById('hkFx'); if (!alley || !fx) return;
     const cx = (alley.clientWidth || 1200) / 2, cy = (alley.clientHeight || 360) - 14;
     const b = document.createElement('i'); b.className = 'hk-bean'; fx.appendChild(b);
@@ -780,6 +784,7 @@
     } catch (e) { setTimeout(() => { try { b.remove(); } catch (err) { } }, 210); }
   }
   function hkHitFx(sx, sy, cid, isYokai) {
+    if (window.V18 && V18.hyFx) return V18.hyFx.hit(sx, sy, cid, isYokai);   /* v1.8: 명중 스파크 */
     const fx = document.getElementById('hkFx'); if (!fx) return;
     const def = CHARS[cid]; const nm = def ? def.name : '';
     const pop = document.createElement('div'); pop.className = 'hk-pop';
