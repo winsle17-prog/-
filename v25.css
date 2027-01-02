@@ -610,3 +610,7 @@
 /* 준비 화면에서는 전투 턴 상반신 일러를 숨긴다 */
 #scr-battle.ready-mode #v24Bust{display:none !important;}
 #scr-battle.ready-mode #v24TurnRing{display:none !important;}
+
+/* 준비 화면에서 2D 일러 출전 식신(신규 12인 등)은 발판 위에 작게 서서 3D 배우와 겹침을 줄인다 */
+#scr-battle.ready-mode .uslot .unit:not(.has3d) .u-art{height:74% !important;}
+#scr-battle.ready-mode .uslot .unit:not(.has3d) .u-name{opacity:0 !important;}
