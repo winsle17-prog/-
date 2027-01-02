@@ -1371,25 +1371,32 @@
     if (art) Object.keys(SK23).forEach(id => { if (!art[id]) art[id] = {}; Object.keys(SK23[id]).forEach(k => { art[id][k] = SK23[id][k]; }); });
   } catch (e) { console.warn('v23k skill icons', e); }
 
-  /* ---------------- 1.5 전투 적 3D 모델 등록 (Meshy 생성 GLB, v23k) ---------------- */
+  /* ---------------- 1.5 전투 적 3D 모델 등록 (v2.6: 24인 v2 모델로 통일) ---------------- */
+  /* 24종에 없는 순수 몹 + 흑세이메이 계열 + 마을 코하쿠만 기존 e_*.glb 유지 */
   const ENEMY_GLB = {
-    e_karasu: 'assets/e_karasu.glb', e_hone: 'assets/e_hone.glb', e_aoandon: 'assets/e_aoandon.glb',
-    e_kijo: 'assets/e_kijo.glb', e_yasha: 'assets/e_yasha.glb', e_kuro: 'assets/e_kuro.glb',
-    e_higan: 'assets/e_higan.glb', e_orochi: 'assets/e_orochi.glb', kohaku_npc: 'assets/kohaku_npc.glb'
+    e_karasu: 'assets/e_karasu.glb', e_kijo: 'assets/e_kijo.glb', e_yasha: 'assets/e_yasha.glb',
+    e_higan: 'assets/e_higan.glb', e_orochi: 'assets/e_orochi.glb',
+    kohaku_npc: 'assets/kohaku_npc.glb'
   };
   const ENEMY_MODEL_KEY = {
-    /* 정확히 같은 종족의 3D 모델이 있는 적만 연결 (임시 대체·종족 불일치 매핑 금지) */
-    e_karasu: 'e_karasu', e_hone: 'e_hone', e_aoandon: 'e_aoandon', e_kijo: 'e_kijo', e_yasha: 'e_yasha',
-    e_kuro: 'e_kuro', e_higan: 'e_higan', e_orochi: 'e_orochi',
-    e_oni: 'oni', e_ubume: 'ubume'
+    /* v2.6 — 24인에 대응하는 적은 옛 e_*.glb 대신 새 v2 3D 모델 */
+    e_oni: 'oni', e_ubume: 'ubume', e_aoandon: 'aoandon', e_hone: 'hone_onna', e_kuro: 'kuro_mujo',
+    /* 24종에 없는 순수 몹은 기존 e_*.glb 유지 */
+    e_karasu: 'e_karasu', e_kijo: 'e_kijo', e_yasha: 'e_yasha', e_higan: 'e_higan', e_orochi: 'e_orochi',
+    /* 원작 챕터 보스 별칭 — 같은 모습의 24인 v2 모델(또는 기존 순수 몹)로 */
+    e_nekomata: 'e_kijo', e_zashiki_b: 'zashiki', e_shotengu: 'e_karasu', e_uwo: 'ubume', e_aodokke: 'e_yasha',
+    e_mugosa: 'hone_onna', e_yoho: 'aoandon', e_momoka: 'momo', e_manpa: 'mengpo', e_ibaraki_b: 'akatsuki',
+    e_momiji: 'e_kijo', e_kuroseimei: 'kuro_mujo', e_yumiboss: 'ubume', e_butterfly: 'e_karasu', e_jiangshi: 'hone_onna',
+    e_musou: 'kuro_mujo', e_yaobikuni: 'e_higan', e_final: 'kuro_mujo'
   };
+  try { V23.enemyModelKey = function (ref) { return ENEMY_MODEL_KEY[ref] || null; }; } catch (e) { }
   try {
     if (typeof B3D_MODELS !== 'undefined') {
       Object.keys(ENEMY_GLB).forEach(k => { if (!B3D_MODELS[k]) B3D_MODELS[k] = { url: ENEMY_GLB[k], tint: 0xffffff }; });
     }
     if (typeof B3D_PERSONA !== 'undefined') {
       Object.keys(ENEMY_GLB).forEach(k => {
-        if (!B3D_PERSONA[k]) B3D_PERSONA[k] = { move: 'walk', speed: 140, anim: 'walk', animScale: 0.9, stepPx: 60, hover: k === 'e_aoandon' ? 0.05 : 0, bobAmp: k === 'kohaku_npc' ? 0.025 : 0.052, bobFreq: k === 'kohaku_npc' ? 1.5 : 1.1, sway: 0.045, yawSway: 0.06, lean: 0.05, leanBreath: 0.02, rollBreath: 0.02, size: (k === 'e_orochi' ? 1.06 : k === 'kohaku_npc' ? 0.62 : k === 'e_aoandon' ? 0.9 : 0.98) };
+        if (!B3D_PERSONA[k]) B3D_PERSONA[k] = { move: 'walk', speed: 140, anim: 'walk', animScale: 0.9, stepPx: 60, hover: k === 'e_aoandon' ? 0.05 : 0, bobAmp: k === 'kohaku_npc' ? 0.025 : 0.052, bobFreq: k === 'kohaku_npc' ? 1.5 : 1.1, sway: 0.045, yawSway: 0.06, lean: 0.05, leanBreath: 0.02, rollBreath: 0.02, size: (k === 'e_orochi' ? 1.06 : k === 'kohaku_npc' ? 0.62 : 0.98) };
       });
     }
     const BT = window.Battle3D;
@@ -1419,8 +1426,6 @@
             const ref = u.ref || '';
             const k = ENEMY_MODEL_KEY[ref];
             if (k && this.tpl && this.tpl[k]) return k;
-            if (ref === 'e_ubume' && this.tpl && this.tpl.ubume) return 'ubume';
-            if (ref === 'e_oni' && this.tpl && this.tpl.oni) return 'oni';
             return null;
           }
         } catch (e) { }
@@ -1464,7 +1469,7 @@
   const V3D = {
     ready: false, active: false, renderer: null, scene: null, camera: null, canvas: null,
     actors: [], dolls: [], raf: 0, lastT: 0, texSoft: null, sig: '', built: 0,
-    err: '', tplFail: []
+    err: '', tplFail: [], lastFade: null
   };
   V23.village3d = V3D;
 
@@ -1574,10 +1579,33 @@
       });
       const root = new THREE.Group(); root.add(model); root.rotation.order = 'YXZ';
       const mixer = new THREE.AnimationMixer(model);
-      const clip = tpl.clips.Walking || tpl.clips.Running || tpl.clips.mage_soell_cast || null;
-      const hasWalk = !!clip && !clip._v23kDummy;   /* 진짜 걷기 애니메이션이 있는 모델만 재생 */
-      let action = null;
-      if (clip) { action = mixer.clipAction(clip); action.play(); try { mixer.setTime(tpl.idleT || 0); } catch (e) { } }
+      const walkClip = tpl.clips.Walking || tpl.clips.Running || tpl.clips.mage_soell_cast || null;
+      const runClip = tpl.clips.Running || null;
+      const hasWalk = !!walkClip && !walkClip._v23kDummy;   /* 진짜 걷기 애니메이션이 있는 모델만 재생 */
+      /* v2.6 — AnimationMixer 크로스페이드(대기 ↔ 걷기 ↔ 뛰기):
+         · idle  : 걷기 클립의 다리 교차 프레임(idleT)에 멈춰 세워 둔 대기 자세(미세 호흡은 time 미세 진동)
+         · walk  : Walking 클립 루프
+         · run   : Running 클립 루프 */
+      const acts = { idle: null, walk: null, run: null };
+      if (hasWalk) {
+        /* 같은 클립을 여러 action으로 쓸 때는 clipAction이 캐시로 같은 action을 돌려주므로 idle용은 클립을 복제한다 */
+        const idleClip = (walkClip.clone ? walkClip.clone() : walkClip);
+        acts.idle = mixer.clipAction(idleClip);
+        acts.idle.setLoop(THREE.LoopRepeat, Infinity); acts.idle.play(); acts.idle.paused = true; acts.idle.time = tpl.idleT || 0;
+        acts.idle.setEffectiveWeight(1);
+        acts.walk = mixer.clipAction(walkClip);
+        acts.walk.setLoop(THREE.LoopRepeat, Infinity); acts.walk.setEffectiveWeight(0); acts.walk.enabled = true;
+        if (runClip && !runClip._v23kDummy) {
+          const runC = (runClip === walkClip && runClip.clone) ? runClip.clone() : runClip;
+          acts.run = mixer.clipAction(runC);
+          acts.run.setLoop(THREE.LoopRepeat, Infinity); acts.run.setEffectiveWeight(0); acts.run.enabled = true;
+        }
+      } else {
+        /* 정적 모델 — 클립 없이 절차적 호흡·둥실·스웨이 */
+        const dummy = tpl.clips.Walking || walkClip;
+        if (dummy) { acts.idle = mixer.clipAction(dummy); }
+      }
+      const action = acts.idle;
       /* 접지 그림자 + 달빛 드리운 그림자 */
       const shGeo = new THREE.PlaneGeometry(1, 1); geos.push(shGeo);
       const shMat = new THREE.MeshBasicMaterial({ map: V3D.texSoft, color: 0x1b1846, transparent: true, opacity: 0.46, depthWrite: false, toneMapped: false });
@@ -1587,14 +1615,16 @@
       V3D.scene.add(root);
       const a = {
         kind: f.kind, key: f.key, cid: f.cid, el: f.el, root: root, model: model, mats: mats, geos: geos,
-        mixer: mixer, action: action, clip: clip, hasWalk: hasWalk, idleT: tpl.idleT || 0, time: tpl.idleT || 0,
-        wx: f.wx, wy: f.wy, h: f.h, baseYaw: yawFor(f, i, figs.length), phase: i * 1.37 + 0.4, walking: false, facing: 1,
-        slotYaw: (f.kind === 'side' ? -0.4 : 0), yawCur: null, yawT: 0, yawOff: 0, depth: 1, dirX: 0, dirY: -1, prevX: null, prevY: null, walkYaw: null
+        mixer: mixer, action: action, acts: acts, clip: walkClip, hasWalk: hasWalk, idleT: tpl.idleT || 0, time: tpl.idleT || 0,
+        wx: f.wx, wy: f.wy, rx: null, ry: null, h: f.h, baseYaw: yawFor(f, i, figs.length), phase: i * 1.37 + 0.4, walking: false, facing: 1,
+        slotYaw: (f.kind === 'side' ? -0.4 : 0), yawCur: null, yawT: 0, yawOff: 0, depth: 1, dirX: 0, dirY: -1, prevX: null, prevY: null, walkYaw: null,
+        animState: 'idle', animSpeed: 0, animScale: 1, spd: 0, fadeCount: 0, crossFadeDur: 0.30, isStatic: !hasWalk
       };
       V3D.actors.push(a);
       try { f.el.classList.add('v23-3d'); } catch (e) { }
       /* 자유 배회 상태 이어받기(캐스트가 바뀌어도 위치 유지) */
       try { const st0 = roamInit(a, performance.now()); a.wx = st0.x; a.wy = st0.y; } catch (e) { }
+      a.rx = a.wx; a.ry = a.wy; a.prevX = a.wx; a.prevY = a.wy;
     });
     /* 3D 모델이 없는 피규어는 2D 유지 */
     figs.forEach(f => { if (!V3D.actors.some(a => a.el === f.el)) { try { f.el.classList.remove('v23-3d'); } catch (e) { } } });
@@ -1973,30 +2003,36 @@
     try { roamStep(now, dt, t); } catch (e) { V3D.err = String(e && e.stack || e); }
     for (let i = 0; i < V3D.actors.length; i++) {
       const a = V3D.actors[i];
-      const g = v3dGround(a.wx, a.wy);
+      /* ---- v2.6: 렌더 위치(rx, ry)가 논리 위치(wx, wy)를 지수 감쇠로 따라가 출발 가속 · 도착 감속(ease-in/out)을 만든다 ---- */
+      if (a.rx == null) { a.rx = a.wx; a.ry = a.wy; }
+      const followK = 1 - Math.exp(-dt * 10.5);
+      a.rx += (a.wx - a.rx) * followK; a.ry += (a.wy - a.ry) * followK;
+      if (Math.abs(a.wx - a.rx) < 0.015) a.rx = a.wx;
+      if (Math.abs(a.wy - a.ry) < 0.015) a.ry = a.wy;
+      const g = v3dGround(a.rx, a.ry);
       const p0 = v3dProject(g.x, 0, g.z), p1 = v3dProject(g.x, 1.9, g.z);
-      const depth = roamDepth(a.wy);      /* 위(안쪽)일수록 작게 · 아래(앞)일수록 크게 */
+      const depth = roamDepth(a.ry);      /* 위(안쪽)일수록 작게 · 아래(앞)일수록 크게 */
       a.depth = depth;
       const scale = a.h * depth / Math.max(8, (p0.y - p1.y));
-      const bobY = a.walking ? Math.abs(Math.sin(t * 8.2 + a.phase)) * 0.02 : 0;
-      /* 깊이(z)는 v3dGround가 화면 y에서 역투영해 정한다 → z 버퍼가 앞/뒤를 자연스럽게 가린다 */
-      a.root.position.set(g.x, bobY, g.z);
-      a.root.scale.setScalar(scale);
-      /* ---- v2.3w: 걷는 동안은 실제 이동 벡터(화면 +x 오른쪽 · +y 아래=카메라 쪽)를 바라본다 ----
+      /* ---- 렌더 이동 벡터 → 실제 이동 속도(px/s) → 부드러운 속도 감쇠 ---- */
+      if (a.prevX == null) { a.prevX = a.rx; a.prevY = a.ry; }
+      const mdx = a.rx - a.prevX, mdy = a.ry - a.prevY;
+      a.prevX = a.rx; a.prevY = a.ry;
+      const msp = Math.hypot(mdx, mdy);
+      a.mvx = mdx; a.mvy = mdy;
+      const instSpd = msp / dt;
+      a.spd += (instSpd - a.spd) * Math.min(1, dt * 13);
+      if (a.spd < 0.4) a.spd = 0;
+      /* ---- 걷는 동안은 실제 이동 벡터(화면 +x 오른쪽 · +y 아래=카메라 쪽)를 바라본다 ----
          모델 정면 = 로컬 +Z (Battle3D와 같은 규약: rotation.y=yaw 일 때 정면 = (sin yaw, cos yaw))
          · 오른쪽(+x)으로 걸으면 yaw=+π/2 → 오른쪽 옆모습 · 왼쪽(-x) → yaw=-π/2 → 왼쪽 옆모습
          · 아래(카메라 쪽 +y) → yaw≈0 정면 · 위(안쪽 -y) → yaw≈π 등 뒤 */
-      if (a.prevX == null) { a.prevX = a.wx; a.prevY = a.wy; }
-      const mdx = a.wx - a.prevX, mdy = a.wy - a.prevY;
-      a.prevX = a.wx; a.prevY = a.wy;
-      const msp = Math.hypot(mdx, mdy);
-      a.mvx = mdx; a.mvy = mdy;
       let yawT;
-      if (a.walking && msp > 0.015) {
+      if (a.walking && msp > 0.02) {
         yawT = Math.atan2(mdx, mdy);
         a.walkYaw = yawT;                 /* 마지막으로 걸은 방향(디버그·검증용) */
-      } else if (a.walking && a.walkYaw != null) {
-        yawT = a.walkYaw;                 /* 프레임 간 이동이 아주 작을 때는 직전 이동 방향 유지 */
+      } else if ((a.walking || a.spd > 6) && a.walkYaw != null) {
+        yawT = a.walkYaw;                 /* 프레임 간 이동이 아주 작거나 멈추는 감속 구간: 직전 이동 방향 유지 */
       } else {
         /* 멈추고 쉴 때: 천천히 정면(카메라) 쪽 3/4로 살짝 풀어 주며 좌우를 살핀다 */
         if (a.kind === 'hero') yawT = 0.22 + Math.sin(t * 0.55 + a.phase) * 0.24;
@@ -2006,16 +2042,62 @@
       if (a.yawCur == null) a.yawCur = yawT;
       else {
         const dyaw = Math.atan2(Math.sin(yawT - a.yawCur), Math.cos(yawT - a.yawCur));
-        a.yawCur += dyaw * Math.min(1, dt * 9);          /* 최단각 부드러운 lerp */
+        a.yawCur += dyaw * Math.min(1, 1 - Math.exp(-dt * 7.5));   /* v2.6: 최단각 감쇠 보간(스냅 없이 부드럽게 회전) */
       }
       const yaw = a.yawCur;
-      const sway = Math.sin(t * 0.8 + a.phase) * (a.walking ? 0.007 : 0.018);
-      a.root.rotation.y = yaw + sway;
-      a.root.rotation.z = a.walking ? Math.sin(t * 8.4 + a.phase) * 0.03 : Math.sin(t * 0.95 + a.phase * 1.7) * 0.012;
-      if (a.mixer) {
-        if (a.walking && a.hasWalk && a.clip) { a.time += dt * 1.9; a.mixer.setTime(a.time); }
-        else { a.mixer.setTime(a.idleT + Math.sin(t * 0.85 + a.phase) * 0.045 + Math.sin(t * 1.9 + a.phase) * 0.012); a.time = a.idleT; }
+      /* ---- v2.6: AnimationMixer 상태 전환 — idle ↔ walk ↔ run 크로스페이드(0.30s) + 속도 비례 재생 속도 ---- */
+      let bobY = 0, rollZ = 0, squashY = 1, yawSwayAmp = 0.016;
+      if (a.hasWalk) {
+        const want = a.spd < 9 ? 'idle' : (a.spd >= 150 ? 'run' : 'walk');
+        const cur = a.animState;
+        if (want !== cur) {
+          const prev = a.acts ? a.acts[cur] : null, next = a.acts ? a.acts[want] : null;
+          if (next && next !== prev) {
+            if (want !== 'idle') {
+              next.reset(); next.enabled = true; next.paused = false;
+              next.setLoop(THREE.LoopRepeat, Infinity); next.setEffectiveTimeScale(1); next.play();
+            }
+            if (prev) prev.crossFadeTo(next, a.crossFadeDur, true);   /* 부드러운 크로스페이드 0.30s */
+            else next.setEffectiveWeight(1);
+            a.animState = want; a.fadeCount++;
+            V3D.lastFade = { key: a.key, from: cur, to: want, at: now, dur: a.crossFadeDur };
+          }
+        }
+        const act = a.acts ? a.acts[a.animState] : null;
+        if (a.animState === 'idle') {
+          if (act) {
+            const cd = (act.getClip && act.getClip()) ? act.getClip().duration : 1;
+            act.time = ((a.idleT + Math.sin(t * 0.85 + a.phase) * 0.045 + Math.sin(t * 1.9 + a.phase) * 0.012) % cd + cd) % cd;
+          }
+          a.animSpeed = 0; a.animScale = 1;
+          bobY = Math.sin(t * 1.15 + a.phase) * 0.006;
+        } else if (act) {
+          /* 발 미끄러짐(문워크) 방지: 실제 이동 속도에 비례해 timeScale 연동 — 정지 직전 서서히 감속 */
+          const ref = a.animState === 'run' ? 210 : 92;
+          const ts = Math.max(0.28, Math.min(2.4, a.spd / ref));
+          act.setEffectiveTimeScale(ts);
+          a.animSpeed = a.spd; a.animScale = ts;
+          bobY = a.animState === 'run' ? Math.abs(Math.sin(t * 11.5 + a.phase)) * 0.012 : Math.abs(Math.sin(t * 8.2 + a.phase)) * 0.006;
+        }
+        yawSwayAmp = a.spd > 9 ? 0.006 : 0.016;
+        rollZ = a.spd > 9 ? Math.sin(t * (a.animState === 'run' ? 11.2 : 8.0) + a.phase) * (a.animState === 'run' ? 0.028 : 0.018)
+                          : Math.sin(t * 0.95 + a.phase * 1.7) * 0.012;
+      } else {
+        /* 정적 GLB 5종(코하쿠·산토끼·맹파·시시오·염라) — 클립 대신 절차적 호흡·둥실·미세 기울기·스웨이 */
+        const S = (typeof B3D_STATIC !== 'undefined' && B3D_STATIC[a.key]) || { breathe: 0.026, freq: 1.3, float: 0.018, roll: 0.02, yaw: 0.05, squash: 0.012 };
+        const bt = Math.sin(t * S.freq * 6.283 * 0.24 + a.phase);
+        const bt2 = Math.sin(t * 0.62 + a.phase * 1.37);
+        bobY = bt * S.breathe + S.float + (a.spd > 4 ? Math.abs(Math.sin(t * (a.spd > 120 ? 10.5 : 7.4) + a.phase)) * 0.022 : 0);
+        rollZ = bt2 * S.roll + (a.spd > 4 ? Math.sin(t * 7.2 + a.phase) * 0.018 : 0);
+        squashY = 1 + bt * S.squash;
+        yawSwayAmp = S.yaw;
+        a.animSpeed = a.spd; a.animScale = 0;
       }
+      const sway = Math.sin(t * 0.8 + a.phase) * yawSwayAmp;
+      a.root.position.set(g.x, bobY, g.z);
+      a.root.scale.set(scale, scale * squashY, scale);
+      a.root.rotation.set(0, yaw + sway, rollZ);
+      if (a.mixer) a.mixer.update(dt);
       a.root.visible = true;
     }
     for (let i = 0; i < V3D.dolls.length; i++) {
@@ -2075,7 +2157,8 @@
     return {
       supported: v3dSupported(), ready: !!(B3 && B3.ready), active: V3D.active, actors: V3D.actors.length, dolls: V3D.dolls.length,
       built: V3D.built, tplFail: V3D.tplFail.slice(), err: V3D.err,
-      list: V3D.actors.map(a => ({ key: a.key, kind: a.kind, wx: Math.round(a.wx), wy: Math.round(a.wy), h: a.h, depth: +(a.depth || 1).toFixed(3), scale: +(a.root ? a.root.scale.x : 1).toFixed(4), walking: !!a.walking, yaw: +(((a.root && a.root.rotation.y) || 0)).toFixed(3), yawT: +((a.yawT || 0)).toFixed(3), mvx: +(a.mvx || 0).toFixed(2), mvy: +(a.mvy || 0).toFixed(2) })),
+      list: V3D.actors.map(a => ({ key: a.key, kind: a.kind, wx: Math.round(a.wx), wy: Math.round(a.wy), rx: +(a.rx == null ? a.wx : a.rx).toFixed(1), ry: +(a.ry == null ? a.wy : a.ry).toFixed(1), h: a.h, depth: +(a.depth || 1).toFixed(3), scale: +(a.root ? a.root.scale.x : 1).toFixed(4), walking: !!a.walking, yaw: +(((a.root && a.root.rotation.y) || 0)).toFixed(3), yawT: +((a.yawT || 0)).toFixed(3), mvx: +(a.mvx || 0).toFixed(2), mvy: +(a.mvy || 0).toFixed(2), animState: a.animState || 'idle', animSpeed: +(a.animSpeed || 0).toFixed(1), animScale: +(a.animScale || 0).toFixed(3), spd: +(a.spd || 0).toFixed(1), fades: a.fadeCount || 0, isStatic: !!a.isStatic, crossFadeDur: a.crossFadeDur || 0.3 })),
+      lastFade: V3D.lastFade,
       roam: {
         poly: ROAM_POLY,
         states: Object.keys(ROAM.states).map(k => { const s = ROAM.states[k]; return { key: k, x: +s.x.toFixed(1), y: +s.y.toFixed(1), mode: s.mode, walking: !!s.walking, kagura: !!s.kagura }; }),

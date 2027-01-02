@@ -32,7 +32,7 @@
     hot: { journey: { x: 826 + CX0, y: 338 }, summon: { x: 1256 + CX0, y: 232 }, village: { x: 1130 + CX0, y: 548 } }
   };
 
-  const S = { walking: false, raf: 0, last: 0, camFollow: false, stepT: 0, stepSide: 1, userPanned: false, panRaf: 0, panLast: 0, settleT: [], dbgCam: 0, dbgErr: '', dbgTick: 0 };
+  const S = { walking: false, raf: 0, last: 0, camFollow: false, stepT: 0, stepSide: 1, userPanned: false, panRaf: 0, panLast: 0, settleT: [], dbgCam: 0, dbgErr: '', dbgTick: 0, walkV: 0 };
 
   function heroObj() { try { return (window.V14World && V14World.cyHero) ? V14World.cyHero : null; } catch (e) { return null; } }
   function isPortrait() { try { return !!(window.V15 && V15.cyPortrait); } catch (e) { return false; } }
@@ -182,19 +182,25 @@
     const h = heroObj(); if (!h) { S.raf = 0; return; }
     const dt = Math.min(48, Math.max(1, t - S.last)); S.last = t; S.dbgTick++;
     if (h.walk) {
-      const d = h.tx - h.x; const sp = SPEED * dt / 1000;
-      if (Math.abs(d) <= sp) { h.x = h.tx; h.walk = false; }
+      const d = h.tx - h.x; const remain = Math.abs(d);
+      /* v2.6: 출발 가속(ease-in) + 도착 직전 감속(ease-out) — 뚝 멈추거나 툭 튀지 않는다 */
+      S.walkV += (1 - S.walkV) * Math.min(1, dt / 120);
+      const easeOut = remain < 84 ? Math.max(0.22, remain / 84) : 1;
+      const sp = SPEED * dt / 1000 * Math.max(0.001, S.walkV) * easeOut;
+      if (remain <= sp) { h.x = h.tx; h.walk = false; }
       else { h.x += Math.sign(d) * sp; }
-      if (Math.abs(d) > 6) h.facing = d < 0 ? -1 : 1;
+      if (remain > 6) h.facing = d < 0 ? -1 : 1;
       updateHeroDom();
-      S.stepT -= dt;
+      S.stepT -= dt * Math.max(0.3, S.walkV);
       if (S.stepT <= 0) { S.stepT = 195; spawnStep(h.x + (S.stepSide > 0 ? 15 : -15), LS.hero.y - 3); S.stepSide = -S.stepSide; }
+    } else {
+      S.walkV += (0 - S.walkV) * Math.min(1, dt / 70);
     }
     if (S.camFollow && !pan.dragging) {
       try {
         const tgt = camTargetFor(h.x);
         const diff = tgt - pan.x;
-        const k = 1 - Math.pow(0.90, dt / 16.667);      /* 부드러운 lerp (프레임당 ~10%, 시상수 ~160ms) */
+        const k = 1 - Math.pow(0.938, dt / 16.667);      /* v2.6: 더 부드러운 lerp 댐핑(시상수 ~260ms) — 끊김 없는 카메라 추종 */
         S.dbgCam++;
         /* 걷는 중에는 절대 추종을 끝내지 않는다(첫 프레임 dt가 작아 diff≈0 이 되는 경우 방지) */
         if (!h.walk && Math.abs(diff) < 0.35) { pan.x = tgt; S.camFollow = false; updatePan(); }

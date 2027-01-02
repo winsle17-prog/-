@@ -3783,36 +3783,71 @@ $$('[data-back]').forEach(b => b.addEventListener('click', () => { SFX.click(); 
        · 상태: 결빙=반투명 얼음 결정+푸른 틴트+서리 입자 / 기절=노란 별·링 회전+띠용띠용 흔들림
    ===================================================================== */
 /* 물러난 달빛 배경 위에서 또렷이 살아나는 쿨 문라이트 틴트 — 과한 흰 발광 없이 배경보다 밝게 */
+/* v2.6 — 24인 v2 3D 모델 전원 투입(assets/models_v26/<id>.glb).
+   인간형 19명 = 리깅(Running/Walking 클립) · 비인간형 5명(kohaku·yama·mengpo·shishio·enma) = 정적 GLB */
 const B3D_MODELS = {
-  sira:   { url: 'assets/seimei_v3.glb', tint: 0xd4e0eb },
-  yukino: { url: 'assets/yuki_v2.glb',   tint: 0xd0e4f6 },   /* 창백한 냉기 톤 (달빛 아래 옅은 청백) */
-  kohaku: { url: 'assets/kohaku_v2.glb', tint: 0xd8e0e8 },
-  oni:    { url: 'assets/oni_v4_anim.glb', tint: 0xd4d6dc }, /* v1.5: Attack·Hit_Reaction 클립 포함 리깅본 (아군 도깨비·적 e_oni 공용) */
-  /* v1.5 신규 리깅 3D 식신 (Walking/Running 클립) — 세이메이 100% 기준 상대 키는 B3D_PERSONA.size */
-  kagura:   { url: 'assets/kagura.glb',    tint: 0xe4d6d4 },  /* 카구라 — 붉은 무녀복 */
-  tenmaru:  { url: 'assets/ootengu.glb',   tint: 0xd4d8e8 },  /* 오오텐구 — 푸른 천구 */
-  akatsuki: { url: 'assets/ibaraki.glb',   tint: 0xdcd0ca },  /* 자목동자 — 어두운 귀신 무사 */
-  zashiki:  { url: 'assets/zashiki.glb',   tint: 0xe6d8ca },  /* 좌부동자 — 붉은 도롱이 동자 */
-  yama:     { url: 'assets/yamausagi.glb', tint: 0xecdfd6 },  /* 산토끼 — 토끼 소녀 */
-  ubume:    { url: 'assets/ubume.glb',     tint: 0xd6d4e4 },  /* 고획조 — 깃털 우산 어미 새 */
-  mio:      { url: 'assets/mio.glb',       tint: 0xe2d4d4 },  /* 삼미호 — 붉은 여우 소녀 */
-  hiromasa: { url: 'assets/hiromasa.glb',  tint: 0xd8cfc4 }   /* 히로마사 — 활의 음양사 */
+  sira:      { url: 'assets/models_v26/sira.glb',      tint: 0xd4e0eb },  /* 세이메이 */
+  yukino:    { url: 'assets/models_v26/yukino.glb',    tint: 0xd0e4f6 },  /* 설녀 — 창백한 냉기 톤 */
+  kohaku:    { url: 'assets/models_v26/kohaku.glb',    tint: 0xd8e0e8 },  /* 코하쿠 — 정적 */
+  oni:       { url: 'assets/models_v26/oni.glb',       tint: 0xd4d6dc },  /* 적도깨비(아군 도깨비·적 e_oni 공용) */
+  kagura:    { url: 'assets/models_v26/kagura.glb',    tint: 0xe4d6d4 },  /* 카구라 — 붉은 무녀복 */
+  tenmaru:   { url: 'assets/models_v26/tenmaru.glb',   tint: 0xd4d8e8 },  /* 다이텐구 — 푸른 천구 */
+  akatsuki:  { url: 'assets/models_v26/akatsuki.glb',  tint: 0xdcd0ca },  /* 자목동자 — 어두운 귀신 무사 */
+  zashiki:   { url: 'assets/models_v26/zashiki.glb',   tint: 0xe6d8ca },  /* 좌부동자 — 붉은 도롱이 동자 */
+  yama:      { url: 'assets/models_v26/yama.glb',      tint: 0xecdfd6 },  /* 산토끼 — 정적 */
+  ubume:     { url: 'assets/models_v26/ubume.glb',     tint: 0xd6d4e4 },  /* 고획조 — 깃털 우산 어미 새 */
+  mio:       { url: 'assets/models_v26/mio.glb',       tint: 0xe2d4d4 },  /* 삼미호 — 붉은 여우 소녀 */
+  hiromasa:  { url: 'assets/models_v26/hiromasa.glb',  tint: 0xd8cfc4 },  /* 히로마사 — 활의 음양사 */
+  /* v2.6 신규 12인 */
+  shuten:    { url: 'assets/models_v26/shuten.glb',    tint: 0xdcd2e6 },  /* 주천동자 (Mixamo 54관절 리깅) */
+  arakawa:   { url: 'assets/models_v26/arakawa.glb',   tint: 0xd6dcec },  /* 아라카와 */
+  enma:      { url: 'assets/models_v26/enma.glb',      tint: 0xd8d4e0 },  /* 염라 — 정적 */
+  ryomen:    { url: 'assets/models_v26/ryomen.glb',    tint: 0xe2d2cc },  /* 양면불 */
+  shishio:   { url: 'assets/models_v26/shishio.glb',   tint: 0xe6dcd0 },  /* 시시오 — 4족 사슴 켄타우로스(정적) */
+  aoandon:   { url: 'assets/models_v26/aoandon.glb',   tint: 0xcfe0ea },  /* 청행등 */
+  momo:      { url: 'assets/models_v26/momo.glb',      tint: 0xf0d8d8 },  /* 모모카 */
+  shiro_mujo:{ url: 'assets/models_v26/shiro_mujo.glb', tint: 0xe0e2ee }, /* 백무상 */
+  kuro_mujo: { url: 'assets/models_v26/kuro_mujo.glb', tint: 0xd0d0dc },  /* 흑무상 */
+  mengpo:    { url: 'assets/models_v26/mengpo.glb',    tint: 0xdcd6e2 },  /* 맹파 — 정적 */
+  inugami:   { url: 'assets/models_v26/inugami.glb',   tint: 0xdcd4d0 },  /* 이누가미 */
+  hone_onna: { url: 'assets/models_v26/hone_onna.glb', tint: 0xe2dce4 }   /* 골녀 */
 };
 /* 개성 프로필: 이동 방식·속도·대기 호흡·시전 모션 (식신별 무게감) · size = 세이메이(1.0) 대비 상대 키 */
 const B3D_PERSONA = {
   sira:   { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.85, stepPx: 62, hover: 0.0,  bobAmp: 0.022, bobFreq: 1.3, sway: 0.022, yawSway: 0.038, lean: 0.03 },
-  yukino: { move: 'glide', speed: 195, anim: null,   animScale: 1.0,  stepPx: 74, hover: 0.13, bobAmp: 0.062, bobFreq: 1.05, sway: 0.026, yawSway: 0.05,  lean: 0.10 },
+  yukino: { move: 'walk',  speed: 175, anim: 'walk', animScale: 0.95, stepPx: 66, hover: 0.03, bobAmp: 0.04,  bobFreq: 1.1,  sway: 0.026, yawSway: 0.05,  lean: 0.06 },
   kohaku: { move: 'run',   speed: 300, anim: 'run',  animScale: 1.22, stepPx: 82, hover: 0.0,  bobAmp: 0.048, bobFreq: 3.0,  sway: 0.016, yawSway: 0.05,  lean: 0.09 },
   oni:    { move: 'run',   speed: 190, anim: 'run',  animScale: 1.45, stepPx: 70, hover: 0.0,  bobAmp: 0.036, bobFreq: 2.0,  sway: 0.055, yawSway: 0.045, lean: 0.08 },
-  /* v1.5 신규 3D 식신 */
-  kagura:   { move: 'glide', speed: 185, anim: null,   animScale: 1.0,  stepPx: 70, hover: 0.075, bobAmp: 0.046, bobFreq: 1.12, sway: 0.03,  yawSway: 0.05,  lean: 0.075, size: 0.96 },
-  tenmaru:  { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.86, stepPx: 62, hover: 0.055, bobAmp: 0.032, bobFreq: 1.25, sway: 0.022, yawSway: 0.04,  lean: 0.032, size: 1.03 },
-  akatsuki: { move: 'walk',  speed: 138, anim: 'walk', animScale: 0.80, stepPx: 58, hover: 0.0,   bobAmp: 0.026, bobFreq: 1.35, sway: 0.02,  yawSway: 0.032, lean: 0.036, size: 1.04 },
-  zashiki:  { move: 'walk',  speed: 165, anim: 'walk', animScale: 1.15, stepPx: 54, hover: 0.0,   bobAmp: 0.034, bobFreq: 1.9,  sway: 0.03,  yawSway: 0.05,  lean: 0.045, size: 0.86 },
-  yama:     { move: 'run',   speed: 205, anim: 'run',  animScale: 1.28, stepPx: 70, hover: 0.0,   bobAmp: 0.05,  bobFreq: 2.3,  sway: 0.028, yawSway: 0.055, lean: 0.075, size: 0.88 },
-  ubume:    { move: 'glide', speed: 175, anim: null,   animScale: 1.0,  stepPx: 66, hover: 0.09,  bobAmp: 0.05,  bobFreq: 1.1,  sway: 0.028, yawSway: 0.045, lean: 0.08,  size: 0.99 },
-  mio:      { move: 'run',   speed: 190, anim: 'run',  animScale: 1.05, stepPx: 64, hover: 0.03,  bobAmp: 0.04,  bobFreq: 1.6,  sway: 0.03,  yawSway: 0.05,  lean: 0.06,  size: 0.95 },
-  hiromasa: { move: 'walk',  speed: 148, anim: 'walk', animScale: 0.9,  stepPx: 62, hover: 0.0,   bobAmp: 0.026, bobFreq: 1.35, sway: 0.022, yawSway: 0.038, lean: 0.035, size: 1.0 }
+  /* 기존 12인 (v2 리깅 모델 기준) */
+  kagura:   { move: 'walk',  speed: 180, anim: 'walk', animScale: 0.95, stepPx: 68, hover: 0.02, bobAmp: 0.034, bobFreq: 1.12, sway: 0.03,  yawSway: 0.05,  lean: 0.055, size: 0.96 },
+  tenmaru:  { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.86, stepPx: 62, hover: 0.04, bobAmp: 0.032, bobFreq: 1.25, sway: 0.022, yawSway: 0.04,  lean: 0.032, size: 1.03 },
+  akatsuki: { move: 'walk',  speed: 138, anim: 'walk', animScale: 0.80, stepPx: 58, hover: 0.0,  bobAmp: 0.026, bobFreq: 1.35, sway: 0.02,  yawSway: 0.032, lean: 0.036, size: 1.04 },
+  zashiki:  { move: 'walk',  speed: 165, anim: 'walk', animScale: 1.15, stepPx: 54, hover: 0.0,  bobAmp: 0.034, bobFreq: 1.9,  sway: 0.03,  yawSway: 0.05,  lean: 0.045, size: 0.86 },
+  yama:     { move: 'run',   speed: 205, anim: 'run',  animScale: 1.28, stepPx: 70, hover: 0.0,  bobAmp: 0.05,  bobFreq: 2.3,  sway: 0.028, yawSway: 0.055, lean: 0.075, size: 0.88 },
+  ubume:    { move: 'walk',  speed: 170, anim: 'walk', animScale: 0.9,  stepPx: 62, hover: 0.03, bobAmp: 0.04,  bobFreq: 1.1,  sway: 0.028, yawSway: 0.045, lean: 0.06,  size: 0.99 },
+  mio:      { move: 'run',   speed: 190, anim: 'run',  animScale: 1.05, stepPx: 64, hover: 0.02, bobAmp: 0.04,  bobFreq: 1.6,  sway: 0.03,  yawSway: 0.05,  lean: 0.06,  size: 0.95 },
+  hiromasa: { move: 'walk',  speed: 148, anim: 'walk', animScale: 0.9,  stepPx: 62, hover: 0.0,  bobAmp: 0.026, bobFreq: 1.35, sway: 0.022, yawSway: 0.038, lean: 0.035, size: 1.0 },
+  /* v2.6 신규 12인 */
+  shuten:    { move: 'walk',  speed: 150, anim: 'walk', animScale: 0.88, stepPx: 62, hover: 0.01, bobAmp: 0.028, bobFreq: 1.3,  sway: 0.022, yawSway: 0.04,  lean: 0.035, size: 1.0 },
+  arakawa:   { move: 'walk',  speed: 152, anim: 'walk', animScale: 0.9,  stepPx: 62, hover: 0.0,  bobAmp: 0.026, bobFreq: 1.25, sway: 0.024, yawSway: 0.04,  lean: 0.036, size: 0.98 },
+  enma:      { move: 'glide', speed: 170, anim: null,   animScale: 1.0,  stepPx: 64, hover: 0.06, bobAmp: 0.05,  bobFreq: 0.95, sway: 0.03,  yawSway: 0.05,  lean: 0.06,  size: 1.05 },
+  ryomen:    { move: 'run',   speed: 195, anim: 'run',  animScale: 1.15, stepPx: 68, hover: 0.0,  bobAmp: 0.038, bobFreq: 1.8,  sway: 0.04,  yawSway: 0.05,  lean: 0.07,  size: 1.06 },
+  shishio:   { move: 'run',   speed: 205, anim: 'run',  animScale: 1.3,  stepPx: 74, hover: 0.015, bobAmp: 0.046, bobFreq: 1.9,  sway: 0.022, yawSway: 0.045, lean: 0.05,  size: 1.02 },
+  aoandon:   { move: 'glide', speed: 185, anim: null,   animScale: 1.0,  stepPx: 68, hover: 0.09, bobAmp: 0.05,  bobFreq: 1.05, sway: 0.03,  yawSway: 0.05,  lean: 0.07,  size: 0.97 },
+  momo:      { move: 'walk',  speed: 162, anim: 'walk', animScale: 1.1,  stepPx: 54, hover: 0.0,  bobAmp: 0.034, bobFreq: 1.85, sway: 0.03,  yawSway: 0.05,  lean: 0.045, size: 0.9 },
+  shiro_mujo:{ move: 'glide', speed: 180, anim: null,   animScale: 1.0,  stepPx: 66, hover: 0.055, bobAmp: 0.042, bobFreq: 1.1, sway: 0.026, yawSway: 0.045, lean: 0.06,  size: 0.98 },
+  kuro_mujo: { move: 'glide', speed: 180, anim: null,   animScale: 1.0,  stepPx: 66, hover: 0.055, bobAmp: 0.042, bobFreq: 1.05, sway: 0.026, yawSway: 0.045, lean: 0.06,  size: 0.98 },
+  mengpo:    { move: 'glide', speed: 160, anim: null,   animScale: 1.0,  stepPx: 60, hover: 0.04, bobAmp: 0.038, bobFreq: 1.15, sway: 0.028, yawSway: 0.045, lean: 0.05,  size: 0.96 },
+  inugami:   { move: 'run',   speed: 200, anim: 'run',  animScale: 1.2,  stepPx: 68, hover: 0.0,  bobAmp: 0.04,  bobFreq: 2.0,  sway: 0.03,  yawSway: 0.05,  lean: 0.07,  size: 0.95 },
+  hone_onna: { move: 'walk',  speed: 168, anim: 'walk', animScale: 0.95, stepPx: 64, hover: 0.04, bobAmp: 0.036, bobFreq: 1.2,  sway: 0.028, yawSway: 0.045, lean: 0.055, size: 1.0 }
+};
+/* v2.6: 정적 GLB(스킨·클립 없음) 5종 — 마을·전투에서 호흡/둥실/미세 기울기 절차 연출 파라미터 */
+const B3D_STATIC = {
+  kohaku:  { breathe: 0.03,  freq: 1.55, float: 0.02,  roll: 0.022, yaw: 0.05,  squash: 0.014 },
+  yama:    { breathe: 0.036, freq: 1.9,  float: 0.025, roll: 0.024, yaw: 0.055, squash: 0.018 },
+  mengpo:  { breathe: 0.028, freq: 0.95, float: 0.04,  roll: 0.016, yaw: 0.04,  squash: 0.01 },
+  shishio: { breathe: 0.024, freq: 1.15, float: 0.012, roll: 0.02,  yaw: 0.035, squash: 0.01 },
+  enma:    { breathe: 0.032, freq: 0.8,  float: 0.05,  roll: 0.014, yaw: 0.045, squash: 0.01 }
 };
 /* 스킨드 메시(clone) — 본·스켈레톤 참조를 복제본 안으로 다시 연결 */
 function b3dCloneSkinned(source) {
@@ -3880,26 +3915,101 @@ const Battle3D = {
     x.fillStyle = '#ffeaae'; x.beginPath(); x.arc(32, 40, 4.5, 0, 6.283); x.fill();
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   },
-  load() {
-    if (this.ready || this.loading || this.failed) return;
-    if (!this.ensureRenderer()) { this.failed = true; return; }
-    this.loading = true;
-    const loader = new THREE.GLTFLoader();
-    const keys = Object.keys(B3D_MODELS);
-    let left = keys.length;
+  /* v2.6 — 지연 로딩(lazy-load) + 캐시: 전원(24인+적)을 한꺼번에 받지 않고 지금 화면에 필요한 캐릭터만 받는다 */
+  loadKey(k, cb) {
+    if (this.tpl[k]) { if (cb) cb(true); return; }
+    if (this.tpl[k] === null && !((this._tries && this._tries[k]) < 2)) { if (cb) cb(false); return; }
+    if (this.tpl[k] === null) delete this.tpl[k];   /* 일시 실패분 재시도 허용 */
+    const cfg = B3D_MODELS[k]; if (!cfg) { this.tpl[k] = null; if (cb) cb(false); return; }
+    if (!this._pending) this._pending = {};
+    let q = this._pending[k];
+    if (q) { if (cb) q.push(cb); return; }
+    q = this._pending[k] = []; if (cb) q.push(cb);
     const done = () => {
-      if (--left > 0) return;
-      this.loading = false;
-      if (keys.some(k => this.tpl[k])) { this.ready = true; if (curScreen === 'battle' && B) this.attach(); }
-      else this.failed = true;
+      const list = this._pending[k] || []; delete this._pending[k];
+      const okm = !!this.tpl[k];
+      if (!okm) {
+        /* 일시적 네트워크 오류면 한 번 더 시도할 수 있게 요청 표시를 지운다(무한 재시도 방지: 최대 2회) */
+        this._tries = this._tries || {};
+        this._tries[k] = (this._tries[k] || 0) + 1;
+        if (this._wantSet) delete this._wantSet[k];
+      }
+      try { window.dispatchEvent(new CustomEvent('b3d:model', { detail: { key: k, ok: okm } })); } catch (e) { }
+      list.forEach(fn => { try { fn(okm); } catch (e) { } });
     };
-    keys.forEach(k => {
-      try {
-        loader.load(B3D_MODELS[k].url, (gltf) => {
-          try { this.prepareModel(k, gltf); } catch (e) { console.warn('b3d prepare failed', k, e); this.tpl[k] = null; }
-          done();
-        }, undefined, (err) => { console.warn('b3d load failed', k, err); this.tpl[k] = null; done(); });
-      } catch (e) { console.warn('b3d loader error', k, e); this.tpl[k] = null; done(); }
+    try {
+      const loader = this._loader || (this._loader = new THREE.GLTFLoader());
+      loader.load(cfg.url, (gltf) => {
+        try { this.prepareModel(k, gltf); } catch (e) { console.warn('b3d prepare failed', k, e); this.tpl[k] = null; }
+        done();
+      }, undefined, (err) => { console.warn('b3d load failed', k, err); this.tpl[k] = null; done(); });
+    } catch (e) { console.warn('b3d loader error', k, e); this.tpl[k] = null; done(); }
+  },
+  want(keys, cb) {
+    if (!this.ensureRenderer()) { this.failed = true; return; }
+    if (!this._wantSet) this._wantSet = {};
+    const need = [];
+    (keys || []).forEach(k => {
+      if (!k || !B3D_MODELS[k]) return;
+      if (this.tpl[k]) return;
+      if (this.tpl[k] === null && !((this._tries && this._tries[k]) < 2)) return;
+      if (this.tpl[k] === null) delete this.tpl[k];
+      if (this._wantSet[k]) return;
+      this._wantSet[k] = 1; need.push(k);
+    });
+    if (!need.length) { if (cb) cb(); return; }
+    let left = need.length;
+    need.forEach(k => this.loadKey(k, () => {
+      left--;
+      if (left > 0) return;
+      if (Object.keys(this.tpl).some(x => this.tpl[x])) this.ready = true;
+      if (cb) cb();
+    }));
+  },
+  totalModels() { return Object.keys(B3D_MODELS).length; },
+  loadedCount() { return Object.keys(this.tpl || {}).filter(k => this.tpl[k]).length; },
+  /* 지금 화면에 실제로 나오는 캐릭터 키만 모은다 (마을 캐스트 · 전투 출전/적) */
+  neededKeys() {
+    const out = [];
+    const add = (k) => { if (k && B3D_MODELS[k] && out.indexOf(k) < 0) out.push(k); };
+    try {
+      if (typeof curScreen !== 'undefined' && curScreen === 'battle' && B) {
+        (B.allies || []).forEach(u => add(u && u.charId));
+        (B.enemies || []).forEach(u => { if (u) add(this.enemyKeyOf(u)); });
+      } else {
+        const box = document.getElementById('cyCast');
+        if (box) {
+          box.querySelectorAll('.cast-fig[data-cid]').forEach(el => add(el.dataset.cid));
+          if (box.querySelector('.cy-kohaku')) add('kohaku_npc');
+        }
+        add((typeof state !== 'undefined' && state && state.avatar) ? state.avatar : 'sira');
+      }
+    } catch (e) { }
+    if (!out.length) out.push('sira');
+    return out;
+  },
+  enemyKeyOf(u) {
+    if (!u) return null;
+    try { if (window.V23 && V23.enemyModelKey) return V23.enemyModelKey(u.ref); } catch (e) { }
+    return (u.ref === 'e_oni' && this.tpl.oni) ? 'oni' : null;
+  },
+  load() {
+    if (this.loading) return;
+    if (!this.ensureRenderer()) { this.failed = true; return; }
+    const keys = this.neededKeys().filter(k => B3D_MODELS[k]);
+    const fresh = keys.filter(k => this.tpl[k] === undefined && !(this._pending && this._pending[k]));
+    if (!fresh.length) {
+      if (keys.some(k => this.tpl[k])) { this.ready = true; if (curScreen === 'battle' && B && !this.active) this.attach(); }
+      else if (!this.failed) { /* 아직 로딩 중인 키가 있음 → 완료 이벤트에서 ready 처리 */ }
+      return;
+    }
+    this.loading = true;
+    this.want(fresh, () => {
+      this.loading = false;
+      if (Object.keys(this.tpl).some(k => this.tpl[k])) {
+        this.ready = true;
+        if (curScreen === 'battle' && B && !this.active) this.attach();
+      } else this.failed = true;
     });
   },
   prepareModel(k, gltf) {
@@ -3914,7 +4024,32 @@ const Battle3D = {
         o.renderOrder = 2;
       }
     });
-    const box = new THREE.Box3().setFromObject(root);
+    /* v2.6: 스킨드 메시는 Box3.setFromObject(기하 bbox×노드 행렬)가 실제 렌더 크기와 다르다
+       (v2 24인 리깅 GLB: Armature 0.01·mesh 0.01·inverseBind 100배 → 실제 스킨드 키는 1.9).
+       boneTransform으로 실제 스킨드 정점을 샘플링해 정확한 키로 정규화한다. */
+    let box = new THREE.Box3();
+    let skinned = false;
+    try {
+      root.updateMatrixWorld(true);
+      const v = new THREE.Vector3();
+      root.traverse(o => {
+        if (o.isSkinnedMesh) {
+          skinned = true;
+          const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+          if (!pos) return;
+          const step = Math.max(1, Math.floor(pos.count / 300));
+          for (let i = 0; i < pos.count; i += step) {
+            v.fromBufferAttribute(pos, i); o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld);
+            box.expandByPoint(v);
+          }
+        } else if (o.isMesh) {
+          if (o.geometry && o.geometry.computeBoundingBox) o.geometry.computeBoundingBox();
+          const gb = o.geometry && o.geometry.boundingBox;
+          if (gb) { const b2 = gb.clone().applyMatrix4(o.matrixWorld); box.union(b2); }
+        }
+      });
+    } catch (e) { skinned = false; }
+    if (!isFinite(box.min.y) || !isFinite(box.max.y) || box.max.y - box.min.y < 1e-4) box = new THREE.Box3().setFromObject(root);
     const h = (box.max.y - box.min.y) || 1.9;
     const sc = 1.9 / h;
     root.scale.setScalar(sc);
@@ -3923,7 +4058,7 @@ const Battle3D = {
     (gltf.animations || []).forEach(cl => { clips[cl.name] = cl; });
     const walkClip = clips['Walking'] || clips['Running'] || null;
     const idleT = walkClip ? this.findIdleTime(root, walkClip) : 0;
-    this.tpl[k] = { root, clips, idleT };
+    this.tpl[k] = { root, clips, idleT, normH: h, normSc: sc, skinned: skinned };
   },
   /* 걷기 클립에서 좌우 발이 가장 가깝게 모이는(다리가 교차하는) 시점 = 차분히 서 있는 대기 자세 */
   findIdleTime(root, clip) {
@@ -3980,7 +4115,7 @@ const Battle3D = {
   /* ---------- 무대 구성 ---------- */
   actorOf(u) { return (u && u._a3) ? u._a3 : null; },
   profile(u) { const a = this.actorOf(u); return a ? a.key : null; },
-  keyFor(u) { if (!u) return null; if (u.side === 'ally') return this.tpl[u.charId] ? u.charId : null; return (u.ref === 'e_oni' && this.tpl.oni) ? 'oni' : null; },
+  keyFor(u) { if (!u) return null; if (u.side === 'ally') return this.tpl[u.charId] ? u.charId : null; const k = this.enemyKeyOf(u); return (k && this.tpl[k]) ? k : null; },
   centroid(list) { if (!list.length) return { x: 640, y: 500 }; let x = 0, y = 0; list.forEach(a => { x += a.curSx; y += a.curSy; }); return { x: x / list.length, y: y / list.length }; },
   focusFeet(list) {
     const pts = (list || []).filter(u => u && u.el).map(u => { const a = this.actorOf(u); return a ? { x: a.curSx, y: a.curSy } : unitFeetPos(u); });
@@ -4054,12 +4189,27 @@ const Battle3D = {
     /* 도깨비(N급)는 살짝 더 작고 통통하게 (키 -6% · 폭 +8%) · v1.5 식신별 상대 키(size) 반영 */
     const sizeM = P.size || 1;
     const sx2 = (key === 'oni' ? 1.08 : 1) * sizeM, sy2 = (key === 'oni' ? 0.94 : 1) * sizeM;
-    /* v1.3.4: Mixamo 본 추출 — 대기 호흡·소매 휘두르기·몰아치기 등 절차적 포즈용 */
+    /* v1.3.4 / v2.6: 본 추출 — Mixamo 54관절(shuten: mixamorig:*)·Meshy API 24관절(Spine01/Spine02/neck) 모두 공통 매핑 */
     const bones = {};
     model.traverse(o => {
       if (!o.isBone) return;
-      const mm = /(RightHand|LeftHand|RightForeArm|LeftForeArm|RightArm|LeftArm|RightShoulder|LeftShoulder|Spine2|Spine1|Spine|Neck|Head|Hips)$/.exec(o.name || '');
-      if (mm && !bones[mm[1]]) bones[mm[1]] = o;
+      const nm = String(o.name || '').toLowerCase();
+      let hit = null;
+      if (/righthand$/.test(nm)) hit = 'RightHand';
+      else if (/lefthand$/.test(nm)) hit = 'LeftHand';
+      else if (/rightforearm$/.test(nm)) hit = 'RightForeArm';
+      else if (/leftforearm$/.test(nm)) hit = 'LeftForeArm';
+      else if (/rightarm$/.test(nm)) hit = 'RightArm';
+      else if (/leftarm$/.test(nm)) hit = 'LeftArm';
+      else if (/rightshoulder$/.test(nm)) hit = 'RightShoulder';
+      else if (/leftshoulder$/.test(nm)) hit = 'LeftShoulder';
+      else if (/spine0?2$/.test(nm)) hit = 'Spine2';
+      else if (/spine0?1$/.test(nm)) hit = 'Spine1';
+      else if (/spine$/.test(nm)) hit = 'Spine';
+      else if (/neck$/.test(nm)) hit = 'Neck';
+      else if (/head$/.test(nm)) hit = 'Head';
+      else if (/hips$/.test(nm)) hit = 'Hips';
+      if (hit && !bones[hit]) bones[hit] = o;
     });
     const root = new THREE.Group();
     root.add(model);
@@ -4563,6 +4713,17 @@ const Battle3D = {
       P.pitch -= hr * 0.26; P.roll += hr * 0.1; P.squash *= 1 - hr * 0.075; P.push -= hr * 0.14;
       B0.Spine = [(B0.Spine ? B0.Spine[0] : 0) - hr * 0.22, 0, hr * 0.06];
       B0.Head = [(B0.Head ? B0.Head[0] : 0) - hr * 0.14, 0, 0];
+    }
+    /* 4.6) v2.6: 정적 GLB(스킨·클립 없음 — 코하쿠·산토끼·맹파·시시오·염라) — 본 대신 몸 전체로 호흡·둥실·미세 기울기 */
+    if (!ctx.frozen && (!a.bones || !Object.keys(a.bones).length)) {
+      const S2 = (typeof B3D_STATIC !== 'undefined' && B3D_STATIC[key]) || { breathe: 0.026, freq: 1.3, float: 0.02, roll: 0.02, yaw: 0.045, squash: 0.012 };
+      const bt = Math.sin(t * 0.001 * S2.freq * 6.283 + phase);
+      const bt2 = Math.sin(t * 0.0007 + phase * 1.37);
+      P.y += bt * S2.breathe + S2.float + Math.sin(t * 0.0009 + phase) * 0.012;
+      P.pitch += bt * 0.014 * (ctx.moving ? 1.8 : 1);
+      P.roll += bt2 * S2.roll + (ctx.moving ? Math.sin(t * 0.009 + phase) * 0.028 : 0);
+      P.yaw += Math.sin(t * 0.0006 + phase * 0.8) * S2.yaw;
+      P.squash *= 1 + bt * S2.squash;
     }
     /* 5) 빙결: 부유 정지 (얼음 결정은 별도 상태 FX가 그린다) */
     if (ctx.frozen) { P.yaw = 0; P.pitch = 0; P.roll = 0; P.push = 0; P.y = 0; P.squash = 1; P.bones = {}; }
