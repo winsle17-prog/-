@@ -1,0 +1,229 @@
+/* =====================================================================
+   도담록 v2.2 — 전투 이펙트 캔버스 · 로딩 전환 · 각성 곡옥/테두리 · 도감 두루마리
+                · 준비 말풍선/교체 파문 · 설정 버전
+   ===================================================================== */
+
+/* ---------- 1. 전투 VFX 캔버스 (battleVfxCanvas 위) ---------- */
+#v22VfxCanvas.v22-vfx{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:15;}
+#scr-battle.v22-orbiting{cursor:grabbing;}
+#btBg{transform-origin:50% 50%;will-change:transform;}
+
+/* ---------- 2. 전투 진입 로딩 — 한지·먹빛 + 회전 음양진 + 로딩 바 + 설화 팁 ---------- */
+.v22-loading{position:absolute;inset:0;z-index:70;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .14s ease;font-family:var(--serif);overflow:hidden;}
+.v22-loading.hidden{display:none;}
+.v22-loading.show{opacity:1;}
+.v22-loading.done{opacity:0;pointer-events:none;}
+.v22l-paper{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#f6ecd4 0%,#e9d8b2 40%,#cbb28a 76%,#8b7654 100%);}
+.v22l-paper::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(90,60,30,.05) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,rgba(90,60,30,.04) 0 2px,transparent 2px 10px);mix-blend-mode:multiply;}
+.v22l-ink{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,10,22,0) 28%,rgba(14,10,22,.5) 68%,rgba(6,4,12,.96) 100%);animation:v22lInk .5s ease both;}
+.v22l-sigil{position:relative;width:164px;height:164px;filter:drop-shadow(0 0 22px rgba(255,170,60,.85));}
+.v22l-sigil::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,rgba(24,14,40,.72),rgba(24,14,40,.42) 62%,rgba(24,14,40,0) 72%);box-shadow:0 0 24px rgba(24,14,40,.45);}
+.v22l-sigil svg{width:100%;height:100%;animation:v22spin 3.6s linear infinite;}
+.v22l-title{position:relative;display:flex;align-items:baseline;gap:10px;color:#2c1c0e;text-shadow:0 1px 0 rgba(255,255,255,.45);}
+.v22l-title b{font-size:38px;letter-spacing:7px;}
+.v22l-title span{font-size:17px;letter-spacing:3px;color:#5a3a1c;}
+.v22l-bar{position:relative;width:min(320px,56vw);height:8px;border-radius:6px;background:rgba(40,26,14,.35);border:1px solid rgba(60,40,20,.55);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+.v22l-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a33a2a,#e0a040 60%,#ffe2a0);border-radius:6px;box-shadow:0 0 10px rgba(255,190,90,.85);animation:v22lbar .84s cubic-bezier(.2,.7,.2,1) forwards;}
+.v22-loading.done .v22l-bar i{animation:none;width:100%;}
+.v22l-tip{position:relative;max-width:min(600px,84vw);text-align:center;font-size:15px;line-height:1.5;color:#33200f;background:rgba(255,246,224,.62);border-top:1px solid rgba(120,80,40,.4);border-bottom:1px solid rgba(120,80,40,.4);padding:7px 16px;border-radius:4px;}
+@keyframes v22spin{to{transform:rotate(360deg);}}
+@keyframes v22lbar{from{width:0;}to{width:100%;}}
+@keyframes v22lInk{from{opacity:0;}to{opacity:1;}}
+
+/* ---------- 3. 각성 곡옥(마가타마) + 금/주황(일반) vs 보라(각성) 테두리 ---------- */
+.v22-magwrap{position:absolute;right:4px;bottom:4px;z-index:3;pointer-events:none;line-height:0;}
+.v22-magwrap.sm{transform:scale(.84);transform-origin:100% 100%;}
+.v22-mag{display:inline-flex;gap:2px;align-items:center;padding:2px 4px;border-radius:8px;background:rgba(10,8,20,.7);border:1px solid rgba(255,255,255,.14);}
+.v22-mag i{display:block;width:7px;height:7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);position:relative;}
+.v22-mag i::after{content:"";position:absolute;left:1.4px;top:1.4px;width:2.2px;height:2.2px;border-radius:50%;background:rgba(16,8,26,.72);}
+.v22-mag.nm i{background:linear-gradient(135deg,#ffe7ae,#e59a34);box-shadow:0 0 5px rgba(255,196,100,.85);}
+.v22-mag.aw i{background:linear-gradient(135deg,#f1d6ff,#a86cff);box-shadow:0 0 7px rgba(184,130,255,.95);}
+.v22-mag.aw i:nth-child(even){background:linear-gradient(135deg,#ffd6f2,#ff7ad0);box-shadow:0 0 7px rgba(255,140,220,.95);}
+
+/* 일반(금/주황 테두리) */
+.ch-card.v22-nm,.rs-item.v22-nm,.rd-card.v22-nm{border-color:rgba(255,192,96,.8);box-shadow:0 0 9px rgba(255,170,70,.28),inset 0 0 10px rgba(255,190,110,.12);}
+.rs-art.v22-nm,.ss-portrait.v22-nm,.cd-d-art.v22-nm{border-color:rgba(255,192,96,.75);box-shadow:0 0 18px rgba(255,170,70,.28),inset 0 0 30px rgba(255,180,90,.14);}
+/* 각성(보라 테두리 + 후광) */
+.ch-card.v22-aw,.rs-item.v22-aw,.rd-card.v22-aw{border-color:rgba(198,150,255,.95);box-shadow:0 0 14px rgba(172,112,255,.72),0 0 5px rgba(255,140,220,.45),inset 0 0 14px rgba(160,110,255,.3);}
+.rs-art.v22-aw,.ss-portrait.v22-aw,.cd-d-art.v22-aw,.aw-art.v22-aw{border-color:rgba(210,170,255,.95);box-shadow:0 0 26px rgba(170,115,255,.7),0 0 10px rgba(255,140,220,.45),inset 0 0 44px rgba(150,100,255,.32);}
+.ch-card.v22-aw .cc-art{background:radial-gradient(ellipse at 50% 80%,rgba(170,110,255,.5),rgba(255,140,220,.14) 60%,transparent 78%);}
+.ch-card.v22-nm .cc-art{background:radial-gradient(ellipse at 50% 80%,rgba(255,190,90,.34),transparent 72%);}
+.rs-art.v22-aw::before,.cd-d-art.v22-aw::before,.ss-portrait.v22-aw::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle at 50% 46%,rgba(190,130,255,.34),rgba(255,140,220,.12) 46%,transparent 70%);pointer-events:none;z-index:0;filter:blur(2px);animation:v22Halo 3.2s ease-in-out infinite;}
+@keyframes v22Halo{0%,100%{opacity:.75;}50%{opacity:1;}}
+.rs-art.v22-aw img,.cd-d-art.v22-aw img,.ss-portrait.v22-aw img{position:relative;z-index:1;}
+.rs-art .v22-magwrap,.ss-portrait .v22-magwrap,.cd-d-art .v22-magwrap,.aw-art .v22-magwrap{right:auto;left:8px;top:8px;bottom:auto;transform:none;}
+.rs-item .v22-magwrap{right:6px;bottom:4px;}
+.rd-card .v22-magwrap{right:2px;bottom:16px;}
+.rd-slot.blue .v22-magwrap{right:-8px;top:-10px;bottom:auto;}
+.rd-slot.spec .v22-magwrap{right:-6px;top:-6px;bottom:auto;}
+.uslot .v22-magwrap{right:0;top:30px;}
+
+/* ---------- 4. 도감 — 등급별 두루마리 배너 (흑백 수묵 실루엣 → 보유 시 컬러 점등) ---------- */
+.v22-scrolls{margin:2px 0 12px;}
+.v22-scrolls-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 7px;flex-wrap:wrap;}
+.v22-scrolls-h b{font-family:var(--serif);font-size:20px;color:#ffe6b8;letter-spacing:1.2px;}
+.v22-scrolls-h small{font-size:12.5px;color:#bcaed8;}
+.v22-scroll-row{display:flex;gap:9px;align-items:stretch;}
+.v22-scroll{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;background:none;border:none;padding:0 1px 8px;font-family:var(--serif);transition:opacity .2s,filter .2s,transform .12s;filter:grayscale(.55) brightness(.9);opacity:.8;}
+.v22-scroll .sc-rod{display:block;width:100%;height:9px;border-radius:4px;background:linear-gradient(90deg,#4a2f18,#a8763a 22%,#6b4423 78%,#38220f);box-shadow:0 1px 3px rgba(0,0,0,.55);}
+.v22-scroll .sc-rod.top{margin-bottom:-1px;}
+.v22-scroll .sc-rod.bot{margin-top:-1px;}
+.v22-scroll .sc-paper{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:8px 6px 9px;border-radius:3px;background:linear-gradient(180deg,#efe2c6,#e2d0ab 60%,#d4bc8f);border-left:1px solid rgba(120,90,50,.45);border-right:1px solid rgba(120,90,50,.45);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 14px rgba(120,90,40,.3);color:#3c2a1a;}
+.v22-scroll .sc-paper em{font-style:normal;font-weight:700;font-size:19px;letter-spacing:1.5px;color:#6a2c1c;line-height:1.15;}
+.v22-scroll .sc-paper b{font-size:14px;color:#3a2a18;line-height:1.2;}
+.v22-scroll .sc-paper small{font-size:11px;color:#4f3a1e;white-space:nowrap;}
+.v22-scroll .sc-tassel{position:absolute;right:9px;bottom:0;width:3px;height:11px;border-radius:0 0 2px 2px;background:#a33a2a;box-shadow:0 1px 2px rgba(0,0,0,.5);}
+.v22-scroll.has{opacity:.95;filter:grayscale(.15) brightness(.98);}
+.v22-scroll.lit{opacity:1;filter:none;}
+.v22-scroll.lit .sc-paper{background:linear-gradient(180deg,#fff6de,#f3dfb2 58%,#e2c47f);box-shadow:0 0 16px color-mix(in srgb,var(--rc,#ffbe4d) 60%,transparent),0 4px 10px rgba(0,0,0,.45),inset 0 0 12px rgba(255,230,170,.5);}
+.v22-scroll.lit .sc-paper em{color:var(--rc,#b3262c);text-shadow:0 0 8px color-mix(in srgb,var(--rc,#ffbe4d) 55%,transparent);}
+.v22-scroll.on{transform:translateY(-2px);}
+.v22-scroll.on .sc-paper{outline:2px solid var(--rc,#ffbe4d);outline-offset:1px;}
+.v22-scroll:hover{transform:translateY(-2px);}
+.v22-scroll.lit .sc-tassel{background:var(--rc,#b3262c);}
+
+/* 도감 카드 — 미보유: 흑백 수묵 실루엣 / 보유: 선명한 컬러 점등 */
+.ch-card.ink{filter:saturate(.55);border-color:rgba(160,150,190,.22);}
+.ch-card.ink .cc-art{background:radial-gradient(ellipse at 50% 80%,rgba(150,150,180,.16),transparent 70%);}
+.ch-card.ink .cc-art img{filter:brightness(0) opacity(.46) drop-shadow(0 0 6px rgba(190,170,240,.2));}
+.ch-card.ink .cc-art::after{content:"墨";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:34px;color:rgba(206,196,236,.16);pointer-events:none;}
+.ch-card.lit .cc-art{background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--rc,#888) 54%,transparent),transparent 74%);}
+.ch-card.lit .cc-art img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rc,#ffbe4d) 72%,transparent)) drop-shadow(0 6px 8px rgba(0,0,0,.55)) saturate(1.08);}
+.ch-card.lit.v22-aw .cc-art img{filter:drop-shadow(0 0 12px rgba(175,120,255,.95)) drop-shadow(0 0 6px rgba(255,140,220,.55)) drop-shadow(0 6px 8px rgba(0,0,0,.5));}
+.ch-card.lit .cc-name{color:#fff3dd;text-shadow:0 0 8px color-mix(in srgb,var(--rc,#ffbe4d) 45%,transparent);}
+.cd-sec.v22-ink .cd-sec-head b{color:#a89bc6;}
+.cd-sec.v22-lit .cd-sec-head b{text-shadow:0 0 10px color-mix(in srgb,var(--rc,#ffbe4d) 45%,transparent);}
+
+/* ---------- 5. 준비(READY) — 교체 파문 + 출전 대사 말풍선 ---------- */
+.v22-rd-bubble{position:absolute;display:flex;align-items:center;gap:8px;max-width:min(360px,74vw);padding:6px 12px 6px 7px;border-radius:14px;background:linear-gradient(180deg,rgba(36,28,64,.97),rgba(14,10,28,.97));border:1.5px solid rgba(255,214,120,.82);box-shadow:0 8px 22px rgba(0,0,0,.62),0 0 16px rgba(255,190,90,.25);opacity:0;transform:translateY(8px) scale(.94);transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:6;}
+.v22-rd-bubble.show{opacity:1;transform:none;}
+.v22-rd-bubble img{height:52px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));flex:0 0 auto;}
+.v22-rd-bubble .rb-tx{display:flex;flex-direction:column;line-height:1.28;min-width:0;}
+.v22-rd-bubble .rb-tx b{font-family:var(--serif);font-size:15px;color:#ffe9bd;white-space:nowrap;}
+.v22-rd-bubble .rb-tx b em{font-style:normal;color:#e0c0ff;font-size:11.5px;border:1px solid rgba(196,150,255,.8);border-radius:6px;padding:0 4px;margin-left:4px;}
+.v22-rd-bubble .rb-tx small{font-size:13px;color:#f6eddc;}
+.v22-rd-bubble .rb-tail{position:absolute;left:34px;bottom:-8px;width:14px;height:14px;transform:rotate(45deg);background:rgba(16,12,30,.97);border-right:1.5px solid rgba(255,214,120,.82);border-bottom:1.5px solid rgba(255,214,120,.82);}
+.v22-rd-ripple{position:absolute;width:0;height:0;pointer-events:none;z-index:4;}
+.v22-rd-ripple b{position:absolute;left:-32px;top:-17px;width:64px;height:34px;border-radius:50%;border:2px solid rgba(140,205,255,.92);box-shadow:0 0 14px rgba(120,190,255,.85);animation:v22ripple .76s ease-out forwards;}
+.v22-rd-ripple b:last-child{animation-delay:.1s;border-color:rgba(255,214,120,.9);box-shadow:0 0 14px rgba(255,200,110,.85);}
+@keyframes v22ripple{from{transform:scale(.35);opacity:1;}to{transform:scale(2.1);opacity:0;}}
+.rd-card.v22-aw .v22-magwrap{bottom:14px;}
+
+/* ---------- 6. 전투 HUD — 각성 강화 스킬 표시 ---------- */
+.v22-awtag{position:absolute;right:0;top:-24px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:10px;background:linear-gradient(90deg,rgba(96,54,170,.94),rgba(40,18,70,.94));border:1px solid rgba(204,164,255,.85);color:#f2e4ff;font-size:11.5px;white-space:nowrap;box-shadow:0 0 12px rgba(170,110,255,.55);pointer-events:none;font-family:var(--sans);}
+.v22-awtag b{font-family:var(--serif);font-size:13.5px;color:#ffe0ff;}
+#btActions.v22-aw .medal-disc{border-color:#c79bff !important;box-shadow:inset 0 0 0 2.5px #1a1030,inset 0 0 0 4px rgba(196,156,255,.36),inset 0 0 18px rgba(40,10,80,.72),0 0 18px rgba(175,110,255,.72),0 6px 14px rgba(0,0,0,.65),0 0 0 1px rgba(232,204,255,.36) !important;}
+#btActions.v22-aw .medal.off .medal-disc{border-color:rgba(120,90,170,.5) !important;}
+.v22-tip-aw{color:#e6ccff !important;}
+.v22-tip-aw b{color:#ffdcff;margin-right:5px;}
+.v22-aw-skilltag{font-style:normal;font-size:11px;padding:0 6px;border-radius:8px;background:rgba(110,60,190,.62);border:1px solid rgba(204,164,255,.85);color:#f4e6ff;margin-left:6px;white-space:nowrap;}
+
+/* 각성 3D 후광은 WebGL(Three.js)에서 직접 그린다 — DOM 유닛(2D 폴백)용 보강 */
+.uslot.v22-aw .unit{filter:drop-shadow(0 0 10px rgba(180,130,255,.85));}
+.uslot.v22-nm .unit{filter:drop-shadow(0 0 6px rgba(255,190,90,.55));}
+
+/* 승리 화면 — 각성 보라 테두리·후광·곡옥 */
+.vic-card{position:relative;}
+.vic-card.v22-aw{border-color:rgba(198,150,255,.95) !important;box-shadow:0 0 14px rgba(172,112,255,.7),inset 0 0 14px rgba(160,110,255,.28);}
+.vic-card.v22-nm{border-color:rgba(255,192,96,.8) !important;box-shadow:0 0 8px rgba(255,170,70,.26);}
+.vic-card .v22-magwrap{right:4px;top:4px;bottom:auto;}
+.vic-hfig{position:relative;}
+.vic-hfig.v22-aw img{filter:drop-shadow(0 0 18px rgba(178,120,255,.95)) drop-shadow(0 0 8px rgba(255,140,220,.6));}
+.vic-hfig.v22-nm img{filter:drop-shadow(0 0 10px rgba(255,190,90,.6));}
+.vic-hfig .v22-halo{position:absolute;inset:-8% -16% -6%;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,rgba(180,120,255,.42),rgba(255,140,220,.15) 50%,transparent 72%);pointer-events:none;z-index:0;filter:blur(3px);}
+.vic-hfig .v22-magwrap{right:auto;left:50%;top:-8px;bottom:auto;transform:translateX(-50%);z-index:4;}
+
+/* ---------- 7. 설정 버전 ---------- */
+.v20-gver,.v21-gver,.v22-gver{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;gap:1px;}
+.v20-gver b,.v21-gver b,.v22-gver b{font-family:var(--serif);font-size:17px;letter-spacing:.5px;color:#ffd98a;text-shadow:0 0 10px rgba(255,200,110,.4);}
+.v20-gver small,.v21-gver small,.v22-gver small{font-size:10.5px;color:var(--muted,#9c90b4);letter-spacing:.2px;text-align:right;white-space:normal;max-width:440px;}
+.v22-gver b{color:#d9b3ff;text-shadow:0 0 10px rgba(170,120,255,.6);}
+
+/* ---------- 8. 모바일 390 — 비겹침/가독성 ---------- */
+@media (max-width: 520px) {
+  .v22l-sigil{width:120px;height:120px;}
+  .v22l-title b{font-size:30px;letter-spacing:5px;}
+  .v22l-tip{font-size:13px;}
+  .v22-scroll-row{gap:5px;}
+  .v22-scroll .sc-paper{padding:6px 3px 7px;}
+  .v22-scroll .sc-paper em{font-size:15px;}
+  .v22-scroll .sc-paper b{font-size:12px;}
+  .v22-scroll .sc-paper small{font-size:9px;}
+  .v22-awtag{font-size:10px;padding:1px 7px;top:-20px;}
+  .v22-rd-bubble{max-width:290px;}
+  .v22-rd-bubble .rb-tx small{font-size:12px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .v22l-sigil svg{animation:none;}
+  .v22l-bar i{animation-duration:.2s;}
+  .v22l-ink{animation:none;}
+  .rs-art.v22-aw::before,.cd-d-art.v22-aw::before,.ss-portrait.v22-aw::before{animation:none;}
+  .v22-rd-bubble{transition:none;}
+  .v22-rd-ripple b{animation-duration:.3s;}
+}
+
+/* ---------- 9. 설정 — 언어 선택(한국어 / 日本語) ---------- */
+.v22-lang-opts{display:flex;gap:6px;flex-shrink:0;}
+.v22-lang-opt{padding:6px 13px;border-radius:9px;border:1px solid rgba(255,214,120,.35);background:rgba(20,14,36,.6);color:#cfc3e4;font-size:13px;cursor:pointer;font-family:var(--sans);line-height:1.2;white-space:nowrap;}
+.v22-lang-opt.on{background:linear-gradient(180deg,#ffd98a,#e0a040);color:#2a1c0c;border-color:#ffe9b8;font-weight:700;box-shadow:0 0 10px rgba(255,190,90,.5);}
+.v22-lang-row .grow small{display:block;}
+
+/* ---------- 10. 조작감(손맛) ---------- */
+#stage{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#stage button,#stage [role="button"],#stage .rd-card,#stage .rs-item,#stage .ch-card,#stage .hotspot,#stage .medal,#stage .ex-dg-row,#stage .ex-tab,#stage .hd-tab,#stage .cd-sec-head,#stage .uslot,#stage .to-item{-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#stage button,#stage .rd-card,#stage .rs-item,#stage .ch-card,#stage .hotspot,#stage .medal,#stage .ex-dg-row,#stage .ex-tab,#stage .hd-tab{transition:transform .09s cubic-bezier(.2,.8,.3,1),filter .09s ease;}
+#stage .v22-press{transform:scale(.94) !important;filter:brightness(1.16) saturate(1.08);}
+#stage .rd-card.v22-press,#stage .ch-card.v22-press{transform:scale(.96) !important;}
+html,body{overscroll-behavior:none;}
+#cyWorld,#cyStage,.cy-world{touch-action:none;-webkit-user-select:none;user-select:none;}
+#scr-battle.v22-aiming #btEnemies .unit.v22-tgt-hint{outline:2px dashed rgba(255,196,120,.95);outline-offset:3px;border-radius:12px;animation:v22Aim 0.9s ease-in-out infinite alternate;filter:brightness(1.14);}
+@keyframes v22Aim{from{outline-color:rgba(255,196,120,.45);}to{outline-color:rgba(255,232,180,1);}}
+#scr-battle .uslot.v22-tap,#scr-battle .unit.v22-tap{animation:v22Tap .36s cubic-bezier(.2,.9,.3,1);}
+@keyframes v22Tap{0%{transform:scale(1);}35%{transform:scale(1.06);filter:brightness(1.3);}100%{transform:scale(1);}}
+#scr-battle.v22-hitstop #battleVfxCanvas,#scr-battle.v22-hitstop #v22VfxCanvas{filter:brightness(1.22) contrast(1.08);}
+#scr-battle.v22-hitstop .uslot{animation:v22HitstopUnit .07s steps(1,end) 1;}
+@keyframes v22HitstopUnit{0%{transform:translate(0,0);}50%{transform:translate(2px,-1px);}100%{transform:translate(0,0);}}
+#tgSpeed.v22-pulse,#tgAuto.v22-pulse{animation:v22Tog .3s ease-out;box-shadow:0 0 14px rgba(255,214,120,.75);}
+@keyframes v22Tog{0%{transform:scale(1);}40%{transform:scale(1.16);}100%{transform:scale(1);}}
+@media (prefers-reduced-motion: reduce){
+  #stage .v22-press{filter:brightness(1.12);}
+  #scr-battle .uslot.v22-tap,#scr-battle .unit.v22-tap,#tgSpeed.v22-pulse,#tgAuto.v22-pulse,#scr-battle.v22-hitstop .uslot{animation:none;}
+  #scr-battle.v22-aiming #btEnemies .unit.v22-tgt-hint{animation:none;}
+}
+
+/* ---------- 11. 자연스러운 캐릭터 모션 — 종이 인형식 통짜 흔들림 제거 + 부위별 다층 레이어 ---------- */
+/* v21 키프레임을 '정지 자세'로 재정의(이름 유지) — 통짜 바운스/기울임 없음 */
+@keyframes v21Idle{ 0%,100%{ transform:perspective(760px) rotateY(var(--v21-turn,-12deg)); } 50%{ transform:perspective(760px) rotateY(var(--v21-turn,-12deg)); } }
+@keyframes v21HeroIdle{ 0%,100%{ transform:perspective(560px) rotateY(-36deg) scaleX(.9); } 50%{ transform:perspective(560px) rotateY(-36deg) scaleX(.9); } }
+@keyframes v21HeroWalk{ 0%{ transform:perspective(640px) rotateY(-20deg) scaleX(.92); } 100%{ transform:perspective(640px) rotateY(-20deg) scaleX(.92); } }
+@keyframes ckSit{ 0%,100%{ transform:none; } 50%{ transform:none; } }
+#cyCast .cast-fig img.v22-base-img, #cyCast .cy-kohaku img.v22-base-img{ opacity:0; }
+#cyCast .v22-layers{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+#cyCast .cast-fig.v21-seat .v22-layers{ clip-path:inset(0 0 38% 0); }
+#cyCast .v22-part{ position:absolute; inset:0; background-repeat:no-repeat; background-size:100% 100%; will-change:transform; }
+#cyCast .v22-part.pt-head{ clip-path:polygon(0 0,100% 0,100% 46%,0 46%); transform-origin:50% 46%; animation:v22PartHead var(--v22d,5.4s) ease-in-out var(--v22dl,0s) infinite; }
+#cyCast .v22-part.pt-torso{ clip-path:polygon(0 40%,100% 40%,100% 76%,0 76%); transform-origin:50% 74%; animation:v22PartTorso calc(var(--v22d,5.4s) * 1.18) ease-in-out calc(var(--v22dl,0s) - 1.1s) infinite; }
+#cyCast .v22-part.pt-low{ clip-path:polygon(0 70%,100% 70%,100% 100%,0 100%); transform-origin:50% 100%; animation:v22PartLow calc(var(--v22d,5.4s) * 1.34) ease-in-out calc(var(--v22dl,0s) - 2.2s) infinite; }
+@keyframes v22PartHead{ 0%,100%{ transform:rotate(-.9deg) translateY(0); } 50%{ transform:rotate(1.15deg) translateY(-1.6px); } }
+@keyframes v22PartTorso{ 0%,100%{ transform:rotate(.5deg) translateX(0); } 50%{ transform:rotate(-.45deg) translateX(1.3px); } }
+@keyframes v22PartLow{ 0%,100%{ transform:rotate(0deg) scaleX(1); } 50%{ transform:rotate(-.28deg) scaleX(1.014); } }
+#cyCast .v22-aura{ position:absolute; left:50%; bottom:4%; width:118%; height:56%; transform:translateX(-50%); pointer-events:none; z-index:1; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 62%,rgba(255,214,140,.16),rgba(255,214,140,.05) 46%,transparent 70%); animation:v22AuraBreath 6.4s ease-in-out infinite; }
+#cyCast .v22-aw-fig .v22-aura{ background:radial-gradient(ellipse at 50% 62%,rgba(178,124,255,.3),rgba(255,140,220,.1) 44%,transparent 70%); }
+@keyframes v22AuraBreath{ 0%,100%{ opacity:.72; transform:translateX(-50%) scale(.98); } 50%{ opacity:1; transform:translateX(-50%) scale(1.03); } }
+#cyCast .cast-fig .cast-shadow, #cyCast .cy-kohaku .ck-shadow{ animation:v22ShadowBreath var(--v22d,5.4s) ease-in-out var(--v22dl,0s) infinite; }
+@keyframes v22ShadowBreath{ 0%,100%{ transform:translateX(-50%) scaleX(1); opacity:.92; } 50%{ transform:translateX(-50%) scaleX(.965); opacity:.8; } }
+/* 걷기 — 보폭 리듬(머리→몸통→하의 지연 + 무게중심 이동 + 그림자 스케일) */
+#cyCast .cast-fig.walking .v22-part.pt-head{ animation:v22StepHead .46s cubic-bezier(.32,.08,.42,1) infinite; }
+#cyCast .cast-fig.walking .v22-part.pt-torso{ animation:v22StepTorso .46s cubic-bezier(.32,.08,.42,1) .07s infinite; }
+#cyCast .cast-fig.walking .v22-part.pt-low{ animation:v22StepLow .46s cubic-bezier(.32,.08,.42,1) .14s infinite; }
+#cyCast .cast-fig.walking .cast-shadow, #cyCast .cast-fig.hero.walking .cast-shadow{ animation:v22StepShadow .46s ease-in-out infinite; }
+#cyCast .cast-fig.walking .v22-aura{ animation-duration:.46s; opacity:.9; }
+@keyframes v22StepHead{ 0%,100%{ transform:translateY(0) rotate(-.6deg); } 42%{ transform:translateY(-3px) rotate(.9deg); } 68%{ transform:translateY(-1.1px) rotate(.3deg); } }
+@keyframes v22StepTorso{ 0%,100%{ transform:translateY(0) translateX(0) rotate(.35deg); } 42%{ transform:translateY(-2.3px) translateX(1.7px) rotate(-.65deg); } 70%{ transform:translateY(-.8px) translateX(-1.1px) rotate(.2deg); } }
+@keyframes v22StepLow{ 0%,100%{ transform:translateY(0) scaleX(1); } 30%{ transform:translateY(1.5px) scaleX(1.03); } 62%{ transform:translateY(-1.1px) scaleX(.985); } }
+@keyframes v22StepShadow{ 0%,100%{ transform:translateX(-50%) scaleX(1); opacity:.95; } 42%{ transform:translateX(-50%) scaleX(.82); opacity:.72; } }
+@media (prefers-reduced-motion: reduce){
+  #cyCast .v22-part, #cyCast .v22-aura, #cyCast .cast-fig .cast-shadow, #cyCast .cy-kohaku .ck-shadow{ animation:none !important; }
+}
+html.v22-reduce #cyCast .v22-part, html.v22-reduce #cyCast .v22-aura, html.v22-reduce #cyCast .cast-fig .cast-shadow, html.v22-reduce #cyCast .cy-kohaku .ck-shadow{ animation:none !important; }
