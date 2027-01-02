@@ -1580,9 +1580,9 @@
       if (clip) { action = mixer.clipAction(clip); action.play(); try { mixer.setTime(tpl.idleT || 0); } catch (e) { } }
       /* 접지 그림자 + 달빛 드리운 그림자 */
       const shGeo = new THREE.PlaneGeometry(1, 1); geos.push(shGeo);
-      const shMat = new THREE.MeshBasicMaterial({ map: V3D.texSoft, color: 0x000000, transparent: true, opacity: 0.52, depthWrite: false, toneMapped: false });
+      const shMat = new THREE.MeshBasicMaterial({ map: V3D.texSoft, color: 0x1b1846, transparent: true, opacity: 0.46, depthWrite: false, toneMapped: false });
       const contact = new THREE.Mesh(shGeo, shMat); contact.rotation.x = -Math.PI / 2; contact.position.y = 0.012; contact.scale.set(1.22, 0.74, 1); root.add(contact); mats.push(shMat);
-      const shMat2 = new THREE.MeshBasicMaterial({ map: V3D.texSoft, color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false, toneMapped: false });
+      const shMat2 = new THREE.MeshBasicMaterial({ map: V3D.texSoft, color: 0x1b1846, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false });
       const castSh = new THREE.Mesh(shGeo, shMat2); castSh.rotation.x = -Math.PI / 2; castSh.position.set(0.42, 0.008, -0.18); castSh.scale.set(1.75, 1.15, 1); root.add(castSh); mats.push(shMat2);
       V3D.scene.add(root);
       const a = {
@@ -1917,11 +1917,11 @@
       let ds = ROAM.dolls[d.kind];
       if (!ds) {
         const sx = Math.max(R[0], Math.min(R[2], d.wx)), sy = Math.max(R[1], Math.min(R[3], d.wy));
-        ds = ROAM.dolls[d.kind] = { x: sx, y: sy, tx: sx, ty: sy, mode: 'rest', restUntil: now + 1400 + i * 900 + Math.random() * 2200 };
+        ds = ROAM.dolls[d.kind] = { x: sx, y: sy, tx: sx, ty: sy, mode: 'rest', restUntil: now + 700 + i * 600 + Math.random() * 1200 };
       }
       if (ds.mode === 'walk') {
-        const dx = ds.tx - ds.x, dy = ds.ty - ds.y, dd = Math.hypot(dx, dy), sp = 17 * dt;
-        if (dd <= sp) { ds.x = ds.tx; ds.y = ds.ty; ds.mode = 'rest'; ds.restUntil = now + 2500 + Math.random() * 3500; }
+        const dx = ds.tx - ds.x, dy = ds.ty - ds.y, dd = Math.hypot(dx, dy), sp = 34 * dt;
+        if (dd <= sp) { ds.x = ds.tx; ds.y = ds.ty; ds.mode = 'rest'; ds.restUntil = now + 1500 + Math.random() * 2200; }
         else { ds.x += dx / dd * sp; ds.y += dy / dd * sp; }
       } else if (now >= ds.restUntil) {
         ds.tx = R[0] + Math.random() * (R[2] - R[0]); ds.ty = R[1] + Math.random() * (R[3] - R[1]); ds.mode = 'walk';
