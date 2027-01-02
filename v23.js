@@ -1337,7 +1337,8 @@
   const V23 = window.V23 = window.V23 || {};
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const W = 1920, H = 720;
+  const W = 3840, H = 720;      /* v2.3w: 2배 광폭 파노라마(중앙 1920 = 기존 정원, +960 오프셋) */
+  const CX0 = 960;              /* 기존 1920 월드 → 새 3840 월드 오프셋 */
 
   /* ---------------- 1. 스킬 아이콘 고유 일러 (12인 × 3 = 36종) ---------------- */
   const SK23 = {
@@ -1588,7 +1589,7 @@
         kind: f.kind, key: f.key, cid: f.cid, el: f.el, root: root, model: model, mats: mats, geos: geos,
         mixer: mixer, action: action, clip: clip, hasWalk: hasWalk, idleT: tpl.idleT || 0, time: tpl.idleT || 0,
         wx: f.wx, wy: f.wy, h: f.h, baseYaw: yawFor(f, i, figs.length), phase: i * 1.37 + 0.4, walking: false, facing: 1,
-        slotYaw: (f.kind === 'side' ? -0.4 : 0), yawCur: null, yawOff: 0, depth: 1, dirX: 0, dirY: -1
+        slotYaw: (f.kind === 'side' ? -0.4 : 0), yawCur: null, yawT: 0, yawOff: 0, depth: 1, dirX: 0, dirY: -1, prevX: null, prevY: null, walkYaw: null
       };
       V3D.actors.push(a);
       try { f.el.classList.add('v23-3d'); } catch (e) { }
@@ -1602,7 +1603,7 @@
   }
 
   /* ---------- 3D 종이 인형 도우미 (우편·초밥·복주머니) ---------- */
-  const DOLL_POS = { mail: { x: 1024, y: 678 }, sushi: { x: 1074, y: 678 }, gift: { x: 810, y: 678 } };
+  const DOLL_POS = { mail: { x: 1024 + CX0, y: 678 }, sushi: { x: 1074 + CX0, y: 678 }, gift: { x: 810 + CX0, y: 678 } };
   function makeMat(color) { return new THREE.MeshLambertMaterial({ color: color }); }
   function buildDoll(kind) {
     const G = new THREE.Group();
@@ -1659,7 +1660,7 @@
   }
 
   /* ---------------- 3.3 마을 3D 자유 배회 (v2.3) -------------
-     · 배경 courtyard_sakura_v2.jpg(1920×720)에서 연못·다리·지붕·툇마루 건물 안·화면 밖을 뺀
+     · 배경 courtyard_sakura_v2.jpg(3840×720, v2.3w 2배 광폭)에서 연못·다리·지붕·툇마루 건물 안·화면 밖을 뺀
        돌길·마당만 걷는다. ROAM_POLY = 발 좌표가 놓일 수 있는 안전 영역(월드 px)
      · X(좌우) + Y(안쪽↔바깥쪽) 자유 이동 · 위쪽(도리이·다리 쪽)일수록 작게(0.72),
        아래쪽(화면 앞)일수록 크게(1.07) · Z(깊이)는 지면 좌표에서 자동으로 정렬돼 앞 캐릭터가 뒤를 가린다
@@ -1667,13 +1668,25 @@
      · 세이메이(hero): 사용자 탭 목적지 우선 → 6초 입력 없으면 자유 배회 복귀
      · 카구라: 툇마루·계단 안전 소범위만 소폭 · 종이 인형 3종: 제자리 좁은 범위만 살금
      ---------------------------------------------------------------- */
+  /* v2.3w: 3840 월드 기준 — 왼쪽 윙(연못 오른편 돌광장~등나무·정자 산책로) + 기존 중앙 정원(+960)
+     + 오른쪽 윙(신사 계단 아래~오마모리 흙길~대나무 숲 앞 돌길)까지 이어지는 자유 배회 영역 */
   const ROAM_POLY = [
-    [268, 704], [300, 664], [372, 626], [470, 594], [590, 574], [700, 556], [800, 548], [880, 543],
-    [940, 516], [990, 484], [1040, 460], [1095, 456], [1110, 492], [1180, 512], [1240, 528], [1300, 552],
-    [1340, 574], [1430, 584], [1510, 590], [1560, 606], [1592, 636], [1590, 672], [1556, 704]
+    /* 왼쪽 확장 윙: 큰 석등 오른편 돌광장 → 등나무·정자 앞 산책로 */
+    [740, 712], [744, 672], [806, 654], [806, 600], [806, 562], [812, 530], [832, 508], [862, 498],
+    [880, 520], [900, 560], [940, 596], [1000, 628], [1060, 648], [1120, 654], [1180, 654], [1240, 652],
+    /* 가운데 기존 정원(기존 1920 폴리곤 +960) */
+    [1262, 660], [1332, 622], [1430, 590], [1550, 570], [1660, 552], [1760, 544], [1840, 539],
+    [1900, 512], [1950, 480], [2000, 456], [2055, 452], [2070, 488], [2140, 508], [2200, 524],
+    [2260, 548], [2300, 570], [2390, 580], [2470, 586], [2520, 602], [2552, 632],
+    /* 오른쪽 확장 윙: 신관 모서리 앞 → 신사 계단 아래 → 오마모리 흙길 → 대나무 숲 앞 돌길 */
+    [2560, 668], [2700, 668], [2830, 672], [2950, 670], [2975, 662], [3080, 660], [3200, 656], [3380, 656],
+    [3466, 568], [3602, 572], [3608, 622], [3700, 624], [3806, 628], [3828, 664], [3814, 706],
+    /* 아래쪽(화면 앞) 돌길 — 오른쪽에서 왼쪽으로 */
+    [3750, 712], [3500, 712], [3200, 710], [2960, 708], [2700, 706], [2516, 704], [2300, 706],
+    [2000, 708], [1600, 710], [1200, 712], [900, 712]
   ];
-  const ROAM_KAGURA = [[1503, 524], [1526, 521], [1530, 531], [1505, 536]];   /* 계단·툇마루 앞 안전 소범위 */
-  const ROAM_DOLLS = { mail: [994, 670, 1052, 688], sushi: [1046, 667, 1100, 686], gift: [780, 670, 842, 688] };
+  const ROAM_KAGURA = [[1503 + CX0, 524], [1526 + CX0, 521], [1530 + CX0, 531], [1505 + CX0, 536]];   /* 계단·툇마루 앞 안전 소범위 */
+  const ROAM_DOLLS = { mail: [994 + CX0, 670, 1052 + CX0, 688], sushi: [1046 + CX0, 667, 1100 + CX0, 686], gift: [780 + CX0, 670, 842 + CX0, 688] };
   const ROAM_FIRST_PAUSE = 10000;   /* 마을 입장 직후 첫 배회까지 여유(탭 이동·카메라 추종 방해 금지) */
   const ROAM_RESUME = 6000;         /* 사용자 탭 이동 종료 후 자유 배회 복귀까지 */
   const ROAM_HERO_SPEED = 235;      /* v21 탭 걷기와 같은 속도(px/s) — y 따라가기용 */
@@ -1736,7 +1749,7 @@
         if (ptInPoly(px, py, poly)) return [px, py];
       }
     }
-    return randomSafePoint(poly, 930, 650, 0, 4000, 14) || [936, 660];
+    return randomSafePoint(poly, 930 + CX0, 650, 0, 4000, 14) || [936 + CX0, 660];
   }
 
   const ROAM = { states: {}, dolls: {}, heroTapY: null };
@@ -1791,9 +1804,9 @@
       const st = roamInit(a, now);
       if (a.kind === 'hero' && hero) {
         if (!isFinite(hero._ry)) hero._ry = st.y;
-        /* 마을 재진입(세이메이 x=936 리셋) 감지 → 자리·카메라 초기 상태로 복원하고 잠시 대기 */
-        if (!hero.walk && Math.abs(hero.x - 936) < 0.5 && Math.abs(st.x - 936) > 2) {
-          st.x = 936; st.y = 660; hero._ry = 660; st.tx = 936; st.ty = 660;
+        /* 마을 재진입(세이메이 x=936+960 리셋) 감지 → 자리·카메라 초기 상태로 복원하고 잠시 대기 */
+        if (!hero.walk && Math.abs(hero.x - (936 + CX0)) < 0.5 && Math.abs(st.x - (936 + CX0)) > 2) {
+          st.x = 936 + CX0; st.y = 660; hero._ry = 660; st.tx = 936 + CX0; st.ty = 660;
           st.mode = 'rest'; st.roamMove = false; st.walking = false; st.restUntil = now + ROAM_FIRST_PAUSE;
         }
         if (st.mode === 'user') {
@@ -1833,7 +1846,7 @@
               for (let k = 0; k < 14 && !pick; k++) {
                 const cand = randomSafePoint(ROAM_POLY, st.x, st.y, 70, 230, 14);
                 if (!cand) continue;
-                if (cand[0] < 300 || cand[0] > 1600) continue;
+                if (cand[0] < 80 || cand[0] > W - 80) continue;
                 if (Math.abs(cand[0] - st.x) > 240) continue;
                 if (roamBlocked(a, cand[0], cand[1], 6)) continue;
                 pick = cand;
@@ -1969,16 +1982,34 @@
       /* 깊이(z)는 v3dGround가 화면 y에서 역투영해 정한다 → z 버퍼가 앞/뒤를 자연스럽게 가린다 */
       a.root.position.set(g.x, bobY, g.z);
       a.root.scale.setScalar(scale);
-      let yaw;
-      if (a.kind === 'hero') {
-        yaw = Math.PI + ((a.facing || 1) < 0 ? 0.24 : -0.24);
+      /* ---- v2.3w: 걷는 동안은 실제 이동 벡터(화면 +x 오른쪽 · +y 아래=카메라 쪽)를 바라본다 ----
+         모델 정면 = 로컬 +Z (Battle3D와 같은 규약: rotation.y=yaw 일 때 정면 = (sin yaw, cos yaw))
+         · 오른쪽(+x)으로 걸으면 yaw=+π/2 → 오른쪽 옆모습 · 왼쪽(-x) → yaw=-π/2 → 왼쪽 옆모습
+         · 아래(카메라 쪽 +y) → yaw≈0 정면 · 위(안쪽 -y) → yaw≈π 등 뒤 */
+      if (a.prevX == null) { a.prevX = a.wx; a.prevY = a.wy; }
+      const mdx = a.wx - a.prevX, mdy = a.wy - a.prevY;
+      a.prevX = a.wx; a.prevY = a.wy;
+      const msp = Math.hypot(mdx, mdy);
+      a.mvx = mdx; a.mvy = mdy;
+      let yawT;
+      if (a.walking && msp > 0.015) {
+        yawT = Math.atan2(mdx, mdy);
+        a.walkYaw = yawT;                 /* 마지막으로 걸은 방향(디버그·검증용) */
+      } else if (a.walking && a.walkYaw != null) {
+        yawT = a.walkYaw;                 /* 프레임 간 이동이 아주 작을 때는 직전 이동 방향 유지 */
       } else {
-        const tgt = a.walking ? Math.atan2(a.dirX || 0, (Math.abs(a.dirY) < 1e-3 ? -0.4 : a.dirY)) : (a.baseYaw + Math.sin(t * 0.62 + a.phase) * ROAM_LOOK);
-        if (a.yawCur == null) a.yawCur = tgt;
-        else a.yawCur += Math.atan2(Math.sin(tgt - a.yawCur), Math.cos(tgt - a.yawCur)) * Math.min(1, dt * 5.5);
-        yaw = a.yawCur;                   /* 걷는 방향을 바라보도록 회전 · 쉴 땐 좌우 살피기 */
+        /* 멈추고 쉴 때: 천천히 정면(카메라) 쪽 3/4로 살짝 풀어 주며 좌우를 살핀다 */
+        if (a.kind === 'hero') yawT = 0.22 + Math.sin(t * 0.55 + a.phase) * 0.24;
+        else yawT = a.baseYaw + Math.sin(t * 0.62 + a.phase) * ROAM_LOOK;
       }
-      const sway = Math.sin(t * 0.8 + a.phase) * 0.018;
+      a.yawT = yawT;
+      if (a.yawCur == null) a.yawCur = yawT;
+      else {
+        const dyaw = Math.atan2(Math.sin(yawT - a.yawCur), Math.cos(yawT - a.yawCur));
+        a.yawCur += dyaw * Math.min(1, dt * 9);          /* 최단각 부드러운 lerp */
+      }
+      const yaw = a.yawCur;
+      const sway = Math.sin(t * 0.8 + a.phase) * (a.walking ? 0.007 : 0.018);
       a.root.rotation.y = yaw + sway;
       a.root.rotation.z = a.walking ? Math.sin(t * 8.4 + a.phase) * 0.03 : Math.sin(t * 0.95 + a.phase * 1.7) * 0.012;
       if (a.mixer) {
@@ -2027,7 +2058,16 @@
   /* 주기적 동기화 — 마을 진입·식신 교체·리사이즈 자동 반영 */
   try { setInterval(v3dSync, 500); } catch (e) { }
   try {
-    const mo = new MutationObserver(() => { V3D.sig = ''; });
+    /* v2.3w: hero 의 style.left(걷기 매 프레임 갱신)·class(walking) 변화마다 액터를 재구성하면
+       걷는 동안 0.5초마다 yaw 가 초기화된다 → 구성(키·종류·키높이)이 실제로 바뀔 때만 재구성 */
+    const figSigOf = () => { try { return figList().map(f => f.key + ':' + f.kind + ':' + f.h).join('|'); } catch (e) { return ''; } };
+    V3D.figSig = figSigOf();
+    const mo = new MutationObserver(() => {
+      try {
+        const s2 = figSigOf();
+        if (s2 !== V3D.figSig) { V3D.figSig = s2; V3D.sig = ''; }
+      } catch (e) { }
+    });
     const cast = document.getElementById('cyCast'); if (cast) mo.observe(cast, { childList: true, subtree: false, attributes: true, attributeFilter: ['style', 'class'] });
   } catch (e) { }
 
@@ -2035,7 +2075,7 @@
     return {
       supported: v3dSupported(), ready: !!(B3 && B3.ready), active: V3D.active, actors: V3D.actors.length, dolls: V3D.dolls.length,
       built: V3D.built, tplFail: V3D.tplFail.slice(), err: V3D.err,
-      list: V3D.actors.map(a => ({ key: a.key, kind: a.kind, wx: Math.round(a.wx), wy: Math.round(a.wy), h: a.h, depth: +(a.depth || 1).toFixed(3), scale: +(a.root ? a.root.scale.x : 1).toFixed(4), walking: !!a.walking })),
+      list: V3D.actors.map(a => ({ key: a.key, kind: a.kind, wx: Math.round(a.wx), wy: Math.round(a.wy), h: a.h, depth: +(a.depth || 1).toFixed(3), scale: +(a.root ? a.root.scale.x : 1).toFixed(4), walking: !!a.walking, yaw: +(((a.root && a.root.rotation.y) || 0)).toFixed(3), yawT: +((a.yawT || 0)).toFixed(3), mvx: +(a.mvx || 0).toFixed(2), mvy: +(a.mvy || 0).toFixed(2) })),
       roam: {
         poly: ROAM_POLY,
         states: Object.keys(ROAM.states).map(k => { const s = ROAM.states[k]; return { key: k, x: +s.x.toFixed(1), y: +s.y.toFixed(1), mode: s.mode, walking: !!s.walking, kagura: !!s.kagura }; }),

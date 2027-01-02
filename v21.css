@@ -4,13 +4,13 @@
    (v20.css 뒤에 로드)
    ===================================================================== */
 
-/* ---------- 1. 정원 파노라마: 새 벚꽃 정원 1장(1920×720) ---------- */
+/* ---------- 1. 정원 파노라마: 2배 광폭 달빛 벚꽃 정원 1장(3840×720, 중앙 1920은 기존 그대로) ---------- */
 #scr-courtyard .cy-panels .cy-panel[data-pan="center"]{
   display:block !important;
-  flex:0 0 1920px !important;
-  width:1920px !important;
-  background-image:url("assets/courtyard_sakura_v2.jpg") !important;
-  background-size:1920px 720px !important;
+  flex:0 0 3840px !important;
+  width:3840px !important;
+  background-image:url("assets/courtyard_sakura_v2.jpg?v=23w") !important;
+  background-size:3840px 720px !important;
   background-repeat:no-repeat !important;
   background-position:0 0 !important;
   filter:saturate(1.10) brightness(1.05) contrast(1.03);
@@ -28,7 +28,7 @@
 
 /* ---------- 2. 바닥 터치 레이어 · 달빛 파문/발자국 ---------- */
 #scr-courtyard .v21-ground{
-  position:absolute; left:0; top:0; width:1920px; height:720px;
+  position:absolute; left:0; top:0; width:3840px; height:720px;
   margin:0; padding:0; border:0; background:transparent;
   appearance:none; -webkit-appearance:none; outline:none;
   cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent;
@@ -56,7 +56,7 @@
 @keyframes v21Step{ 0%{opacity:0;transform:scale(.5);} 22%{opacity:.95;transform:scale(1);} 100%{opacity:0;transform:scale(1.28);} }
 
 /* ---------- 3. 나무 팻말(마을) · 안내 표시 ---------- */
-#scr-courtyard .v21-sign{ position:absolute; left:1130px; top:612px; width:0; height:0; z-index:5; pointer-events:none; filter:drop-shadow(0 5px 6px rgba(6,4,20,.55)); }
+#scr-courtyard .v21-sign{ position:absolute; left:2090px; top:612px; width:0; height:0; z-index:5; pointer-events:none; filter:drop-shadow(0 5px 6px rgba(6,4,20,.55)); }
 #scr-courtyard .v21-sign .sg-post{
   position:absolute; left:-5px; bottom:0; width:10px; height:96px; border-radius:3px;
   background:linear-gradient(90deg,#4a2f1a 0%,#7c5431 34%,#9a6c41 58%,#5d3d22 100%);
@@ -87,13 +87,13 @@
 
 /* ---------- 4. 핫스팟: 토리이(탐험) · 큰 등불(소환) · 나무 팻말(마을) ---------- */
 #scr-courtyard .hotspot{ z-index:7; }
-#scr-courtyard .hs-journey{ left:826px; top:338px; width:170px; height:216px; }
+#scr-courtyard .hs-journey{ left:1786px; top:338px; width:170px; height:216px; }
 #scr-courtyard .hs-journey .hs-tag{ top:50%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:19px; padding:5px 15px; }
 #scr-courtyard .hs-journey:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
-#scr-courtyard .hs-summon{ left:1256px; top:232px; width:118px; height:132px; }
+#scr-courtyard .hs-summon{ left:2216px; top:232px; width:118px; height:132px; }
 #scr-courtyard .hs-summon .hs-tag{ top:58%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:18px; padding:4px 14px; }
 #scr-courtyard .hs-summon:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
-#scr-courtyard .hs-village{ left:1130px; top:548px; width:120px; height:116px; }
+#scr-courtyard .hs-village{ left:2090px; top:548px; width:120px; height:116px; }
 #scr-courtyard .hs-village .hs-tag{ top:47%; left:50%; bottom:auto; transform:translate(-50%,-50%); font-size:18px; padding:3px 12px; background:linear-gradient(180deg,rgba(150,36,44,.95),rgba(80,18,24,.95)); }
 #scr-courtyard .hs-village:hover .hs-tag{ transform:translate(-50%,-50%) scale(1.08); }
 #scr-courtyard .hs-village::before{ inset:0; border-radius:14px; }

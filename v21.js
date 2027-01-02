@@ -10,25 +10,26 @@
 (function v21Boot() {
   if (window.V21) return;
 
-  const W = 1920, H = 720;            /* 새 벚꽃 정원 파노라마 폭/높이(월드 px) */
-  const WALK_MIN = 300, WALK_MAX = 1620;
+  const W = 3840, H = 720;            /* 2배 광폭 벚꽃 정원 파노라마 폭/높이(월드 px) — 중앙 1920(960~2880)이 기존 정원 */
+  const CX0 = 960;                     /* 기존 1920 월드 → 새 3840 월드 오프셋(기존 랜드마크는 +960) */
+  const WALK_MIN = 110, WALK_MAX = 3730;
   const SPEED = 235;                   /* world px / s */
   const REDUCE = (() => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } })();
 
-  /* ---- 월드 좌표 배치 (1920×720) ---- */
+  /* ---- 월드 좌표 배치 (3840×720) — 기존 1920 정원 랜드마크는 전부 +960(CX0) 재정렬 ---- */
   const LS = {
-    hero: { x: 936, y: 660, h: 212 },
-    kohaku: { x: 392, y: 606, h: 104 },
+    hero: { x: 936 + CX0, y: 660, h: 212 },
+    kohaku: { x: 392 + CX0, y: 606, h: 104 },
     sides: {
-      sira: { x: 616, y: 638, h: 168 },
-      kagura: { x: 1516, y: 527, h: 172, seat: true },   /* 오른쪽 툇마루에 걸터앉음(무릎 아래는 마루 앞단에 가려짐) */
-      hiromasa: { x: 1236, y: 640, h: 184 }
+      sira: { x: 616 + CX0, y: 638, h: 168 },
+      kagura: { x: 1516 + CX0, y: 527, h: 172, seat: true },   /* 오른쪽 툇마루에 걸터앉음(무릎 아래는 마루 앞단에 가려짐) */
+      hiromasa: { x: 1236 + CX0, y: 640, h: 184 }
     },
-    feat: [{ x: 1350, y: 622, h: 152 }, { x: 1500, y: 634, h: 148 }, { x: 1700, y: 486, h: 150 }],
-    rest: [{ x: 226, y: 650, h: 142 }, { x: 506, y: 628, h: 136 }, { x: 1840, y: 488, h: 142 }, { x: 1640, y: 640, h: 138 }],
-    dolls: { mail: { x: 1024, y: 678 }, sushi: { x: 1074, y: 678 }, gift: { x: 810, y: 678 } },
-    sign: { x: 1130, y: 612 },
-    hot: { journey: { x: 826, y: 338 }, summon: { x: 1256, y: 232 }, village: { x: 1130, y: 548 } }
+    feat: [{ x: 1350 + CX0, y: 622, h: 152 }, { x: 1500 + CX0, y: 634, h: 148 }, { x: 1700 + CX0, y: 486, h: 150 }],
+    rest: [{ x: 226 + CX0, y: 650, h: 142 }, { x: 506 + CX0, y: 628, h: 136 }, { x: 1840 + CX0, y: 488, h: 142 }, { x: 1640 + CX0, y: 640, h: 138 }],
+    dolls: { mail: { x: 1024 + CX0, y: 678 }, sushi: { x: 1074 + CX0, y: 678 }, gift: { x: 810 + CX0, y: 678 } },
+    sign: { x: 1130 + CX0, y: 612 },
+    hot: { journey: { x: 826 + CX0, y: 338 }, summon: { x: 1256 + CX0, y: 232 }, village: { x: 1130 + CX0, y: 548 } }
   };
 
   const S = { walking: false, raf: 0, last: 0, camFollow: false, stepT: 0, stepSide: 1, userPanned: false, panRaf: 0, panLast: 0, settleT: [], dbgCam: 0, dbgErr: '', dbgTick: 0 };
@@ -45,7 +46,7 @@
     const el = $('#cyPan'); if (el) { const r = el.getBoundingClientRect(); if (r.width > 0) return r.width / 1280; }
     return 1;
   }
-  function camMin() { return Math.min(0, -(W - viewW())); }          /* -640 (1280) · -1587 (390×844) */
+  function camMin() { return Math.min(0, -(W - viewW())); }          /* -2560 (1280) · -3507 (390×844) */
   function anchorFrac() { return isPortrait() ? 0.51 : 0.49; }      /* 주인공을 화면 중앙(세로는 살짝 오른쪽)에 */
   function camTargetFor(x) { return clamp(-(x - viewW() * anchorFrac()), camMin(), 0); }
 
@@ -205,7 +206,7 @@
   }
 
   /* -----------------------------------------------------------------
-     updatePan — 새 월드 폭(1920) 기준으로 클램프, 세로(portrait) 커버 스케일 유지
+     updatePan — 새 월드 폭(3840) 기준으로 클램프, 세로(portrait) 커버 스케일 유지
      ----------------------------------------------------------------- */
   const _v21PrevUpdatePan = updatePan;
   updatePan = function () {
@@ -225,7 +226,7 @@
     const prog = clamp(-pan.x / Math.max(1, (W - vw)), 0, 1);
     const active = Math.round(prog * 2);
     document.querySelectorAll('#cyDots button').forEach((b, i) => b.classList.toggle('on', i === active));
-    const loc = $('#cyLoc'); if (loc) loc.textContent = '現 · ' + (prog < 0.34 ? '왼쪽 · 벚꽃나무 아래' : prog < 0.67 ? '가운데 · 달빛 토리이' : '오른쪽 · 툇마루');
+    const loc = $('#cyLoc'); if (loc) loc.textContent = '現 · ' + (prog < 0.34 ? '왼쪽 · 벚꽃 산책길' : prog < 0.67 ? '가운데 · 달빛 토리이' : '오른쪽 · 붉은 등불 회랑');
     const hint = $('#cySwipeHint'); if (hint) hint.classList.toggle('hide', Math.abs(pan.x - camTargetFor(heroObj() ? heroObj().x : LS.hero.x)) > 110);
     const px = pan.x / Math.max(1, (W - vw));
     stage.style.setProperty('--px2', (px * 7) + 'px');
@@ -288,7 +289,7 @@
     else { pan.vel = 0; S.panRaf = 0; }
   }
 
-  /* 도트(구역 이동) — 1920 월드 기준으로 재연결 */
+  /* 도트(구역 이동) — 3840 월드 기준으로 재연결 */
   function animatePan(tgt, dur) {
     cancelCameraAnim(); S.camFollow = false; S.userPanned = true;
     const from = pan.x, t0 = performance.now();
@@ -301,14 +302,14 @@
   }
   function rebindDots() {
     const box = $('#cyDots'); if (!box) return;
-    const titles = ['왼쪽 · 벚꽃나무 아래', '가운데 · 달빛 토리이와 돌길', '오른쪽 · 툇마루 소환 제단'];
+    const titles = ['왼쪽 · 벚꽃 산책길과 정자', '가운데 · 달빛 토리이와 돌길', '오른쪽 · 회랑과 등불·오마모리 길'];
     Array.from(box.children).forEach((b, i) => {
       const nb = b.cloneNode(true); const old = b; old.parentNode.replaceChild(nb, old);
       nb.title = titles[i] || nb.title;
       nb.addEventListener('click', ev => {
         ev.stopPropagation(); try { SFX.click(); } catch (e) { }
         const vw = viewW();
-        const tgt = i === 0 ? 0 : i === 1 ? clamp(-(960 - vw * anchorFrac()), camMin(), 0) : camMin();
+        const tgt = i === 0 ? 0 : i === 1 ? clamp(-(W / 2 - vw * anchorFrac()), camMin(), 0) : camMin();
         animatePan(tgt, 520);
       });
     });

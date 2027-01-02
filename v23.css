@@ -421,7 +421,7 @@
 /* =====================================================================
    v2.3 마무리 (v23k) — 마을 라벨 제거 · 등불/표지판 일러 · 마을 3D 식신
    ===================================================================== */
-#cy3dCanvas.cy3d{position:absolute;left:0;top:0;width:1920px;height:720px;z-index:2;pointer-events:none;display:block;
+#cy3dCanvas.cy3d{position:absolute;left:0;top:0;width:3840px;height:720px;z-index:2;pointer-events:none;display:block;
   filter:saturate(1.16) contrast(1.03) brightness(1.03);}
 #cy3dCanvas.cy3d.idle{opacity:0;}
 
