@@ -1642,7 +1642,7 @@ function enemySlots(list) {
   return mk([{ x: 668, y: 342, h: 94, w: 132 }, { x: 748, y: 356, h: 98, w: 132 }, { x: 828, y: 374, h: 104, w: 132 }, { x: 906, y: 394, h: 110, w: 132 }]);
 }
 function battleBgFor(ch, st) {
-  if (ch.id === 'ch1') return 'assets/arena_ch1_wide_cliff.jpg';   /* v1.3.1: 1장·도입부 — 큰 달 아래 넓은 절벽 마당(작은 메달리온) */
+  if (ch.id === 'ch1') return 'assets/arena_ch1_open_moon.jpg';   /* v2.3: 1장 전투장 — 넓은 달빛 마당(도리이 원경·열린 하늘, 사용자 확정 v6) */
   if (st.boss || ch.id === 'dungeon') return 'assets/bg_boss_arena.png';
   if (ch.id === 'ch2') return 'assets/bg_village_battle.png';
   return 'assets/bg_forest_battle.png';
@@ -4649,6 +4649,8 @@ const Battle3D = {
       y += Math.sin(ph) * P.bobAmp * (1 - a.mvAmt * 0.5);
     } else {
       y += Math.sin(ph) * P.bobAmp;                                              /* 세이메이: 차분한 숨쉬기 */
+      if (P.leanBreath) pitch += Math.sin(ph * 0.5 + a.phase) * P.leanBreath;    /* 적 3D: 은은한 상체 기울기 */
+      if (P.rollBreath) roll += Math.sin(ph * 0.37 + a.phase * 1.3) * P.rollBreath;
     }
     a.rise += (a.riseT - a.rise) * Math.min(1, sec * 4);
     y += a.rise;

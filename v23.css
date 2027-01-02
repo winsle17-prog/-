@@ -1,0 +1,500 @@
+/* =====================================================================
+   도담록 v2.3 — 연출·전투 UI 개편 (깨끗한 컬러 일러스트 기반 + 스킬 연출 먹·붓)
+   · 기본 화면·UI 는 v2.2 의 컬러 일러스트를 그대로 살린다 (먹칠·저채도 금지)
+   · 먹·붓 질감은 스킬 이펙트(지옥의 손 등)와 손맛 연출에만
+   · 추가: 풀컬러 스킬 메달 · 우측 스킬 컷인 일러 · 금테 스킬명 판 · 스킬 선택 강조 · 적 HP 숫자
+   (v22.css 뒤에 로드)
+   ===================================================================== */
+
+:root{
+  --v23-brush:'East Sea Dokko','East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;
+  --v23-brush2:'Nanum Brush Script','East Sea Dokdo','Gowun Batang',serif;
+  --v23-gold:#f3c96a;
+  --v23-gold-hi:#ffe9b4;
+  --v23-gold-dk:#8a5a1e;
+}
+
+/* ---------- 타이틀 로고: 위아래 점 장식 + 주제목 + 소제목 ---------- */
+.tt-logo.v23-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;}
+.v23-logo-dot{display:block;line-height:1;color:#ffe8b0;font-size:13px;opacity:.95;text-shadow:0 0 12px rgba(255,214,130,.75),0 1px 0 #1a0d08;}
+.v23-logo-dot.top{margin-bottom:2px;}
+.v23-logo-dot.bottom{font-size:10px;margin-top:2px;margin-bottom:10px;line-height:1;}
+.v23-logo .v20-logo-row{align-items:center;justify-content:center;}
+.v23-logo .tt-title{
+  font-family:var(--v23-brush) !important;font-weight:400 !important;font-size:112px !important;line-height:1 !important;margin:0 !important;
+  letter-spacing:18px !important;text-indent:18px !important;color:#fff4dc !important;
+  text-shadow:0 5px 0 rgba(46,16,8,.85),0 0 30px rgba(255,190,90,.45),0 12px 40px rgba(0,0,0,.85) !important;
+}
+.v23-subtitle{display:block;line-height:1.05;font-family:var(--serif) !important;font-weight:700;font-size:28px !important;letter-spacing:14px !important;text-indent:14px;
+  color:#ffe9bd !important;text-shadow:0 2px 0 rgba(40,14,8,.9),0 0 18px rgba(255,170,80,.4) !important;}
+.v23-en{display:block;font-size:15px !important;letter-spacing:6px !important;color:#f0d9a8 !important;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.8);}
+.v23-en .v20-ver{margin-left:8px;background:linear-gradient(180deg,#ffe9b0,#e7b35c) !important;color:#2a1408 !important;border:1px solid #fff1cf !important;border-radius:999px !important;padding:1px 9px !important;font-family:var(--sans) !important;font-size:12.5px !important;letter-spacing:1px !important;}
+#scr-title .tt-wrap{gap:10px !important;}
+#scr-title .tt-card{padding:18px 30px 12px !important;}
+#scr-title .tt-enter{margin-top:8px !important;height:54px !important;}
+#scr-title .tt-input{height:46px !important;}
+#scr-title .tt-note{margin-top:6px !important;}
+
+/* ---------- 전투: 밝고 채워진 컬러 + 빛줄기·안개 (v2.2 컬러 배경 유지) ---------- */
+/* 1장 전투장은 확정 배경(arena_ch1_open_moon.jpg — 도리이 원경·열린 하늘)이라
+   축소 왜곡 없이 그대로 쓰고, 문 뒤 원경에 옅은 안개·명도 저하만 살짝 더한다. */
+#scr-battle .bt-bg{filter:brightness(1.02) saturate(1.12) contrast(1.03) !important;}
+#scr-battle .bt-bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 26% 22% at 67% 24%,rgba(160,194,226,.20) 0%,rgba(140,176,212,.08) 48%,rgba(140,176,212,0) 78%),
+    linear-gradient(180deg,rgba(10,20,38,.16) 0%,rgba(10,20,38,.04) 16%,rgba(10,20,38,0) 30%);
+}
+#scr-battle .bt-shade{z-index:3 !important;}
+#scr-battle #battle3dCanvas{filter:saturate(1.28) contrast(1.05) brightness(1.03);}
+#battleAmbCanvas{filter:saturate(1.2);}
+
+#scr-battle .v23-bt-ink{position:absolute;inset:0;z-index:14;pointer-events:none;overflow:hidden;mix-blend-mode:screen;}
+#scr-battle .v23-bt-ink i{position:absolute;display:block;pointer-events:none;}
+#scr-battle .v23-bt-ink .v23-streak{
+  top:-35%;left:-45%;width:40%;height:180%;
+  background:linear-gradient(90deg,rgba(120,220,255,0) 0%,rgba(110,200,255,.22) 35%,rgba(210,244,255,.55) 50%,rgba(110,200,255,.2) 66%,rgba(120,220,255,0) 100%);
+  filter:blur(10px);transform-origin:50% 50%;opacity:.5;
+  animation:v23Streak 8s ease-in-out infinite;
+}
+#scr-battle .v23-bt-ink .v23-streak.s2{width:16%;opacity:.34;animation-duration:11s;animation-delay:-3.4s;filter:blur(5px);}
+#scr-battle .v23-bt-ink .v23-streak.s3{width:9%;opacity:.28;animation-duration:13.5s;animation-delay:-6.2s;filter:blur(3px);}
+@keyframes v23Streak{0%{transform:rotate(26deg) translateX(-46vw);opacity:0;}16%{opacity:.5;}55%{opacity:.36;}100%{transform:rotate(26deg) translateX(140vw);opacity:0;}}
+#scr-battle .v23-bt-ink .v23-fog{
+  left:-20%;right:-20%;height:38%;bottom:-12%;
+  background:radial-gradient(ellipse at 50% 62%,rgba(120,220,240,.22) 0%,rgba(70,160,210,.12) 42%,rgba(60,140,200,0) 72%);
+  filter:blur(22px);animation:v23Fog 12s ease-in-out infinite alternate;
+}
+#scr-battle .v23-bt-ink .v23-fog.f2{top:-14%;bottom:auto;height:30%;opacity:.65;animation-duration:16s;animation-delay:-5s;}
+@keyframes v23Fog{0%{transform:translateX(-4%) scaleY(1);}100%{transform:translateX(5%) scaleY(1.12);}}
+@media (prefers-reduced-motion:reduce){
+  #scr-battle .v23-bt-ink .v23-streak,#scr-battle .v23-bt-ink .v23-fog{animation:none;}
+  #scr-battle .v23-bt-ink .v23-streak{opacity:.2;transform:rotate(26deg) translateX(34vw);}
+}
+
+/* ---------- 풀컬러 스킬 메달 (원형 금테 + 그림) ---------- */
+.medal{width:96px;height:96px;}
+.medal-disc{background:radial-gradient(circle at 40% 30%,#35233a,#140c16 72%) !important;border:2.5px solid var(--v23-gold) !important;
+  box-shadow:0 0 0 2px #2a1408,inset 0 0 0 2px rgba(255,232,170,.55),0 0 16px rgba(255,180,70,.4),0 5px 14px rgba(0,0,0,.65) !important;overflow:hidden;}
+.medal-disc .emblem{display:none;}
+.medal-disc img.v23-emblem{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.02);pointer-events:none;}
+.medal.ult .medal-disc{border-color:#ffd86a !important;box-shadow:0 0 0 2px #2a1408,inset 0 0 0 2px rgba(255,240,200,.7),0 0 26px rgba(255,170,60,.75),0 5px 14px rgba(0,0,0,.65) !important;}
+.medal.basic .medal-disc{border-color:#e8cfa0 !important;}
+.medal-cost{background:radial-gradient(circle at 50% 40%,#ffe9b6,#c9923c 78%) !important;border:1.5px solid #3a1c08 !important;color:#2a1408 !important;font-weight:700;}
+.medal.off .medal-disc{filter:grayscale(.35) brightness(.62);}
+.medal.off .medal-cost{filter:brightness(.8);}
+
+/* 스킬 선택 강조 — "이 스킬을 골랐다" */
+.medal.picked{z-index:3;}
+.medal.picked .medal-disc{
+  border-color:#fff1c4 !important;
+  box-shadow:0 0 0 2px #3a1c08,0 0 0 5px rgba(255,214,120,.85),0 0 34px rgba(255,196,90,.95),0 0 60px rgba(255,150,60,.55) !important;
+  transform:scale(1.1);
+  animation:v23PickPulse .9s ease-in-out infinite alternate;
+}
+.medal.picked::after{
+  content:"선택";position:absolute;left:50%;top:-16px;transform:translateX(-50%);
+  padding:1px 9px;border-radius:999px;font-family:var(--v23-brush2);font-size:15px;line-height:1.35;color:#2a1408;
+  background:linear-gradient(180deg,#fff3c8,#f0b64e);border:1.5px solid #3a1c08;box-shadow:0 2px 0 #3a1c08,0 0 14px rgba(255,190,80,.8);white-space:nowrap;
+}
+@keyframes v23PickPulse{0%{filter:brightness(1);}100%{filter:brightness(1.18);}}
+.medal.picked .medal-cost{box-shadow:0 0 10px rgba(255,220,130,.9);}
+@media (prefers-reduced-motion:reduce){.medal.picked .medal-disc{animation:none;}}
+
+/* 스킬 선택 시 조준 과녁 강조 */
+#scr-battle.v22-aiming #btEnemies .unit{position:relative;}
+#scr-battle.v22-aiming #btEnemies .unit::after{
+  content:"";position:absolute;left:50%;bottom:-12px;width:96px;height:40px;transform:translateX(-50%);
+  border-radius:50%;border:2.5px solid rgba(255,120,90,.95);
+  box-shadow:0 0 16px rgba(255,110,80,.8),inset 0 0 12px rgba(255,140,100,.5);
+  pointer-events:none;animation:v23AimRing .8s ease-in-out infinite alternate;
+}
+@keyframes v23AimRing{0%{opacity:.55;transform:translateX(-50%) scale(.9);}100%{opacity:1;transform:translateX(-50%) scale(1.06);}}
+
+/* ---------- 우측 하단 배경 스킬 컷인 (상체 위쪽만, 버튼 뒤) ---------- */
+#v23Cutin{
+  position:absolute;right:0;bottom:0;top:auto;width:320px;height:290px;z-index:6;pointer-events:none;overflow:hidden;
+  transform:translate(28px,14px) scale(.98);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .24s;
+  display:flex;align-items:flex-end;justify-content:flex-end;
+}
+#v23Cutin.show{transform:translate(0,0) scale(1);opacity:.42;}
+#v23Cutin .v23c-glow{
+  /* 넓게 퍼지던 보라 발광 → 손(뻗은 왼팔) 주변에만 작고 또렷한 포커스 원 */
+  position:absolute;right:6px;bottom:120px;width:148px;height:148px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(176,128,255,.86) 0%,rgba(140,84,230,.42) 40%,rgba(108,63,181,0) 72%);
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--v23c-col,#a877ff) 82%,white 8%) 0%,color-mix(in srgb,var(--v23c-col,#a877ff) 40%,transparent) 40%,transparent 72%);
+  mix-blend-mode:screen;filter:blur(5px);opacity:1;
+}
+#v23Cutin .v23c-ink{display:none;}
+#v23Cutin img{
+  position:relative;width:100%;height:100%;object-fit:cover;object-position:50% 6%;
+  -webkit-mask-image:linear-gradient(to left,#000 58%,transparent 100%),linear-gradient(to top,#000 72%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to left,#000 58%,transparent 100%),linear-gradient(to top,#000 72%,transparent 100%);
+  mask-composite:intersect;
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(168,119,255,.28));
+}
+#v23Cutin .v23c-frame{display:none;}
+#v23Cutin .v23c-name{display:none;}
+
+/* 금테 스킬명 판 → 상자·태그 없이 붓글씨 스킬명만 (시전자 머리 위) */
+.skill-badge{
+  position:absolute;z-index:18;display:block;padding:0;
+  background:none !important;border:0 !important;box-shadow:none !important;
+  animation:v23PlateIn .28s cubic-bezier(.2,.9,.3,1) both;white-space:nowrap;
+}
+.skill-badge .sb-tag{display:none !important;}
+.skill-badge b{
+  display:block;font-family:var(--serif),Georgia,serif !important;font-weight:700 !important;font-size:26px !important;line-height:1.15;
+  color:#fff2d2 !important;letter-spacing:2.5px;
+  text-shadow:0 1px 0 rgba(18,10,6,.95),0 2px 8px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.85),0 0 16px rgba(255,196,104,.42) !important;
+}
+.skill-badge.ult{border:0 !important;box-shadow:none !important;}
+.skill-badge.ult .sb-tag{display:none !important;}
+.skill-badge.ult b{color:#fff2d2 !important;text-shadow:0 1px 0 rgba(18,10,6,.95),0 2px 8px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.85),0 0 18px rgba(255,170,60,.6) !important;}
+@keyframes v23PlateIn{0%{opacity:0;transform:translate(-50%,-100%) translateY(8px) scale(.88);}100%{opacity:1;transform:translate(-50%,-100%) translateY(0) scale(1);}}
+
+/* ---------- 피해 숫자 — 검은 붓 글씨 (스킬 연출 톤) ---------- */
+.uslot .dmg-pop,.dmg-pop{
+  font-family:var(--v23-brush) !important;font-weight:400 !important;letter-spacing:1px !important;
+  color:#0a0c12 !important;
+  -webkit-text-stroke:.8px rgba(255,250,236,.85);
+  text-shadow:0 0 2px rgba(255,248,230,.95),0 0 8px rgba(255,248,230,.7),0 2px 0 rgba(255,246,225,.9) !important;
+}
+.uslot .dmg-pop.crit,.dmg-pop.crit{
+  font-size:64px !important;color:#08090f !important;
+  -webkit-text-stroke:1.2px rgba(255,250,238,.95);
+  text-shadow:0 0 3px rgba(255,250,238,1),0 0 10px rgba(255,246,226,.85),0 0 26px rgba(176,124,255,.8),0 3px 0 rgba(255,246,226,.95) !important;
+}
+.dmg-pop.heal{color:#0b1a12 !important;-webkit-text-stroke:.8px rgba(232,255,240,.95);}
+.dmg-pop.dot{color:#1a0b2a !important;-webkit-text-stroke:.7px rgba(238,220,255,.95);text-shadow:0 0 2px rgba(238,220,255,.95),0 0 10px rgba(170,120,240,.6) !important;}
+.dmg-pop.immune,.dmg-pop.status,.dmg-pop.tag,.dmg-pop.soul{font-family:var(--v23-brush2) !important;color:#0c0e14 !important;-webkit-text-stroke:.6px rgba(255,250,236,.9);text-shadow:0 0 2px rgba(255,250,236,.95),0 0 8px rgba(255,250,236,.65) !important;}
+
+/* ---------- 적 HP 바: 주황 줄 + 숫자 + 상태 아이콘 ---------- */
+.uslot.enemy .u-bar{height:10px !important;border-radius:4px !important;border:1.5px solid #120806 !important;
+  background:rgba(10,8,10,.9) !important;box-shadow:0 0 0 1px rgba(255,220,180,.35),0 2px 4px rgba(0,0,0,.6) !important;}
+.uslot.enemy .u-bar i{background:linear-gradient(180deg,#ffd27a 0%,#ff9a3c 46%,#e0581e 100%) !important;box-shadow:inset 0 1px 0 rgba(255,240,200,.6) !important;}
+.uslot .u-bar{height:8px;}
+.v23-hpnum{
+  display:inline-block;margin-left:4px;padding:0 5px;border-radius:3px;font-family:var(--serif);font-weight:700;font-size:13px;line-height:1.35;
+  color:#fff1d8;background:rgba(18,10,8,.86);border:1px solid rgba(255,200,120,.55);text-shadow:0 1px 2px #000;vertical-align:middle;
+}
+.u-plate .u-skull{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-right:3px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffe0b0,#b0421a 75%);color:#2a0f06;font-size:10px;font-weight:900;line-height:1;vertical-align:middle;box-shadow:0 0 6px rgba(255,140,60,.7);}
+.v23-stchip{
+  display:inline-flex;align-items:center;gap:2px;margin:0 1px;padding:0 4px;border-radius:4px;font-size:10px;line-height:1.5;font-weight:700;
+  color:#fff3da;background:rgba(20,12,20,.86);border:1px solid rgba(255,220,150,.55);vertical-align:middle;
+}
+.v23-stchip.bad{border-color:rgba(255,120,110,.75);color:#ffd6cc;background:rgba(50,12,14,.86);}
+.v23-stchip.cc{border-color:rgba(150,210,255,.8);color:#d8f2ff;background:rgba(14,24,46,.86);}
+
+/* ---------- v2.3 원작 초창기 도감 (컬러 일러 + 깔끔한 카드) ---------- */
+.v23-early{margin-top:18px;}
+.v23-early-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:8px 4px 10px;border-bottom:2px solid rgba(240,196,106,.28);margin-bottom:12px;}
+.v23-early-head b{font-family:var(--serif);font-size:26px;color:#ffe9bd;letter-spacing:2px;}
+.v23-early-head small{font-size:13px;color:#b9aec8;}
+.v23-early-cnt{margin-left:auto;font-family:var(--serif);font-weight:700;font-size:20px;color:#ffe6ae;}
+.v23-early-sec{margin-bottom:14px;}
+.v23-early-sec .cd-sec-head{display:flex;align-items:center;gap:10px;margin:6px 0 8px;}
+.v23-early-sec .cd-sec-head b{font-family:var(--serif);font-size:24px;color:var(--rc,#ffe9bd);}
+.v23-early-sec .cd-sec-head i{font-style:normal;font-size:13px;color:#b9aec8;}
+.v23-early-sec .cd-lock{margin-left:auto;font-size:12px;color:#9c917e;}
+.v23c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px;}
+.v23-card{position:relative;display:block;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:3/4;
+  background:linear-gradient(180deg,rgba(38,30,62,.96),rgba(18,14,32,.98));
+  border:1.5px solid rgba(240,196,106,.32);box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s;
+}
+.v23-card:hover{transform:translateY(-3px);border-color:rgba(255,220,150,.8);box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 16px rgba(255,190,90,.35);}
+.v23-card.lit{border-color:var(--rc,#f0c46a);}
+.v23-card .v23c-art{position:absolute;inset:6% 4% 16%;display:flex;align-items:center;justify-content:center;}
+.v23-card .v23c-art img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65));}
+.v23-card.ink .v23c-art img{filter:grayscale(1) brightness(.32) contrast(1.2) drop-shadow(0 4px 6px rgba(0,0,0,.65));opacity:.85;}
+.v23-card .v23c-rar{position:absolute;left:4px;top:4px;font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(8,6,14,.82);color:var(--rc,#ffe9bd);border:1px solid rgba(240,196,106,.4);}
+.v23-card .v23c-name{position:absolute;left:0;right:0;bottom:0;padding:4px 2px;text-align:center;font-family:var(--serif);font-size:14px;color:#fff2d6;background:linear-gradient(180deg,rgba(8,6,14,0),rgba(8,6,14,.92) 55%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v23-card .v23c-ink{display:none;position:absolute;right:6px;bottom:22px;font-family:var(--serif);font-size:22px;color:rgba(255,230,180,.6);}
+.v23-card.ink .v23c-ink{display:block;}
+
+.v23-detail{margin-top:12px;}
+.v23d-box{display:flex;gap:18px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(30,24,52,.94),rgba(14,11,26,.96));border:1.5px solid rgba(240,196,106,.35);}
+.v23d-art{flex:0 0 168px;height:224px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(circle at 50% 40%,rgba(70,54,110,.6),rgba(14,11,26,.9));border:1.5px solid rgba(240,196,106,.28);}
+.v23d-art img{max-width:100%;max-height:100%;object-fit:contain;}
+.v23d-art.ink img{filter:grayscale(1) brightness(.34) contrast(1.2);}
+.v23d-info{flex:1;min-width:0;}
+.v23d-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.v23d-top b{font-family:var(--serif);font-size:28px;color:#fff2d6;}
+.v23d-top span,.v23d-top em{font-size:13px;color:#b9aec8;font-style:normal;}
+.v23d-quote{margin:6px 0;font-family:var(--serif);font-size:17px;color:#ffe9c8;}
+.v23d-stats{font-size:13px;color:#c9bed8;margin-bottom:8px;}
+.v23d-skills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.v23d-sk{padding:7px 9px;border-radius:8px;background:rgba(20,16,36,.86);border:1px solid rgba(240,196,106,.22);}
+.v23d-sk span{display:block;font-size:11px;color:#a99dc0;}
+.v23d-sk b{display:block;font-family:var(--serif);font-size:16px;color:#ffe9bd;font-weight:700;}
+.v23d-sk small{display:block;font-size:12px;color:#c9bed8;line-height:1.35;margin-top:2px;}
+
+.v23-gver{display:block;font-size:12px;color:#b9aec8;margin-top:6px;}
+.v23-gver b{color:#ffe9bd;margin-right:6px;}
+
+@media (max-width:760px){
+  .v23-logo .tt-title{font-size:72px !important;letter-spacing:10px !important;text-indent:10px !important;}
+  .v23-subtitle{font-size:22px !important;letter-spacing:9px !important;text-indent:9px;}
+  .medal{width:78px;height:78px;}
+  .skill-badge b{font-size:30px;}
+  .v23d-box{flex-direction:column;}
+  .v23d-art{flex:0 0 auto;height:200px;}
+  .v23d-skills{grid-template-columns:1fr;}
+  .v23c-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));}
+  #v23Cutin{height:76%;width:52%;right:-18px;}
+  #v23Cutin .v23c-name{font-size:24px;}
+}
+
+/* =====================================================================
+   v2.3 추가: 상태 이상 아이콘 · 밝은 이름판 · 마을 표시 정리
+   ===================================================================== */
+
+/* ---------- 상태 이상: 작은 정사각 아이콘 + 남은 턴 ---------- */
+.u-buffs{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;}
+.bf-ic.bf-sq{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:5px;padding:0;
+  background:linear-gradient(180deg,rgba(40,30,54,.96),rgba(16,12,26,.96));
+  border:1.5px solid rgba(255,220,150,.6);
+  box-shadow:0 2px 4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.bf-ic.bf-sq svg{width:14px;height:14px;display:block;}
+.bf-ic.bf-sq .bf-n{
+  position:absolute;right:-4px;bottom:-5px;min-width:12px;height:12px;padding:0 2px;border-radius:6px;
+  font-family:var(--sans);font-weight:700;font-size:9.5px;line-height:12px;text-align:center;
+  color:#2a1408;background:linear-gradient(180deg,#fff0c4,#eeb552);border:1px solid #3a1c08;box-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.bf-ic.bf-sq.t-atkUp{border-color:#ff9a6a;box-shadow:0 0 8px rgba(255,130,70,.55),0 2px 4px rgba(0,0,0,.5);color:#ffb27a;}
+.bf-ic.bf-sq.t-defUp{border-color:#ffd77a;box-shadow:0 0 8px rgba(255,200,90,.55),0 2px 4px rgba(0,0,0,.5);color:#ffe3a0;}
+.bf-ic.bf-sq.t-spdUp{border-color:#7fe9c8;box-shadow:0 0 8px rgba(110,230,190,.55),0 2px 4px rgba(0,0,0,.5);color:#9ff5da;}
+.bf-ic.bf-sq.t-shield{border-color:#8fd0ff;box-shadow:0 0 8px rgba(110,190,255,.6),0 2px 4px rgba(0,0,0,.5);color:#bfe4ff;}
+.bf-ic.bf-sq.buildbad{border-color:#ff8a6a;box-shadow:0 0 8px rgba(255,110,80,.55),0 2px 4px rgba(0,0,0,.5);color:#ffb59a;}
+.bf-ic.bf-sq.t-atkDown{border-color:#ff9a6a;color:#ffb27a;}
+.bf-ic.bf-sq.t-defDown{border-color:#ffb86a;color:#ffd0a0;}
+.bf-ic.bf-sq.t-weak{border-color:#c79bff;box-shadow:0 0 8px rgba(170,110,255,.6),0 2px 4px rgba(0,0,0,.5);color:#dcbcff;}
+.bf-ic.bf-sq.t-poison{border-color:#b07aff;box-shadow:0 0 8px rgba(150,80,240,.6),0 2px 4px rgba(0,0,0,.5);color:#d0a8ff;}
+.bf-ic.bf-sq.t-freeze{border-color:#9fe0ff;box-shadow:0 0 10px rgba(140,210,255,.75),0 2px 4px rgba(0,0,0,.5);color:#d4f2ff;background:linear-gradient(180deg,rgba(30,60,96,.96),rgba(10,24,44,.96));}
+.bf-ic.bf-sq.t-stun{border-color:#ffe07a;box-shadow:0 0 10px rgba(255,210,90,.7),0 2px 4px rgba(0,0,0,.5);color:#fff0b0;}
+.bf-ic.bf-sq.t-silence{border-color:#b9b3c8;color:#d8d2e4;}
+
+/* ---------- 마을: 탐험 지점 원형 링 제거 · 밝은 이름판 ---------- */
+#scr-courtyard .hotspot .hs-ring,
+#scr-courtyard .hotspot .hs-ring::before,
+#scr-courtyard .hotspot .hs-ring::after{display:none !important;animation:none !important;}
+#scr-courtyard .hotspot{background:none !important;}
+#scr-courtyard .hotspot .hs-tag{
+  background:linear-gradient(180deg,#fff4d4,#f2d28c) !important;
+  color:#3c2208 !important;
+  border:1.5px solid #9a6420 !important;
+  box-shadow:0 2px 0 rgba(90,50,10,.65),0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7) !important;
+  font-family:var(--serif) !important;font-weight:700 !important;font-size:18px !important;letter-spacing:1px !important;
+  text-shadow:none !important;
+}
+#scr-courtyard .cy-swipe-hint{
+  background:linear-gradient(180deg,rgba(255,244,214,.94),rgba(242,210,140,.94)) !important;color:#3c2208 !important;
+  border:1px solid #9a6420 !important;box-shadow:0 4px 12px rgba(0,0,0,.35) !important;font-weight:700;
+}
+#scr-courtyard .v21-sign{display:none !important;}
+
+/* ---------- 전투: 너무 검은 판·실루엣 밝게 ---------- */
+#btEnemies .unit img{filter:brightness(1.35) saturate(1.25) drop-shadow(0 0 10px rgba(255,140,80,.4)) !important;}
+#btAllies .unit img{filter:brightness(1.12) saturate(1.18) drop-shadow(0 6px 10px rgba(0,0,0,.5)) !important;}
+.bt-top{background:linear-gradient(180deg,rgba(20,16,28,.62),rgba(20,16,28,0)) !important;}
+.bt-ico{background:linear-gradient(180deg,rgba(255,244,214,.95),rgba(232,196,124,.95)) !important;border:1.5px solid #8a5a1e !important;color:#3a2208 !important;box-shadow:0 2px 0 rgba(90,50,10,.6) !important;}
+.bt-round{background:linear-gradient(180deg,rgba(255,246,222,.94),rgba(240,210,148,.94)) !important;border:1.5px solid #9a6420 !important;color:#3c2208 !important;font-weight:700 !important;}
+.bt-stage{color:#fff6e0 !important;text-shadow:0 2px 0 rgba(30,14,8,.9),0 0 14px rgba(255,170,70,.45) !important;}
+.bt-tg{background:linear-gradient(180deg,rgba(255,244,214,.94),rgba(232,196,124,.94)) !important;border:1.5px solid #8a5a1e !important;color:#3c2208 !important;font-weight:700 !important;box-shadow:0 2px 0 rgba(90,50,10,.6) !important;}
+.bt-tg.on{background:linear-gradient(180deg,#fff0b8,#f0b64e) !important;border-color:#3a1c08 !important;color:#2a1408 !important;}
+#btDokko .dk-frac b,#btDokko .dk-next b{color:#fff3d0 !important;}
+
+/* =====================================================================
+   원작 프레임 색 추출 팔레트 (2027-01-02 첨부 5장 + 캡처 2장)
+   · 밤 물가 남청 #1f2730 · 밤하늘 청 #344b6a · 물빛 #3f628e / #456d95
+   · 달빛 청록 #61a1c9 / #558fb5 · 종이 회백 #b7b5bd / #b4ab9e
+   · 먹 #141417 / #181a1f · 나무 갈 #7b6562 · 등불 호박 #ad8452 · 자목 보라 #925dd5
+   ===================================================================== */
+:root{
+  --r-bg:#1f2730; --r-night:#344b6a; --r-blue:#3f628e; --r-lum:#598cbc; --r-cyan:#61a1c9;
+  --r-pale:#b7b5bd; --r-ink:#141417; --r-wood:#7b6562; --r-amber:#ad8452; --r-amber-hi:#d9a55e; --r-purple:#925dd5;
+}
+
+/* 마을 탐험 지점: 풍경 속 사물에 녹아든 글자 — 링·별도 판 없음 */
+#scr-courtyard .hotspot::before{display:none !important;animation:none !important;background:none !important;}
+#scr-courtyard .hotspot{background:none !important;box-shadow:none !important;border:none !important;}
+#scr-courtyard .hotspot .hs-tag{
+  font-family:var(--serif) !important;font-weight:700 !important;letter-spacing:2px !important;text-shadow:none !important;
+  border:none !important;box-shadow:none !important;
+}
+/* 탐험(토리이 등불): 은은하게 빛나는 호박 등불 위 검은 글씨 */
+#scr-courtyard .hs-journey .hs-tag{
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,242,205,.98) 0%,rgba(247,214,140,.96) 52%,rgba(214,150,74,.9) 100%) !important;
+  color:#1b1208 !important;font-size:22px !important;padding:8px 22px 9px !important;border-radius:14px !important;
+  box-shadow:0 0 26px rgba(255,196,96,.85),0 0 60px rgba(255,170,70,.55),0 0 14px rgba(255,220,150,.8),inset 0 1px 0 rgba(255,250,235,.85) !important;
+  animation:v23LanternGlow 3.4s ease-in-out infinite alternate;
+}
+@keyframes v23LanternGlow{0%{box-shadow:0 0 18px rgba(255,196,96,.6),0 0 44px rgba(255,170,70,.35),inset 0 1px 0 rgba(255,250,235,.85);}100%{box-shadow:0 0 30px rgba(255,206,110,.95),0 0 70px rgba(255,170,70,.6),inset 0 1px 0 rgba(255,250,235,.95);}}
+/* 마을(나무 표지판): 판 위에 새긴 검은 글씨 */
+#scr-courtyard .hs-village .hs-tag{
+  background:linear-gradient(180deg,#b28a5c 0%,#8a6240 48%,#6f4c30 100%) !important;
+  color:#20130a !important;font-size:20px !important;padding:5px 16px 6px !important;border-radius:4px !important;
+  border:1.5px solid #4a2e18 !important;
+  box-shadow:inset 0 1px 0 rgba(255,226,180,.45),inset 0 -2px 0 rgba(40,22,10,.5),0 3px 6px rgba(0,0,0,.45) !important;
+  transform:translate(-50%,-6px) rotate(-1.5deg) !important;
+}
+#scr-courtyard .hs-village:hover .hs-tag{transform:translate(-50%,-6px) rotate(-1.5deg) scale(1.06) !important;}
+/* 소환(등불): 환한 한지 등불 위 검은 글씨 */
+#scr-courtyard .hs-summon .hs-tag{
+  background:radial-gradient(ellipse at 50% 40%,rgba(255,248,224,.98) 0%,rgba(246,228,178,.96) 55%,rgba(206,178,120,.92) 100%) !important;
+  color:#1d1408 !important;font-size:19px !important;padding:6px 16px !important;border-radius:12px !important;
+  box-shadow:0 0 22px rgba(255,214,140,.8),0 0 46px rgba(255,180,90,.4),inset 0 1px 0 rgba(255,252,240,.9) !important;
+  animation:v23LanternGlow 4.2s ease-in-out infinite alternate;
+}
+
+/* 전투 UI 색을 원작 팔레트로 */
+.skill-badge{background:linear-gradient(180deg,rgba(31,39,48,.95),rgba(20,20,23,.97)) !important;border-color:#d8b06a !important;}
+.skill-badge .sb-tag{background:linear-gradient(180deg,#ffe6b0,#d9a55e);color:#22160c;}
+.skill-badge b{color:#f6ecd6;}
+.medal-disc{border-color:#d8b06a !important;box-shadow:0 0 0 2px #141417,inset 0 0 0 2px rgba(255,232,170,.55),0 0 14px rgba(217,165,94,.55),0 5px 14px rgba(0,0,0,.6) !important;}
+.medal.ult .medal-disc{border-color:#f0c878 !important;box-shadow:0 0 0 2px #141417,inset 0 0 0 2px rgba(255,240,200,.7),0 0 24px rgba(217,140,70,.8),0 5px 14px rgba(0,0,0,.6) !important;}
+.medal-cost{background:radial-gradient(circle at 50% 40%,#ffe9b6,#c9923c 80%) !important;}
+.medal.picked .medal-disc{border-color:#ffeac0 !important;box-shadow:0 0 0 2px #141417,0 0 0 5px rgba(217,165,94,.9),0 0 30px rgba(240,190,110,.95),0 0 56px rgba(217,140,70,.55) !important;}
+.uslot.enemy .u-bar i{background:linear-gradient(180deg,#ffc97e 0%,#e79a4a 46%,#c0642c 100%) !important;}
+.uslot .u-bar i{background:linear-gradient(180deg,#bfe7f7 0%,#61a1c9 48%,#3f628e 100%) !important;}
+.uslot .u-name{color:#f2ead8 !important;}
+.v23-hpnum{border-color:rgba(217,165,94,.7);color:#fff3da;}
+#scr-battle .v23-bt-ink .v23-streak{background:linear-gradient(90deg,rgba(97,161,201,0) 0%,rgba(97,161,201,.22) 35%,rgba(200,232,246,.55) 50%,rgba(97,161,201,.2) 66%,rgba(97,161,201,0) 100%);}
+#scr-battle .v23-bt-ink .v23-fog{background:radial-gradient(ellipse at 50% 62%,rgba(97,161,201,.22) 0%,rgba(63,98,142,.12) 42%,rgba(63,98,142,0) 72%);}
+.skill-badge.ult{border-color:#f0c878 !important;}
+.v23c-name{color:#fff0d0 !important;}
+
+/* =====================================================================
+   v2.3 마무리: 여백 있는 전투 HUD · 그림 아이콘 · 프로필 카드
+   ===================================================================== */
+/* 전투 HUD는 필요한 자리에만 떠 있고 가장자리는 비워 배경이 보이게 */
+#scr-battle .bt-shade{
+  background:radial-gradient(ellipse at 50% 46%,rgba(10,22,34,0) 42%,rgba(10,22,34,.30) 100%) !important;
+}
+#scr-battle .bt-hudframe{display:none !important;}
+#scr-battle .bt-bottom{background:none !important;height:108px !important;}
+#scr-battle .bt-top{background:none !important;height:56px !important;}
+#scr-battle .bt-bottom .bt-dokko{
+  background:rgba(18,28,40,.42) !important;border:1px solid rgba(160,220,250,.35) !important;
+  box-shadow:0 2px 10px rgba(0,0,0,.3) !important;backdrop-filter:blur(3px);
+}
+#scr-battle .bt-stage{font-family:var(--serif) !important;font-weight:700;font-size:20px !important;letter-spacing:1px;}
+
+/* 상단 자원 아이콘 — 글자 대신 그림 (금화=네모 구멍 동전 · 곡옥=비취 勾玉 · 행동력=초밥) */
+.res-ic{overflow:visible;background:none !important;box-shadow:none !important;border-radius:0 !important;}
+.res-ic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+.res-btn svg,.ic-rank svg,.ic-glyph svg{width:76%;height:76%;display:block;}
+.res-ic.ic-gold,.res-ic.ic-jade,.res-ic.ic-sushi{background:none !important;box-shadow:none !important;color:inherit !important;}
+#chipGold .res-ic,#chipJade .res-ic,#chipSushi .res-ic{width:28px;height:28px;border-radius:0;}
+.res-btn{color:#ffe6ae;}
+.res-btn svg{width:62%;height:62%;}
+.res-btn .ic-glyph,.res-btn .ic-rank{display:flex;align-items:center;justify-content:center;width:100%;height:100%;}
+
+/* 좌상단 프로필 카드 — 초상 테두리·레벨 배지·강조색 */
+#scr-courtyard .cy-profile{
+  border:1.5px solid rgba(240,196,106,.62) !important;
+  background:linear-gradient(180deg,rgba(26,20,48,.86),rgba(12,10,26,.9)) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 14px rgba(240,180,90,.25) !important;border-radius:14px !important;
+}
+#scr-courtyard .cy-profile .pf-avatar{
+  border:2.5px solid #e8bd6a !important;border-radius:50% !important;overflow:hidden;
+  box-shadow:0 0 0 2px #2a1408,0 0 16px rgba(255,196,96,.55),inset 0 0 8px rgba(0,0,0,.5) !important;
+  background:radial-gradient(circle at 40% 30%,#4a3c78,#1a1430) !important;
+}
+#scr-courtyard .cy-profile .pf-lv{
+  background:linear-gradient(180deg,#ffe9b0,#e0a440) !important;color:#2a1408 !important;font-weight:800 !important;
+  border:1.5px solid #3a1c08 !important;border-radius:999px !important;padding:1px 8px !important;
+  box-shadow:0 2px 0 rgba(60,30,8,.7),0 0 10px rgba(255,190,90,.6) !important;font-family:var(--serif) !important;
+}
+#scr-courtyard .cy-profile .pf-name{color:#fff2d6 !important;font-family:var(--serif) !important;font-weight:700 !important;text-shadow:0 1px 3px #000 !important;}
+#scr-courtyard .cy-profile .pf-title{color:#f0d9a8 !important;}
+#scr-courtyard .cy-profile .pf-expbar{background:rgba(8,6,18,.75) !important;border:1px solid rgba(240,196,106,.5) !important;border-radius:6px !important;overflow:hidden;}
+#scr-courtyard .cy-profile .pf-expbar i{background:linear-gradient(90deg,#61a1c9,#b8f0ff) !important;}
+#scr-courtyard .cy-profile .pf-edit{color:#ffe6ae !important;}
+.uslot.ally .v23-hpnum{display:none !important;}
+
+/* =====================================================================
+   v2.3 마무리 (v23k) — 마을 라벨 제거 · 등불/표지판 일러 · 마을 3D 식신
+   ===================================================================== */
+#cy3dCanvas.cy3d{position:absolute;left:0;top:0;width:1920px;height:720px;z-index:2;pointer-events:none;display:block;
+  filter:saturate(1.16) contrast(1.03) brightness(1.03);}
+#cy3dCanvas.cy3d.idle{opacity:0;}
+
+/* 글자 라벨·안내문 전부 제거 — 그림(아이콘)만 보고 누른다 */
+#cyCast .cast-name, #cyCast .ck-name, #cyCast .doll-tag, #cyLoc, .cy-swipe-hint{display:none !important;}
+
+/* 3D 피규어로 그려진 식신·코하쿠는 2D 종이 일러 레이어를 숨긴다 */
+#cyCast .v23-3d .cast-inner, #cyCast .v23-3d .ck-inner{opacity:0 !important;}
+#cyCast .v23-3d .cast-shadow, #cyCast .v23-3d .ck-shadow{opacity:0 !important;}
+/* 3D 종이 인형: 버튼(터치 영역)은 남기고 그림자·몸체 레이어만 숨김 */
+#cyCast .cy-doll.v23-3d{width:56px;height:78px;padding:0;}
+#cyCast .cy-doll.v23-3d > *{opacity:0 !important;pointer-events:none;}
+
+/* 마을 탐험 지점: 글자 상자 대신 원작풍 등불·나무 표지판 일러스트 */
+#scr-courtyard .hotspot.v23k-hs{padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;overflow:visible !important;}
+#scr-courtyard .hotspot.v23k-hs::before, #scr-courtyard .hotspot.v23k-hs .hs-ring, #scr-courtyard .hotspot.v23k-hs .hs-tag{display:none !important;}
+#scr-courtyard .hotspot.v23k-hs .hs-art{
+  position:absolute;left:50%;top:50%;height:var(--hs-h,180px);width:auto;max-width:none;pointer-events:none;
+  transform:translate(-50%,-50%);transform-origin:50% 60%;
+  transition:transform .18s ease, filter .18s ease;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,176,84,.42));
+  animation:v23LanternPulse 3.6s ease-in-out infinite alternate;
+}
+#scr-courtyard .hs-journey.v23k-hs .hs-art{--hs-h:124px;}
+#scr-courtyard .hs-summon.v23k-hs .hs-art{--hs-h:102px;animation-duration:4.4s;}
+#scr-courtyard .hs-village.v23k-hs .hs-art{--hs-h:144px;animation:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));}
+#scr-courtyard .hotspot.v23k-hs:hover .hs-art, #scr-courtyard .hotspot.v23k-hs:active .hs-art{
+  transform:translate(-50%,-50%) scale(1.07);
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)) drop-shadow(0 0 24px rgba(255,204,116,.9));
+}
+#scr-courtyard .hs-village.v23k-hs:hover .hs-art, #scr-courtyard .hs-village.v23k-hs:active .hs-art{transform:translate(-50%,-50%) rotate(-1.5deg) scale(1.06);}
+#scr-courtyard .hotspot.v23k-hs:focus-visible{outline:2px solid #ffd98a;outline-offset:4px;border-radius:12px;}
+@keyframes v23LanternPulse{
+  0%{filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,176,84,.30));}
+  100%{filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 20px rgba(255,196,104,.66));}
+}
+
+/* v23k: 적 머리 위 중복 체력바·숫자 배지 제거 (보스전 상단 중앙 BOSS 바만 유지) */
+.uslot.enemy .u-plate{display:none !important;}
+.uslot.enemy .v23-hpnum{display:none !important;}
+.uslot.enemy .u-skull{display:none !important;}
+
+/* =====================================================================
+   v2.3 — 전투 왼쪽 상단 예비 식신(관전석) 2마리
+   · 출전하지 않은 예비 식신이 나무 아래·돌바닥 가장자리에서 작게 앉아 구경
+   · 3D 앉기 클립이 없어 scaleY(.84) 낮춘 대기 자세로 '걸터앉은' 느낌을 낸다
+   ===================================================================== */
+#scr-battle .v23-specs{position:absolute;inset:0;z-index:3;pointer-events:none;}
+#scr-battle .v23-spec{position:absolute;width:0;height:0;}
+#scr-battle .v23-spec img{
+  position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;
+  transform:translateX(-50%) scaleY(.84);transform-origin:50% 100%;
+  filter:brightness(.88) saturate(.94) drop-shadow(0 5px 7px rgba(6,8,18,.65));
+  animation:v23SpecBreath 4.2s ease-in-out infinite;
+}
+#scr-battle .v23-spec .v23-spec-sh{
+  position:absolute;left:50%;bottom:-5px;width:74px;height:20px;transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(8,8,18,.72) 0%,rgba(10,10,24,.4) 45%,rgba(10,10,24,0) 76%);
+  filter:blur(2px);
+}
+#scr-battle .v23-spec:nth-child(2) img{animation-delay:-1.7s;}
+@keyframes v23SpecBreath{
+  0%,100%{transform:translateX(-50%) scaleY(.84) translateY(0) rotate(.4deg);}
+  50%{transform:translateX(-50%) scaleY(.85) translateY(-1.6px) rotate(-.5deg);}
+}
+@media (prefers-reduced-motion:reduce){#scr-battle .v23-spec img{animation:none;}}
+
+/* =====================================================================
+   v2.3 최종 — 스킬명은 상자·태그 없이 시전자 머리 위에 대사처럼 (뒤 규칙 덮기)
+   ===================================================================== */
+.skill-badge{background:none !important;border:0 !important;border-color:transparent !important;box-shadow:none !important;padding:0 !important;}
+.skill-badge .sb-tag{display:none !important;}
+.skill-badge b{color:#fff2d2 !important;font-family:var(--serif),Georgia,serif !important;font-weight:700 !important;font-size:26px !important;letter-spacing:2.5px !important;}
+.skill-badge.ult{border:0 !important;border-color:transparent !important;box-shadow:none !important;}
+.skill-badge.ult b{color:#fff2d2 !important;}

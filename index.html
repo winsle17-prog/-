@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a17">
-<meta name="description" content="도담록 · 달빛의 뜰 — 달빛 아래 백귀의 기록, 오리지널 동양풍 웹게임 v2.2">
+<meta name="description" content="도담록 · 달빛의 뜰 — 달빛 아래 백귀의 기록, 오리지널 동양풍 웹게임 v2.3 수묵·한국화 개편">
 <meta property="og:title" content="도담록 · 달빛의 뜰">
-<meta property="og:description" content="풍성한 전투 이펙트 · 직선 부적 · 전투 카메라 회전 · 새 BGM · 도감 두루마리 v2.2">
+<meta property="og:description" content="붓으로 갈긴 수묵·한국화 전면 개편 · 검은 먹 균열과 먹구름 지옥의 손 · 먹 피해 숫자 · 한지 먹 UI v2.3">
 <title>도담록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=East+Sea+Dokdo&family=Nanum+Brush+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="v14.css">
 <link rel="stylesheet" href="v15.css">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="v20.css">
 <link rel="stylesheet" href="v21.css">
 <link rel="stylesheet" href="v22.css">
+<link rel="stylesheet" href="v23.css">
 </head>
 <body>
 <div id="viewport">
@@ -36,16 +37,17 @@
       <div class="v20-mist v20-mist-b" aria-hidden="true"></div>
       <div id="v20Petals" class="v20-petals" aria-hidden="true"></div>
       <div class="tt-wrap">
-        <div class="tt-logo">
-          <span class="tt-sub">달빛 아래, 백귀의 기록</span>
+        <div class="tt-logo v23-logo">
+          <span class="v23-logo-dot top" aria-hidden="true">●</span>
           <div class="v20-logo-row">
             <h1 class="tt-title">도담록</h1>
-            <div class="v20-seal" aria-label="図談録"><span>図</span><span>談</span><span>録</span></div>
           </div>
-          <span class="tt-en">図談録 · 달빛의 뜰<b class="v20-ver">v2.0</b></span>
+          <span class="v23-logo-dot bottom" aria-hidden="true">●</span>
+          <span class="tt-sub v23-subtitle">달빛의 뜰</span>
+          <span class="tt-en v23-en">図談録<b class="v20-ver">v2.3</b></span>
         </div>
         <div class="tt-card" id="ttCard" data-mode="login">
-          <div class="tt-card-head"><span class="tt-seal">印</span><div><b>달빛 서원 입장</b><small>아이디와 비밀번호로 나만의 달빛 기록을 이어가세요</small></div></div>
+          <div class="tt-card-head"><span class="tt-seal">陰</span><div><b>달빛 서원 입장</b><small>아이디와 비밀번호로 나만의 달빛 기록을 이어가세요</small></div></div>
           <div class="tt-tabs" role="tablist">
             <button class="tt-tab on" id="ttTabLogin" type="button">로그인</button>
             <button class="tt-tab" id="ttTabSignup" type="button">회원가입</button>
@@ -186,7 +188,7 @@
             <path d="M56 40c4 3 5 8 3 12M56 40c-3 3-4 7-2 11" stroke="#b4272c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
             <rect x="24" y="70" width="44" height="30" rx="5" fill="#a52a2b" stroke="#5e1516" stroke-width="1.8"/>
             <rect x="27" y="73" width="38" height="24" rx="3" fill="none" stroke="rgba(255,226,180,.55)" stroke-width="1"/>
-            <text x="46" y="92" text-anchor="middle" font-size="19" font-weight="700" fill="#f6e3c4" font-family="'Gowun Batang',serif">印</text>
+            <text x="46" y="92" text-anchor="middle" font-size="19" font-weight="700" fill="#f6e3c4" font-family="'Gowun Batang',serif">願</text>
           </svg>
         </button>
       </div>
@@ -225,10 +227,10 @@
         </div>
         <div class="sm-seal-row">
           <button class="sm-seal" id="btnSum1" title="부적 1장으로 소환">
-            <i class="seal-mark">印</i><span class="seal-main"><b>×1</b><small id="smCost1">부적 1</small></span>
+            <i class="seal-mark">札</i><span class="seal-main"><b>×1</b><small id="smCost1">부적 1</small></span>
           </button>
           <button class="sm-seal" id="btnSum10" title="부적 10장으로 10회 소환">
-            <i class="seal-mark">印</i><span class="seal-main"><b>×10</b><small id="smCost10">부적 10</small></span>
+            <i class="seal-mark">札</i><span class="seal-main"><b>×10</b><small id="smCost10">부적 10</small></span>
           </button>
           <button class="sm-seal jade" id="btnSumJade" title="곡옥 30으로 소환">
             <i class="seal-mark jade-mark">玉</i><span class="seal-main"><b>곡옥 ×30</b><small>곡옥 소환</small></span>
@@ -413,5 +415,6 @@
 <script src="v20.js"></script>
 <script src="v21.js"></script>
 <script src="v22.js"></script>
+<script src="v23.js"></script>
 </body>
 </html>

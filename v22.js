@@ -1678,7 +1678,7 @@
           break;
         }
         case 'tenmaru': V22FX.charge(P, '#ffd27a', 150 / sp, 26); V22FX.vortex(P, { color: '#ffd27a', r: 64, life: 520, n: 8, sy: 0.9 }); break;
-        case 'akatsuki': if (key === 'skill') { V22FX.charge(P, '#b47cff', 300 / sp, 40); V22FX.flash(P, '#b47cff', 84, 420); } else V22FX.charge(P, key === 'ult' ? '#ff6a8a' : '#b47cff', 180 / sp, 28); break;
+        case 'akatsuki': if (key === 'skill') { V22FX.charge(P, '#b47cff', 300 / sp, 22); V22FX.flash(P, '#b47cff', 44, 320); } else V22FX.charge(P, key === 'ult' ? '#ff6a8a' : '#b47cff', 180 / sp, 16); break;
         case 'yukino': {
           if (key === 'ult' || kind === 'blizzard') {
             V22FX.ring(P, { color: '#9fe0ff', color2: '#ffffff', r0: 16, r1: 210, life: 1180, lw: 6, rings: 3 });
