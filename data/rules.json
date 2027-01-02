@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "gauge": {
+    "max": 100,
+    "tickPerSecond": 60,
+    "tickScale": 0.016667,
+    "speedFloor": 1
+  },
+  "onibi": {
+    "max": 8,
+    "start": 3,
+    "chargeMax": 5,
+    "chargePerAllyAction": 1,
+    "gainOnFull": 3
+  },
+  "damage": {
+    "defConst": 520,
+    "varianceMin": 0.93,
+    "varianceMax": 1.07,
+    "critDmg": 1.65,
+    "minDamage": 1
+  },
+  "effect": {
+    "hitBonusPerPoint": 1.0,
+    "resistCap": 0.8,
+    "minChance": 0.05
+  },
+  "limits": {
+    "partySizeMin": 3,
+    "partySizeMax": 5,
+    "onmyojiMax": 1,
+    "soulSlots": 6
+  },
+  "status": {
+    "defaultTurns": 3
+  },
+  "round": {
+    "rule": "allAlliesActedOnce"
+  },
+  "enemyLevelScale": {
+    "hp": 0.16,
+    "atk": 0.16,
+    "def": 0.16
+  }
+}

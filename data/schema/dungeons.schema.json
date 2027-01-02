@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/dungeons",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "dungeons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "story",
+              "soul_dungeon",
+              "awaken",
+              "breach"
+            ]
+          },
+          "stamina": {
+            "type": "object"
+          },
+          "rounds": {
+            "type": "array"
+          },
+          "rewards": {
+            "type": "object"
+          },
+          "unlock": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "stamina",
+          "rounds",
+          "rewards"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "dungeons"
+  ]
+}

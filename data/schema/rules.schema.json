@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/rules",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "gauge": {
+      "type": "object"
+    },
+    "onibi": {
+      "type": "object"
+    },
+    "damage": {
+      "type": "object"
+    },
+    "effect": {
+      "type": "object"
+    },
+    "limits": {
+      "type": "object"
+    },
+    "status": {
+      "type": "object"
+    },
+    "round": {
+      "type": "object"
+    },
+    "enemyLevelScale": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "gauge",
+    "onibi",
+    "damage",
+    "effect",
+    "limits"
+  ]
+}

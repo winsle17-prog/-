@@ -1,0 +1,1467 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "souls": [
+    {
+      "id": "s_chinnyeo",
+      "name": {
+        "ko": "침녀",
+        "ja": "침녀"
+      },
+      "hanja": "針女",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "crit",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "crit",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnHit",
+          "when": {
+            "crit": true
+          },
+          "actions": [
+            {
+              "op": "extraDamage",
+              "pctTargetMaxHp": 0.1,
+              "capAtkRatio": 1.2,
+              "chance": 0.4
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "목",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_parse",
+      "name": {
+        "ko": "파세",
+        "ja": "파세"
+      },
+      "hanja": "破勢",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "crit",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "crit",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamageCalc",
+          "when": {
+            "target.hpPct": {
+              "gte": 0.7
+            }
+          },
+          "actions": [
+            {
+              "op": "mulDamage",
+              "value": 1.4
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "금",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_eummara",
+      "name": {
+        "ko": "음마라",
+        "ja": "음마라"
+      },
+      "hanja": "陰摩羅",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "atkPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "atkPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnKill",
+          "actions": [
+            {
+              "op": "gainOnibi",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "수",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_jaeng",
+      "name": {
+        "ko": "쟁",
+        "ja": "쟁"
+      },
+      "hanja": "猙",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "atkPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "atkPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamaged",
+          "actions": [
+            {
+              "op": "counter",
+              "skillSlot": "basic",
+              "chance": 0.35
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "화",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_siman",
+      "name": {
+        "ko": "심안",
+        "ja": "심안"
+      },
+      "hanja": "心眼",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "atkPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "atkPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamageCalc",
+          "when": {
+            "target.hpPct": {
+              "lte": 0.3
+            }
+          },
+          "actions": [
+            {
+              "op": "mulDamage",
+              "value": 1.5
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "목",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_jijang",
+      "name": {
+        "ko": "지장상",
+        "ja": "지장상"
+      },
+      "hanja": "地藏像",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hpPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hpPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnCrit",
+          "actions": [
+            {
+              "op": "addShield",
+              "pctTargetMaxHp": 0.1,
+              "turns": 2,
+              "chance": 0.3
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "월",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_namuyo",
+      "name": {
+        "ko": "나무요괴",
+        "ja": "나무요괴"
+      },
+      "hanja": "樹妖",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hpPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hpPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnHeal",
+          "actions": [
+            {
+              "op": "mulHeal",
+              "value": 1.2,
+              "lowHpThreshold": 0.2,
+              "lowHpValue": 1.5
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "목",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_bokgoyangi",
+      "name": {
+        "ko": "복고양이",
+        "ja": "복고양이"
+      },
+      "hanja": "招財猫",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "defPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "defPct",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnTurnStart",
+          "actions": [
+            {
+              "op": "gainOnibi",
+              "amount": 2,
+              "chance": 0.5
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "화",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_hwaryeong",
+      "name": {
+        "ko": "화령",
+        "ja": "화령"
+      },
+      "hanja": "火靈",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hit",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hit",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnBattleStart",
+          "actions": [
+            {
+              "op": "gainOnibi",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_jongnyeong",
+      "name": {
+        "ko": "종령",
+        "ja": "종령"
+      },
+      "hanja": "鐘靈",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hpPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hpPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnHit",
+          "actions": [
+            {
+              "op": "applyStatus",
+              "statusId": "stun",
+              "turns": 1,
+              "chance": 0.08
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "금",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_seoryuhon",
+      "name": {
+        "ko": "설유혼",
+        "ja": "설유혼"
+      },
+      "hanja": "雪幽魂",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "defPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "defPct",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamaged",
+          "actions": [
+            {
+              "op": "applyStatus",
+              "statusId": "freeze",
+              "target": "eventActor",
+              "turns": 2,
+              "chance": 0.12
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "월",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_jogae",
+      "name": {
+        "ko": "조개정령",
+        "ja": "조개정령"
+      },
+      "hanja": "蚌精",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hit",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hit",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnBattleStart",
+          "actions": [
+            {
+              "op": "addShield",
+              "pctTargetMaxHp": 0.1,
+              "turns": 1,
+              "target": "allyAll"
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "금",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_amikiri",
+      "name": {
+        "ko": "아미키리",
+        "ja": "아미키리"
+      },
+      "hanja": "網切",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "crit",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "crit",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamageCalc",
+          "when": {
+            "crit": true
+          },
+          "actions": [
+            {
+              "op": "ignoreDef",
+              "pct": 0.2
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "월",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    },
+    {
+      "id": "s_pibok",
+      "name": {
+        "ko": "피복",
+        "ja": "피복"
+      },
+      "hanja": "被服",
+      "rarity": "SR",
+      "maxLv": 15,
+      "slotMains": {
+        "1": [
+          "atkFlat"
+        ],
+        "2": [
+          "spd",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ],
+        "3": [
+          "defFlat"
+        ],
+        "4": [
+          "atkPct",
+          "defPct",
+          "hpPct",
+          "hit",
+          "res"
+        ],
+        "5": [
+          "hpFlat"
+        ],
+        "6": [
+          "crit",
+          "critDmg",
+          "atkPct",
+          "defPct",
+          "hpPct"
+        ]
+      },
+      "statsPerLv": {
+        "atkFlat": 6,
+        "hpFlat": 40,
+        "defFlat": 3,
+        "atkPct": 0.009,
+        "hpPct": 0.009,
+        "defPct": 0.009,
+        "crit": 0.0025
+      },
+      "subStats": [
+        "atkFlat",
+        "atkPct",
+        "defFlat",
+        "defPct",
+        "hpFlat",
+        "hpPct",
+        "spd",
+        "crit",
+        "critDmg",
+        "hit",
+        "res"
+      ],
+      "setEffects": [
+        {
+          "pieces": 2,
+          "hook": "OnStatCalc",
+          "pairKey": "hpPct",
+          "actions": [
+            {
+              "op": "addStat",
+              "stat": "hpPct",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "hook": "OnDamageCalc",
+          "when": {
+            "defenderIsOwner": true
+          },
+          "actions": [
+            {
+              "op": "mulDamage",
+              "value": 0.7
+            }
+          ]
+        }
+      ],
+      "drop": {
+        "days": [
+          "수",
+          "토",
+          "일"
+        ],
+        "dungeons": [
+          "dungeon_soul"
+        ],
+        "shop": true,
+        "sources": [
+          ""
+        ]
+      },
+      "status": "schema_ready_m2"
+    }
+  ]
+}

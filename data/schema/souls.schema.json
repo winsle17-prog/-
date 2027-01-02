@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/souls",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "souls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^s_"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "hanja": {
+            "type": "string"
+          },
+          "rarity": {
+            "type": "string"
+          },
+          "maxLv": {
+            "type": "integer"
+          },
+          "slotMains": {
+            "type": "object"
+          },
+          "statsPerLv": {
+            "type": "object"
+          },
+          "subStats": {
+            "type": "array"
+          },
+          "setEffects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pieces": {
+                  "type": "integer"
+                },
+                "hook": {
+                  "type": "string"
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "enum": [
+                          "dealDamage",
+                          "spreadOverkill",
+                          "extraDamage",
+                          "heal",
+                          "mulHeal",
+                          "addShield",
+                          "applyStatus",
+                          "removeStatus",
+                          "addStack",
+                          "consumeStack",
+                          "addStat",
+                          "mulDamage",
+                          "gainOnibi",
+                          "consumeOnibi",
+                          "pushGauge",
+                          "pullGauge",
+                          "extraTurn",
+                          "cooperate",
+                          "counter",
+                          "taunt",
+                          "ignoreDef",
+                          "consumeHp",
+                          "log"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "pieces",
+                "hook",
+                "actions"
+              ]
+            }
+          },
+          "drop": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rarity",
+          "maxLv",
+          "slotMains",
+          "statsPerLv",
+          "subStats",
+          "setEffects",
+          "drop"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "souls"
+  ]
+}

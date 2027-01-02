@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "passives": [
+    {
+      "id": "p_akatsuki_harae",
+      "name": {
+        "ko": "화풀이",
+        "ja": "八つ当たり"
+      },
+      "owner": "akatsuki",
+      "hook": "OnKill",
+      "priority": 100,
+      "scope": "owner",
+      "unique": true,
+      "when": {
+        "all": [
+          {
+            "lhs": "actor",
+            "op": "isSelf"
+          },
+          {
+            "lhs": "event.targetDied",
+            "op": "eq",
+            "rhs": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "op": "spreadOverkill",
+          "target": "enemyAll",
+          "rate": 0.5,
+          "damageType": "indirect",
+          "excludeTarget": true
+        }
+      ],
+      "elseActions": [
+        {
+          "op": "addStack",
+          "statusId": "angerFlame",
+          "stacks": 1,
+          "maxStacks": 3
+        }
+      ],
+      "awaken": {
+        "actions": [
+          {
+            "op": "spreadOverkill",
+            "target": "enemyAll",
+            "rate": 1.0,
+            "damageType": "indirect",
+            "excludeTarget": true
+          }
+        ]
+      },
+      "desc": {
+        "ko": "적을 처치하면 남은 피해의 50%(각성 100%)를 다른 모든 적에게 전가한다. 처치하지 못하면 분노의 불꽃을 1중첩 얻는다(최대 3, 중첩당 피해 +33%).",
+        "ja": "敵を倒すと余剰ダメージの50%（覚醒時100%）を他の敵全員に転嫁する。"
+      }
+    },
+    {
+      "id": "p_zashiki_fortune",
+      "name": {
+        "ko": "복운번영",
+        "ja": "福運繁栄"
+      },
+      "owner": "zashiki",
+      "hook": "OnBattleStart",
+      "priority": 50,
+      "scope": "owner",
+      "unique": true,
+      "when": {},
+      "actions": [
+        {
+          "op": "gainOnibi",
+          "amount": 2
+        }
+      ],
+      "awaken": {
+        "actions": [
+          {
+            "op": "gainOnibi",
+            "amount": 3
+          }
+        ]
+      },
+      "desc": {
+        "ko": "패시브 · 기선(先機) — 전투 시작 시 도깨비불을 2개 더 안고 시작한다 (각성 시 3개).",
+        "ja": "パッシブ・先機 — 戦闘開始時、鬼火を2つ多く持って始まる（覚醒時3つ）。"
+      }
+    },
+    {
+      "id": "p_zashiki_flame",
+      "name": {
+        "ko": "영혼의 불꽃",
+        "ja": "魂の炎"
+      },
+      "owner": "zashiki",
+      "hook": "OnHit",
+      "priority": 10,
+      "scope": "owner",
+      "unique": true,
+      "when": {
+        "all": [
+          {
+            "lhs": "actor",
+            "op": "isSelf"
+          },
+          {
+            "lhs": "skill.id",
+            "op": "eq",
+            "rhs": "sk_zashiki_basic"
+          },
+          {
+            "lhs": "rng",
+            "op": "chance",
+            "rhs": 0.5
+          }
+        ]
+      },
+      "actions": [
+        {
+          "op": "gainOnibi",
+          "amount": 1
+        }
+      ],
+      "desc": {
+        "ko": "영혼의 불꽃이 적중하면 50% 확률로 도깨비불을 1개 얻는다.",
+        "ja": "魂の炎が命中すると50%で鬼火を1つ得る。"
+      }
+    }
+  ]
+}

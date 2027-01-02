@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/skills",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sk_"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "active",
+              "onmyoji"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "damage",
+              "heal",
+              "buff",
+              "debuff",
+              "shield",
+              "special"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "onibi": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "onibi"
+            ]
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "type": "string",
+                "enum": [
+                  "enemy",
+                  "ally",
+                  "self"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "all",
+                  "lowestHp"
+                ]
+              }
+            },
+            "required": [
+              "side",
+              "mode"
+            ]
+          },
+          "hits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "damage": {
+            "type": "object",
+            "properties": {
+              "scale": {
+                "type": "string",
+                "enum": [
+                  "atk",
+                  "hp",
+                  "def"
+                ]
+              },
+              "mult": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "scale",
+              "mult"
+            ]
+          },
+          "shield": {
+            "type": "object"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "dealDamage",
+                    "spreadOverkill",
+                    "extraDamage",
+                    "heal",
+                    "mulHeal",
+                    "addShield",
+                    "applyStatus",
+                    "removeStatus",
+                    "addStack",
+                    "consumeStack",
+                    "addStat",
+                    "mulDamage",
+                    "gainOnibi",
+                    "consumeOnibi",
+                    "pushGauge",
+                    "pullGauge",
+                    "extraTurn",
+                    "cooperate",
+                    "counter",
+                    "taunt",
+                    "ignoreDef",
+                    "consumeHp",
+                    "log"
+                  ]
+                }
+              },
+              "required": [
+                "op"
+              ]
+            }
+          },
+          "levels": {
+            "type": "array"
+          },
+          "cooldown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "vfxId": {
+            "type": "string",
+            "pattern": "^vfx_"
+          },
+          "animId": {
+            "type": "string"
+          },
+          "voiceKey": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "desc": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "name",
+          "slot",
+          "kind",
+          "cost",
+          "target",
+          "hits",
+          "damage",
+          "effects",
+          "cooldown",
+          "vfxId",
+          "desc"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "skills"
+  ]
+}

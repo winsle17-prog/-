@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a17">
+<meta name="description" content="도담록 전투 엔진 v2.4 M1 MVP — 데이터(JSON) 기반 턴제 전투 코어 · 속도 턴 바 · 도깨비불 · 스킬 선택→대상 탭 발동 · VFX 타임라인 프레임 스터디">
+<title>도담록 · 전투 엔진 v2.4 MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/mvp.css">
+</head>
+<body>
+<div id="mvpApp">
+  <header class="mvp-head">
+    <div class="mvp-brand">
+      <span class="mvp-seal">図</span>
+      <div><b>도담록 <i>전투 엔진 v2.4 · MVP</i></b><small id="mvpDataVer">data —</small></div>
+    </div>
+    <div class="mvp-head-ctl">
+      <label class="mvp-sel"><span>스테이지</span><select id="mvpStageSel"></select></label>
+      <button id="mvpLang" class="mvp-btn" type="button">日本語</button>
+      <button id="mvpAuto" class="mvp-btn" type="button">자동 ✕</button>
+      <button id="mvpRestart" class="mvp-btn" type="button">다시 시작</button>
+      <a class="mvp-btn ghost" href="./index.html" title="기존 도담록 v2.2 라이브로">도담록으로</a>
+    </div>
+  </header>
+
+  <section class="mvp-playfield">
+    <!-- 전투 무대 1280×720 : 원작 음양사 전투 UI 구성 (우측 세로 턴 오더 · 하단 도깨비불 8칸 · 우하단 원형 스킬 · 적 HP 숫자 · 조준 마커) -->
+    <div class="mvp-stage-outer" id="mvpStageOuter">
+      <div class="mvp-stage" id="mvpStage">
+        <div class="mvp-bg" id="mvpBg"></div>
+        <div class="mvp-vignette"></div>
+        <div class="mvp-cam" id="mvpCam">
+          <div class="mvp-ground"></div>
+          <div class="mvp-units" id="mvpUnits"></div>
+          <div class="mvp-fx" id="mvpFx"></div>
+        </div>
+
+        <!-- 우측 세로 턴 오더 (행동 게이지) -->
+        <aside class="mvp-turnbar" id="mvpTurnbar" aria-label="턴 바">
+          <div class="tb-head"><span>턴 바</span></div>
+          <div class="tb-rail" id="mvpTbRail">
+            <i class="tb-line"></i>
+            <i class="tb-mark"><span>행동</span></i>
+          </div>
+          <div class="tb-foot" id="mvpTbFoot">—</div>
+        </aside>
+
+        <!-- 하단 HUD: 도깨비불(좌) · 스킬 정보 판(중앙) · 원형 스킬 메달(우하단) -->
+        <div class="mvp-bottombar">
+          <div class="mvp-onibi" id="mvpOnibi">
+            <div class="ob-head"><b>도깨비불</b><span id="mvpOnibiCount">0 / 8</span></div>
+            <div class="ob-slots" id="mvpOnibiSlots"></div>
+            <div class="ob-charge"><i id="mvpOnibiCharge"></i></div>
+            <small id="mvpOnibiNote">아군 5행동마다 +3 · 최대 8</small>
+          </div>
+          <div class="mvp-skillinfo" id="mvpSkillInfo"></div>
+          <div class="mvp-skills" id="mvpSkills"></div>
+        </div>
+
+        <!-- 스킬명 판 (발동 시) -->
+        <div class="mvp-nameplate" id="mvpNamePlate"><span class="np-seal">技</span><b class="np-name"></b><small class="np-caster"></small></div>
+
+        <div class="mvp-dim" id="mvpDim"></div>
+        <div class="mvp-cutin" id="mvpCutin"></div>
+        <div class="mvp-flash" id="mvpFlash"></div>
+        <div class="mvp-banner" id="mvpBanner"></div>
+        <div class="mvp-stagehint" id="mvpStageHint">빈 곳을 탭하면 선택 취소</div>
+      </div>
+    </div>
+
+    <div class="mvp-under">
+      <div class="mvp-stagebar"><b id="mvpStageName">—</b><span id="mvpTurnHint">스킬을 선택하거나 적을 탭하세요</span></div>
+      <div class="mvp-log" id="mvpLog"></div>
+    </div>
+  </section>
+
+  <div class="mvp-debug" id="mvpDebug">
+    <div class="db-group db-speed">
+      <span class="db-lbl">배속</span>
+      <button class="db-btn" data-speed="0.25" type="button">0.25x</button>
+      <button class="db-btn on" data-speed="1" type="button">1x</button>
+      <button class="db-btn" data-speed="2" type="button">2x</button>
+    </div>
+    <button class="db-btn db-pause" id="dbPause" type="button">⏸ 일시정지</button>
+    <button class="db-btn db-step" id="dbStep" type="button">▶| 1프레임</button>
+    <div class="db-info" id="dbInfo">T 0ms · F 0</div>
+    <div class="db-tl" id="dbTl">타임라인 대기 — 스킬 시전 시 data/vfx.json 타임라인 재생</div>
+  </div>
+
+  <div class="mvp-result hidden" id="mvpResult"><div class="res-card" id="mvpResultCard"></div></div>
+</div>
+
+<script src="data.bundle.js"></script>
+<script src="engine/core/rng.js"></script>
+<script src="engine/core/turnbar.js"></script>
+<script src="engine/core/onibi.js"></script>
+<script src="engine/core/status.js"></script>
+<script src="engine/core/hooks.js"></script>
+<script src="engine/core/ops.js"></script>
+<script src="engine/core/damage.js"></script>
+<script src="engine/core/battle.js"></script>
+<script src="engine/pres/timeline.js"></script>
+<script src="engine/pres/camera.js"></script>
+<script src="engine/pres/cutin.js"></script>
+<script src="engine/pres/stage.js"></script>
+<script src="engine/pres/mvp.js"></script>
+</body>
+</html>

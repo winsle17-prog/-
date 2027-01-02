@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "game": "도담록 · 달빛의 뜰",
+  "engine": "v2.4-mvp",
+  "entry": "engine.html",
+  "files": {
+    "rules": "data/rules.json",
+    "statuses": "data/statuses.json",
+    "shikigami": "data/shikigami.json",
+    "skills": "data/skills.json",
+    "passives": "data/passives.json",
+    "souls": "data/souls.json",
+    "dungeons": "data/dungeons.json",
+    "enemies": "data/enemies.json",
+    "vfx": "data/vfx.json",
+    "gacha_pools": "data/gacha_pools.json",
+    "bundle": "data.bundle.js"
+  },
+  "counts": {
+    "shikigami": 5,
+    "skills": 22,
+    "passives": 3,
+    "souls": 14,
+    "statuses": 13,
+    "dungeons": 2,
+    "enemies": 4,
+    "timelines": 18,
+    "gachaPools": 3
+  },
+  "sampleRoles": {
+    "single_execution": "akatsuki",
+    "aoe_multihit": "tenmaru",
+    "onibi_support": "zashiki",
+    "action_accel": "yama",
+    "control_debuff": "sira"
+  },
+  "notes": [
+    "M1(1단계 MVP): 5종 샘플 + 전투 코어 + 최소 실행 화면(engine.html).",
+    "souls.json은 스키마만 준비(M2-1에서 전투 적용).",
+    "gacha_pools.json은 M2/M3 소환용 — 원작 곡옥 소환 확률 기준 상위 등급 상대 +20%.",
+    "tools/*.mjs 대신 Node 미설치 환경이라 tools/*.py로 구현."
+  ]
+}

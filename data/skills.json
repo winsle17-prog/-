@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "skills": [
+    {
+      "id": "sk_akatsuki_basic",
+      "owner": "akatsuki",
+      "name": {
+        "ko": "흑염",
+        "ja": "黒炎"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.0
+        },
+        {
+          "lv": 2,
+          "mult": 1.13
+        },
+        {
+          "lv": 3,
+          "mult": 1.26
+        },
+        {
+          "lv": 4,
+          "mult": 1.39
+        },
+        {
+          "lv": 5,
+          "mult": 1.52
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_akatsuki_basic",
+      "animId": "cast_slash",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "검은 불꽃을 두른 손으로 적 하나를 친다 (공격력 100%의 피해).",
+        "ja": "黒い炎をまとった手で敵単体を打つ（攻撃力100%のダメージ）。"
+      }
+    },
+    {
+      "id": "sk_akatsuki_jigoku",
+      "owner": "akatsuki",
+      "name": {
+        "ko": "지옥의 손",
+        "ja": "地獄の手"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 2
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 2.2,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "atkDown",
+          "target": "eventTarget",
+          "chance": 0.55,
+          "turns": 3
+        }
+      ],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 2.2
+        },
+        {
+          "lv": 2,
+          "mult": 2.49
+        },
+        {
+          "lv": 3,
+          "mult": 2.77
+        },
+        {
+          "lv": 4,
+          "mult": 3.06
+        },
+        {
+          "lv": 5,
+          "mult": 3.34
+        }
+      ],
+      "cooldown": 2,
+      "vfxId": "vfx_akatsuki_jigoku",
+      "animId": "cast_heavy",
+      "voiceKey": null,
+      "tags": [
+        "single_target",
+        "nuke"
+      ],
+      "desc": {
+        "ko": "거대한 지옥의 손을 불러 적 하나를 움켜쥐어 220%의 피해를 준다. 55% 확률로 공격력을 낮춘다. 재사용 2턴.",
+        "ja": "巨大な地獄の手で敵単体を掴み、220%のダメージ。55%で攻撃力を下げる。再使用2ターン。"
+      }
+    },
+    {
+      "id": "sk_tenmaru_basic",
+      "owner": "tenmaru",
+      "name": {
+        "ko": "바람 공격",
+        "ja": "風撃"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "all"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.05,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.05
+        },
+        {
+          "lv": 2,
+          "mult": 1.19
+        },
+        {
+          "lv": 3,
+          "mult": 1.32
+        },
+        {
+          "lv": 4,
+          "mult": 1.46
+        },
+        {
+          "lv": 5,
+          "mult": 1.6
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_tenmaru_basic",
+      "voiceKey": null,
+      "tags": [
+        "aoe"
+      ],
+      "desc": {
+        "ko": "날카로운 바람의 칼날을 일으켜 적 전체에 105%의 피해를 준다.",
+        "ja": "鋭い風の刃を起こし、敵全体に105%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_tenmaru_feathers",
+      "owner": "tenmaru",
+      "name": {
+        "ko": "날개의 칼날",
+        "ja": "羽の刃"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 2
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "all"
+      },
+      "hits": 2,
+      "damage": {
+        "scale": "atk",
+        "mult": 0.55,
+        "perHitStep": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "silence",
+          "target": "enemyAll",
+          "chance": 0.45,
+          "turns": 2
+        }
+      ],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 0.55
+        },
+        {
+          "lv": 2,
+          "mult": 0.59
+        },
+        {
+          "lv": 3,
+          "mult": 0.63
+        },
+        {
+          "lv": 4,
+          "mult": 0.67
+        },
+        {
+          "lv": 5,
+          "mult": 0.7
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_tenmaru_feathers",
+      "animId": "cast_wind",
+      "voiceKey": null,
+      "tags": [
+        "aoe",
+        "multi_hit",
+        "silence"
+      ],
+      "desc": {
+        "ko": "강철 같은 깃털을 두 번 내리쳐 적 전체에 2회 · 각 55%의 피해를 주고 45% 확률로 침묵시킨다 (도깨비불 2).",
+        "ja": "鋼の羽を二度振り下ろし、敵全体に2回・各55%のダメージ。45%で沈黙（鬼火2）。"
+      }
+    },
+    {
+      "id": "sk_tenmaru_storm",
+      "owner": "tenmaru",
+      "name": {
+        "ko": "칼날 폭풍",
+        "ja": "刃の嵐"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 3
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "all"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.32,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "defDown",
+          "target": "enemyAll",
+          "chance": 0.6,
+          "turns": 3
+        }
+      ],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.32
+        },
+        {
+          "lv": 2,
+          "mult": 1.49
+        },
+        {
+          "lv": 3,
+          "mult": 1.66
+        },
+        {
+          "lv": 4,
+          "mult": 1.83
+        },
+        {
+          "lv": 5,
+          "mult": 2.01
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_tenmaru_storm",
+      "animId": "cast_storm",
+      "voiceKey": null,
+      "tags": [
+        "aoe",
+        "nuke"
+      ],
+      "desc": {
+        "ko": "회오리치는 칼날 폭풍으로 적 전체에 132%의 피해를 주고 60% 확률로 방어를 약화시킨다 (도깨비불 3).",
+        "ja": "渦巻く刃の嵐で敵全体に132%のダメージ。60%で防御を弱化（鬼火3）。"
+      }
+    },
+    {
+      "id": "sk_zashiki_basic",
+      "owner": "zashiki",
+      "name": {
+        "ko": "영혼의 불꽃",
+        "ja": "魂の炎"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.0
+        },
+        {
+          "lv": 2,
+          "mult": 1.13
+        },
+        {
+          "lv": 3,
+          "mult": 1.26
+        },
+        {
+          "lv": 4,
+          "mult": 1.39
+        },
+        {
+          "lv": 5,
+          "mult": 1.52
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_zashiki_basic",
+      "voiceKey": null,
+      "tags": [
+        "single_target",
+        "onibi"
+      ],
+      "desc": {
+        "ko": "푸른 영혼의 불꽃을 직선으로 내던져 적 하나에게 100%의 피해를 준다. 50% 확률로 도깨비불을 1개 얻는다.",
+        "ja": "青い魂の炎を直線に放ち、敵単体に100%のダメージ。50%で鬼火を1つ得る。"
+      }
+    },
+    {
+      "id": "sk_zashiki_tenkawai",
+      "owner": "zashiki",
+      "name": {
+        "ko": "전화위복",
+        "ja": "転禍為福"
+      },
+      "slot": "active",
+      "kind": "special",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "self",
+        "mode": "single"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "consumeHp",
+          "pct": 0.2
+        },
+        {
+          "op": "gainOnibi",
+          "amount": 2,
+          "awakenAmount": 3
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_zashiki_tenkawai",
+      "animId": "cast_burn",
+      "voiceKey": null,
+      "tags": [
+        "onibi",
+        "support"
+      ],
+      "desc": {
+        "ko": "도깨비불 소모 없음 — 자신의 최대 생명 20%를 태워 도깨비불을 2개 즉시 얻는다 (각성 시 3개).",
+        "ja": "鬼火消費なし — 自身の最大HP20%を燃やし、鬼火を即座に2つ得る（覚醒時3つ）。"
+      }
+    },
+    {
+      "id": "sk_yama_basic",
+      "owner": "yama",
+      "name": {
+        "ko": "훈계",
+        "ja": "訓戒"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.0
+        },
+        {
+          "lv": 2,
+          "mult": 1.13
+        },
+        {
+          "lv": 3,
+          "mult": 1.26
+        },
+        {
+          "lv": 4,
+          "mult": 1.39
+        },
+        {
+          "lv": 5,
+          "mult": 1.52
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_yama_basic",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "종이 부채로 적 하나를 내려쳐 공격력 100%의 피해를 준다.",
+        "ja": "紙扇で敵単体を叩き、攻撃力100%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_yama_dance",
+      "owner": "yama",
+      "name": {
+        "ko": "토끼춤",
+        "ja": "兎踊り"
+      },
+      "slot": "active",
+      "kind": "special",
+      "cost": {
+        "onibi": 2
+      },
+      "target": {
+        "side": "ally",
+        "mode": "all"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "pushGauge",
+          "target": "allyAll",
+          "pct": 30
+        },
+        {
+          "op": "applyStatus",
+          "statusId": "atkUp",
+          "target": "allyAll",
+          "chance": 1.0,
+          "turns": 2
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_yama_dance",
+      "animId": "cast_dance",
+      "voiceKey": null,
+      "tags": [
+        "gauge",
+        "speed",
+        "support"
+      ],
+      "desc": {
+        "ko": "신나는 토끼춤 — 아군 전체의 행동게이지를 30% 당기고 공격력을 높인다 (2턴 · 도깨비불 2).",
+        "ja": "楽しい兎踊り — 味方全体の行動ゲージを30%引き上げ、攻撃力を高める（2ターン・鬼火2）。"
+      }
+    },
+    {
+      "id": "sk_yama_ring",
+      "owner": "yama",
+      "name": {
+        "ko": "행운의 고리",
+        "ja": "幸運の環"
+      },
+      "slot": "active",
+      "kind": "buff",
+      "cost": {
+        "onibi": 3
+      },
+      "target": {
+        "side": "ally",
+        "mode": "all"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "atkUp",
+          "target": "allyAll",
+          "chance": 1.0,
+          "turns": 3
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_yama_ring",
+      "animId": "cast_ring",
+      "voiceKey": null,
+      "tags": [
+        "buff",
+        "support"
+      ],
+      "desc": {
+        "ko": "행운의 고리를 굴려 아군 전체의 사기를 끌어올린다 (공격력 증가 +32% · 3턴 · 도깨비불 3).",
+        "ja": "幸運の輪を転がし、味方全体の士気を高める（攻撃力+32%・3ターン・鬼火3）。"
+      }
+    },
+    {
+      "id": "sk_sira_basic",
+      "owner": "sira",
+      "name": {
+        "ko": "기본 술식",
+        "ja": "基本呪術"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "levels": [
+        {
+          "lv": 1,
+          "mult": 1.0
+        },
+        {
+          "lv": 2,
+          "mult": 1.13
+        },
+        {
+          "lv": 3,
+          "mult": 1.26
+        },
+        {
+          "lv": 4,
+          "mult": 1.39
+        },
+        {
+          "lv": 5,
+          "mult": 1.52
+        }
+      ],
+      "cooldown": 0,
+      "vfxId": "vfx_sira_basic",
+      "voiceKey": null,
+      "tags": [
+        "single_target",
+        "onmyoji"
+      ],
+      "desc": {
+        "ko": "달빛을 새긴 한지 부적 한 장을 직선으로 날려 적 하나에게 100%의 피해를 준다.",
+        "ja": "月光を刻んだ紙符を一枚直線に飛ばし、敵単体に100%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_sira_metsu",
+      "owner": "sira",
+      "name": {
+        "ko": "부적·멸",
+        "ja": "符呪・滅"
+      },
+      "slot": "onmyoji",
+      "kind": "debuff",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "all"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "weak",
+          "target": "enemyAll",
+          "chance": 1.0,
+          "turns": 2
+        }
+      ],
+      "cooldown": 2,
+      "vfxId": "vfx_sira_metsu",
+      "animId": "cast_metsu",
+      "voiceKey": null,
+      "tags": [
+        "debuff",
+        "aoe",
+        "onmyoji"
+      ],
+      "desc": {
+        "ko": "주홍 인장을 두른 황금 부적을 날려 적 전체에 [부적·멸]을 새긴다 — 받는 피해 +30% · 2턴 (직접 피해 없음). 재사용 2턴.",
+        "ja": "朱印の金符を飛ばし、敵全体に[符呪・滅]を刻む — 被ダメージ+30%・2ターン（直接ダメージなし）。再使用2ターン。"
+      }
+    },
+    {
+      "id": "sk_sira_star",
+      "owner": "sira",
+      "name": {
+        "ko": "언령·성",
+        "ja": "言霊・星"
+      },
+      "slot": "onmyoji",
+      "kind": "buff",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "ally",
+        "mode": "all"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "atkUp",
+          "target": "allyAll",
+          "chance": 1.0,
+          "turns": 3
+        }
+      ],
+      "cooldown": 2,
+      "vfxId": "vfx_sira_star",
+      "animId": "cast_star",
+      "voiceKey": null,
+      "tags": [
+        "buff",
+        "onmyoji"
+      ],
+      "desc": {
+        "ko": "하늘의 별을 불러 아군 전체의 공격을 높인다 (+32% · 3턴). 재사용 2턴.",
+        "ja": "天の星を呼び、味方全体の攻撃力を高める（+32%・3ターン）。再使用2ターン。"
+      }
+    },
+    {
+      "id": "sk_sira_sui",
+      "owner": "sira",
+      "name": {
+        "ko": "언령·수",
+        "ja": "言霊・水"
+      },
+      "slot": "onmyoji",
+      "kind": "shield",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "ally",
+        "mode": "all"
+      },
+      "hits": 0,
+      "damage": {
+        "scale": "atk",
+        "mult": 0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "shield": {
+        "pctSelfMaxHp": 0.24,
+        "turns": 3,
+        "target": "allyAll"
+      },
+      "effects": [],
+      "cooldown": 3,
+      "vfxId": "vfx_sira_sui",
+      "animId": "cast_hex",
+      "voiceKey": null,
+      "tags": [
+        "shield",
+        "onmyoji"
+      ],
+      "desc": {
+        "ko": "백월의 결계를 펼쳐 아군 전체를 감싸는 보호막을 만든다 (최대 생명 24% 흡수 · 3턴). 재사용 3턴.",
+        "ja": "白月の結界を広げ、味方全体を包む盾を作る（最大HP24%吸収・3ターン）。再使用3ターン。"
+      }
+    },
+    {
+      "id": "sk_e_oni_basic",
+      "owner": "e_oni",
+      "name": {
+        "ko": "공격",
+        "ja": "攻撃"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 0,
+      "vfxId": "vfx_enemy_attack",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "적 하나를 공격한다.",
+        "ja": "敵単体を攻撃する。"
+      }
+    },
+    {
+      "id": "sk_e_oni_skill",
+      "owner": "e_oni",
+      "name": {
+        "ko": "몽둥이 휘두르기",
+        "ja": "몽둥이 휘두르기"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.5,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 2,
+      "vfxId": "vfx_enemy_skill",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "강한 일격으로 적 하나에게 150%의 피해를 준다.",
+        "ja": "強い一撃で敵単体に150%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_e_karasu_basic",
+      "owner": "e_karasu",
+      "name": {
+        "ko": "공격",
+        "ja": "攻撃"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 0,
+      "vfxId": "vfx_enemy_attack",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "적 하나를 공격한다.",
+        "ja": "敵単体を攻撃する。"
+      }
+    },
+    {
+      "id": "sk_e_karasu_skill",
+      "owner": "e_karasu",
+      "name": {
+        "ko": "검은 깃털",
+        "ja": "검은 깃털"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.4,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 2,
+      "vfxId": "vfx_enemy_skill",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "강한 일격으로 적 하나에게 140%의 피해를 준다.",
+        "ja": "強い一撃で敵単体に140%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_e_hone_basic",
+      "owner": "e_hone",
+      "name": {
+        "ko": "공격",
+        "ja": "攻撃"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 0,
+      "vfxId": "vfx_enemy_attack",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "적 하나를 공격한다.",
+        "ja": "敵単体を攻撃する。"
+      }
+    },
+    {
+      "id": "sk_e_hone_skill",
+      "owner": "e_hone",
+      "name": {
+        "ko": "뼈 손톱",
+        "ja": "뼈 손톱"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.55,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "poison",
+          "target": "eventTarget",
+          "chance": 0.4,
+          "turns": 3
+        }
+      ],
+      "cooldown": 2,
+      "vfxId": "vfx_enemy_skill_poison",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "강한 일격으로 적 하나에게 155%의 피해를 준다.",
+        "ja": "強い一撃で敵単体に155%のダメージ。"
+      }
+    },
+    {
+      "id": "sk_e_kuro_basic",
+      "owner": "e_kuro",
+      "name": {
+        "ko": "공격",
+        "ja": "攻撃"
+      },
+      "slot": "basic",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.0,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [],
+      "cooldown": 0,
+      "vfxId": "vfx_enemy_attack",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "적 하나를 공격한다.",
+        "ja": "敵単体を攻撃する。"
+      }
+    },
+    {
+      "id": "sk_e_kuro_skill",
+      "owner": "e_kuro",
+      "name": {
+        "ko": "그림자 저주",
+        "ja": "그림자 저주"
+      },
+      "slot": "active",
+      "kind": "damage",
+      "cost": {
+        "onibi": 0
+      },
+      "target": {
+        "side": "enemy",
+        "mode": "single"
+      },
+      "hits": 1,
+      "damage": {
+        "scale": "atk",
+        "mult": 1.55,
+        "ignoreDefPct": 0,
+        "damageType": "direct"
+      },
+      "effects": [
+        {
+          "op": "applyStatus",
+          "statusId": "poison",
+          "target": "eventTarget",
+          "chance": 0.4,
+          "turns": 3
+        }
+      ],
+      "cooldown": 2,
+      "vfxId": "vfx_enemy_skill_poison",
+      "voiceKey": null,
+      "tags": [
+        "single_target"
+      ],
+      "desc": {
+        "ko": "강한 일격으로 적 하나에게 155%의 피해를 준다.",
+        "ja": "強い一撃で敵単体に155%のダメージ。"
+      }
+    }
+  ]
+}

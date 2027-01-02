@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "dungeons": [
+    {
+      "id": "mvp_standard",
+      "name": {
+        "ko": "표준 시련 · 달빛 고개",
+        "ja": "標準試練・月光の峠"
+      },
+      "type": "story",
+      "stamina": {
+        "cost": 3
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "waves": [
+            {
+              "wave": 1,
+              "entryDelayMs": 200,
+              "clearOnWipe": true,
+              "enemies": [
+                {
+                  "ref": "e_oni",
+                  "lv": 14,
+                  "slot": "front_left",
+                  "scale": 1.0
+                },
+                {
+                  "ref": "e_karasu",
+                  "lv": 14,
+                  "slot": "front_right",
+                  "scale": 1.0
+                },
+                {
+                  "ref": "e_hone",
+                  "lv": 14,
+                  "slot": "front_center",
+                  "scale": 1.0
+                },
+                {
+                  "ref": "e_oni",
+                  "lv": 14,
+                  "slot": "boss",
+                  "scale": 1.0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "gold": 650,
+        "exp": 60,
+        "jade": 6
+      },
+      "unlock": {}
+    },
+    {
+      "id": "mvp_boss",
+      "name": {
+        "ko": "보스 시련 · 그림자 술사",
+        "ja": "ボス試練・影の術師"
+      },
+      "type": "story",
+      "stamina": {
+        "cost": 3
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "waves": [
+            {
+              "wave": 1,
+              "entryDelayMs": 200,
+              "clearOnWipe": true,
+              "enemies": [
+                {
+                  "ref": "e_kuro",
+                  "lv": 26,
+                  "slot": "boss",
+                  "scale": 1.0,
+                  "ai": "boss_default"
+                },
+                {
+                  "ref": "e_oni",
+                  "lv": 18,
+                  "slot": "front_left",
+                  "scale": 1.0
+                },
+                {
+                  "ref": "e_hone",
+                  "lv": 16,
+                  "slot": "front_right",
+                  "scale": 1.0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "gold": 1500,
+        "exp": 150,
+        "jade": 20
+      },
+      "unlock": {
+        "after": "mvp_standard"
+      }
+    }
+  ]
+}

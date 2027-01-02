@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "note": "가챠 확률 — 원작 음양사 곡옥 소환(R 78.65/SR 20/SSR 1/SP 0.25/UR 0.1) 기준에 상위 등급 상대 +20% 보정. 10연 SR 확정 등 원작에 없는 보정은 넣지 않는다. 조각 합성 수량은 원작 그대로(N 25·R 30·SR 40·SSR 50·SP/UR 60). M1에서는 스키마만 두고 소환 UI/로직은 3단계(수집형 루프)에서 연결.",
+  "fragmentSynth": {
+    "N": 25,
+    "R": 30,
+    "SR": 40,
+    "SSR": 50,
+    "SP": 60,
+    "UR": 60
+  },
+  "pools": [
+    {
+      "id": "banner_jade_standard",
+      "name": {
+        "ko": "곡옥 소환",
+        "ja": "勾玉召喚"
+      },
+      "type": "standard",
+      "currency": "jade",
+      "cost": {
+        "single": 100,
+        "ten": 1000,
+        "ticketSingle": 1,
+        "ticketTen": 10
+      },
+      "rates": {
+        "R": 0.7438,
+        "SR": 0.24,
+        "SSR": 0.012,
+        "SP": 0.003,
+        "UR": 0.0012
+      },
+      "ratesOriginal": {
+        "R": 0.7865,
+        "SR": 0.2,
+        "SSR": 0.01,
+        "SP": 0.0025,
+        "UR": 0.001
+      },
+      "boostNote": "상위 등급(SR/SSR/SP/UR) 상대 +20% · 나머지 R = 100% − 합",
+      "guarantee": null,
+      "tenPullMin": null,
+      "pool": {
+        "R": [
+          "mio",
+          "zashiki",
+          "yama"
+        ],
+        "SR": [
+          "yukino",
+          "ubume"
+        ],
+        "SSR": [
+          "tenmaru",
+          "akatsuki"
+        ],
+        "SP": [],
+        "UR": []
+      },
+      "pickup": [],
+      "duplicate": {
+        "jade": {
+          "N": 5,
+          "R": 10,
+          "SR": 30,
+          "SSR": 100,
+          "SP": 150,
+          "UR": 200
+        }
+      },
+      "period": {
+        "startsAt": "2027-01-01T00:00:00+09:00",
+        "endsAt": null
+      },
+      "disclosure": {
+        "ratesPublished": true,
+        "ratePage": "https://winsle17-prog.github.io/-/#rates",
+        "notice": "표시 확률은 개별 식신 확률의 합산입니다."
+      }
+    },
+    {
+      "id": "banner_mystic_standard",
+      "name": {
+        "ko": "신비한 부적 소환",
+        "ja": "神秘の符召喚"
+      },
+      "type": "standard",
+      "currency": "ticket_mystic",
+      "cost": {
+        "single": 1,
+        "ten": 10
+      },
+      "rates": {
+        "R": 0.7438,
+        "SR": 0.24,
+        "SSR": 0.012,
+        "SP": 0.003,
+        "UR": 0.0012
+      },
+      "ratesOriginal": {
+        "R": 0.7865,
+        "SR": 0.2,
+        "SSR": 0.01,
+        "SP": 0.0025,
+        "UR": 0.001
+      },
+      "guarantee": null,
+      "tenPullMin": null,
+      "pool": {
+        "R": [
+          "mio",
+          "zashiki",
+          "yama"
+        ],
+        "SR": [
+          "yukino",
+          "ubume"
+        ],
+        "SSR": [
+          "tenmaru",
+          "akatsuki"
+        ],
+        "SP": [],
+        "UR": []
+      },
+      "pickup": [],
+      "duplicate": {
+        "jade": {
+          "N": 5,
+          "R": 10,
+          "SR": 30,
+          "SSR": 100,
+          "SP": 150,
+          "UR": 200
+        }
+      },
+      "period": {
+        "startsAt": "2027-01-01T00:00:00+09:00",
+        "endsAt": null
+      },
+      "disclosure": {
+        "ratesPublished": true,
+        "ratePage": "https://winsle17-prog.github.io/-/#rates",
+        "notice": "표시 확률은 개별 식신 확률의 합산입니다."
+      }
+    },
+    {
+      "id": "banner_old_ticket",
+      "name": {
+        "ko": "낡은 부적 소환",
+        "ja": "古びた符召喚"
+      },
+      "type": "beginner",
+      "currency": "ticket_old",
+      "cost": {
+        "single": 1,
+        "ten": 10
+      },
+      "rates": {
+        "N": 0.844,
+        "R": 0.156
+      },
+      "ratesOriginal": {
+        "N": 0.87,
+        "R": 0.13
+      },
+      "boostNote": "R 상대 +20% (13 → 15.6%) · N = 84.4% · SR 이상 없음",
+      "guarantee": null,
+      "tenPullMin": null,
+      "pool": {
+        "N": [
+          "tourou",
+          "toubon",
+          "oni"
+        ],
+        "R": [
+          "mio",
+          "zashiki",
+          "yama"
+        ]
+      },
+      "pickup": [],
+      "duplicate": {
+        "jade": {
+          "N": 5,
+          "R": 10
+        }
+      },
+      "period": {
+        "startsAt": "2027-01-01T00:00:00+09:00",
+        "endsAt": null
+      },
+      "disclosure": {
+        "ratesPublished": true,
+        "ratePage": "https://winsle17-prog.github.io/-/#rates",
+        "notice": "표시 확률은 개별 식신 확률의 합산입니다."
+      }
+    }
+  ]
+}

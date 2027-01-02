@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/statuses",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "good",
+              "bad",
+              "cc",
+              "mark"
+            ]
+          },
+          "dispellable": {
+            "type": "boolean"
+          },
+          "stackable": {
+            "type": "boolean"
+          },
+          "maxStacks": {
+            "type": "integer"
+          },
+          "isCC": {
+            "type": "boolean"
+          },
+          "skipTurn": {
+            "type": "boolean"
+          },
+          "blockSkills": {
+            "type": "boolean"
+          },
+          "mods": {
+            "type": "array"
+          },
+          "dot": {
+            "type": "object"
+          },
+          "hooks": {
+            "type": "array"
+          },
+          "desc": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "mods"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "statuses"
+  ]
+}

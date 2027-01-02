@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/enemies",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^e_"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "boss": {
+            "type": "boolean"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "number"
+              },
+              "atk": {
+                "type": "number"
+              },
+              "def": {
+                "type": "number"
+              },
+              "spd": {
+                "type": "number"
+              },
+              "crit": {
+                "type": "number"
+              },
+              "critDmg": {
+                "type": "number"
+              },
+              "hit": {
+                "type": "number"
+              },
+              "res": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "hp",
+              "atk",
+              "def",
+              "spd",
+              "crit",
+              "critDmg"
+            ]
+          },
+          "immune": {
+            "type": "array"
+          },
+          "art": {
+            "type": "string"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ai": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stats",
+          "skillIds"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "enemies"
+  ]
+}

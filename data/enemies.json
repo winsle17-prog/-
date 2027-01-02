@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "enemies": [
+    {
+      "id": "e_oni",
+      "name": {
+        "ko": "도깨비 패거리",
+        "ja": "鬼の一味"
+      },
+      "boss": false,
+      "tier": "normal",
+      "stats": {
+        "hp": 640,
+        "atk": 92,
+        "def": 30,
+        "spd": 88,
+        "crit": 0.03,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "immune": [],
+      "art": "assets/e_oni.png",
+      "skillIds": [
+        "sk_e_oni_basic",
+        "sk_e_oni_skill"
+      ],
+      "ai": {
+        "skillChance": 0.28
+      }
+    },
+    {
+      "id": "e_karasu",
+      "name": {
+        "ko": "까마귀 요괴",
+        "ja": "烏の妖怪"
+      },
+      "boss": false,
+      "tier": "normal",
+      "stats": {
+        "hp": 520,
+        "atk": 98,
+        "def": 22,
+        "spd": 104,
+        "crit": 0.06,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "immune": [],
+      "art": "assets/e15_karasu.png",
+      "skillIds": [
+        "sk_e_karasu_basic",
+        "sk_e_karasu_skill"
+      ],
+      "ai": {
+        "skillChance": 0.28
+      }
+    },
+    {
+      "id": "e_hone",
+      "name": {
+        "ko": "뼈걸이 요괴",
+        "ja": "骨の妖怪"
+      },
+      "boss": false,
+      "tier": "normal",
+      "stats": {
+        "hp": 720,
+        "atk": 104,
+        "def": 34,
+        "spd": 92,
+        "crit": 0.04,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "immune": [],
+      "art": "assets/e15_hone.png",
+      "skillIds": [
+        "sk_e_hone_basic",
+        "sk_e_hone_skill"
+      ],
+      "ai": {
+        "skillChance": 0.28
+      }
+    },
+    {
+      "id": "e_kuro",
+      "name": {
+        "ko": "그림자 술사",
+        "ja": "影の術師"
+      },
+      "boss": true,
+      "tier": "boss",
+      "stats": {
+        "hp": 1650,
+        "atk": 132,
+        "def": 52,
+        "spd": 104,
+        "crit": 0.08,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "immune": [
+        "defDown"
+      ],
+      "art": "assets/e15_kuro.png",
+      "skillIds": [
+        "sk_e_kuro_basic",
+        "sk_e_kuro_skill"
+      ],
+      "ai": {
+        "skillChance": 0.45
+      }
+    }
+  ]
+}

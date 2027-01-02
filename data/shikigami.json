@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "shikigami": [
+    {
+      "id": "akatsuki",
+      "codexNo": 7,
+      "name": {
+        "ko": "자목동자",
+        "ja": "茨木童子"
+      },
+      "rarity": "SSR",
+      "role": "nuker",
+      "element": "fire",
+      "maxLevel": 40,
+      "stats": {
+        "hp": 1420,
+        "atk": 262,
+        "def": 86,
+        "spd": 112,
+        "crit": 0.12,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "growth": {
+        "hp": 185,
+        "atk": 34,
+        "def": 11,
+        "spd": 0,
+        "crit": 0,
+        "critDmg": 0
+      },
+      "skillIds": [
+        "sk_akatsuki_basic",
+        "sk_akatsuki_jigoku"
+      ],
+      "passiveIds": [
+        "p_akatsuki_harae"
+      ],
+      "soulSlots": 6,
+      "awaken": {
+        "available": true,
+        "statMods": [
+          {
+            "stat": "hp",
+            "pct": 0.12
+          },
+          {
+            "stat": "atk",
+            "pct": 0.12
+          },
+          {
+            "stat": "def",
+            "pct": 0.12
+          },
+          {
+            "stat": "spd",
+            "flat": 6
+          }
+        ],
+        "passiveOverrides": {
+          "p_akatsuki_harae": {
+            "spreadRate": 1.0
+          }
+        }
+      },
+      "art": {
+        "portrait": "assets/ibaraki_v7.png",
+        "cutin": null,
+        "model": null,
+        "sprite": null
+      },
+      "voice": {
+        "ja": "assets/v_akatsuki.mp3"
+      },
+      "lore": {
+        "ko": "이 한 팔로, 하늘까지 닿아 보이겠다.",
+        "ja": "この腕で、天まで届いてみせよう。"
+      },
+      "flags": {
+        "fixed": false,
+        "tutorial": false,
+        "npcOnly": false,
+        "unique": true
+      },
+      "tags": [
+        "single_target",
+        "execute",
+        "overkill"
+      ]
+    },
+    {
+      "id": "tenmaru",
+      "codexNo": 1,
+      "name": {
+        "ko": "다이텐구",
+        "ja": "大天狗"
+      },
+      "rarity": "SSR",
+      "role": "aoe",
+      "element": "wind",
+      "maxLevel": 40,
+      "stats": {
+        "hp": 1400,
+        "atk": 252,
+        "def": 88,
+        "spd": 110,
+        "crit": 0.1,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "growth": {
+        "hp": 182,
+        "atk": 33,
+        "def": 11,
+        "spd": 0,
+        "crit": 0,
+        "critDmg": 0
+      },
+      "skillIds": [
+        "sk_tenmaru_basic",
+        "sk_tenmaru_feathers",
+        "sk_tenmaru_storm"
+      ],
+      "passiveIds": [],
+      "soulSlots": 6,
+      "awaken": {
+        "available": true,
+        "statMods": [
+          {
+            "stat": "hp",
+            "pct": 0.12
+          },
+          {
+            "stat": "atk",
+            "pct": 0.12
+          },
+          {
+            "stat": "def",
+            "pct": 0.12
+          },
+          {
+            "stat": "spd",
+            "flat": 6
+          }
+        ]
+      },
+      "art": {
+        "portrait": "assets/ootengu.png",
+        "cutin": null,
+        "model": null,
+        "sprite": null
+      },
+      "voice": {
+        "ja": "assets/v_tenmaru.mp3"
+      },
+      "lore": {
+        "ko": "큰 바람은, 이 날개 끝에서 시작된다.",
+        "ja": "大いなる風は、この翼の先から始まる。"
+      },
+      "flags": {
+        "fixed": false,
+        "tutorial": false,
+        "npcOnly": false,
+        "unique": true
+      },
+      "tags": [
+        "aoe",
+        "multi_hit",
+        "silence"
+      ]
+    },
+    {
+      "id": "zashiki",
+      "codexNo": 34,
+      "name": {
+        "ko": "좌부동자",
+        "ja": "座敷童子"
+      },
+      "rarity": "R",
+      "role": "supporter",
+      "element": "wind",
+      "maxLevel": 40,
+      "stats": {
+        "hp": 1020,
+        "atk": 128,
+        "def": 66,
+        "spd": 104,
+        "crit": 0.03,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "growth": {
+        "hp": 133,
+        "atk": 17,
+        "def": 9,
+        "spd": 0,
+        "crit": 0,
+        "critDmg": 0
+      },
+      "skillIds": [
+        "sk_zashiki_basic",
+        "sk_zashiki_tenkawai"
+      ],
+      "passiveIds": [
+        "p_zashiki_fortune",
+        "p_zashiki_flame"
+      ],
+      "soulSlots": 6,
+      "awaken": {
+        "available": true,
+        "statMods": [
+          {
+            "stat": "hp",
+            "pct": 0.12
+          },
+          {
+            "stat": "atk",
+            "pct": 0.12
+          },
+          {
+            "stat": "def",
+            "pct": 0.12
+          },
+          {
+            "stat": "spd",
+            "flat": 6
+          }
+        ],
+        "passiveOverrides": {
+          "p_zashiki_fortune": {
+            "amount": 3
+          },
+          "p_zashiki_flame": {
+            "amount": 1
+          }
+        }
+      },
+      "art": {
+        "portrait": "assets/zashiki_v2.png",
+        "cutin": null,
+        "model": null,
+        "sprite": null
+      },
+      "voice": {
+        "ja": null
+      },
+      "lore": {
+        "ko": "잠시 운 좀 빌릴게요. 불꽃은 제가 댈게요!",
+        "ja": "ちょっと運をお借りしますね。火は私が出します！"
+      },
+      "flags": {
+        "fixed": false,
+        "tutorial": false,
+        "npcOnly": false,
+        "unique": true
+      },
+      "tags": [
+        "onibi",
+        "support"
+      ]
+    },
+    {
+      "id": "yama",
+      "codexNo": 55,
+      "name": {
+        "ko": "산토끼",
+        "ja": "山兎"
+      },
+      "rarity": "R",
+      "role": "speed",
+      "element": "wind",
+      "maxLevel": 40,
+      "stats": {
+        "hp": 980,
+        "atk": 138,
+        "def": 62,
+        "spd": 110,
+        "crit": 0.04,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "growth": {
+        "hp": 127,
+        "atk": 18,
+        "def": 8,
+        "spd": 0,
+        "crit": 0,
+        "critDmg": 0
+      },
+      "skillIds": [
+        "sk_yama_basic",
+        "sk_yama_dance",
+        "sk_yama_ring"
+      ],
+      "passiveIds": [],
+      "soulSlots": 6,
+      "awaken": {
+        "available": false,
+        "statMods": []
+      },
+      "art": {
+        "portrait": "assets/yamausagi.png",
+        "cutin": null,
+        "model": null,
+        "sprite": null
+      },
+      "voice": {
+        "ja": null
+      },
+      "lore": {
+        "ko": "달방아 찧기 바쁘다구요! 토끼춤 한 판 춰요!",
+        "ja": "月臼つきで忙しいんですよ！兎踊りを一曲！"
+      },
+      "flags": {
+        "fixed": false,
+        "tutorial": false,
+        "npcOnly": false,
+        "unique": true
+      },
+      "tags": [
+        "gauge",
+        "speed",
+        "support"
+      ]
+    },
+    {
+      "id": "sira",
+      "codexNo": 0,
+      "name": {
+        "ko": "아베노 세이메이",
+        "ja": "安倍晴明"
+      },
+      "rarity": "SSR",
+      "role": "control",
+      "element": "light",
+      "maxLevel": 40,
+      "stats": {
+        "hp": 1450,
+        "atk": 240,
+        "def": 92,
+        "spd": 112,
+        "crit": 0.12,
+        "critDmg": 1.65,
+        "hit": 0,
+        "res": 0
+      },
+      "growth": {
+        "hp": 188,
+        "atk": 31,
+        "def": 12,
+        "spd": 0,
+        "crit": 0,
+        "critDmg": 0
+      },
+      "skillIds": [
+        "sk_sira_basic",
+        "sk_sira_metsu",
+        "sk_sira_star",
+        "sk_sira_sui"
+      ],
+      "passiveIds": [],
+      "soulSlots": 6,
+      "awaken": {
+        "available": false,
+        "statMods": []
+      },
+      "art": {
+        "portrait": "assets/sira.png",
+        "cutin": null,
+        "model": null,
+        "sprite": null
+      },
+      "voice": {
+        "ja": null
+      },
+      "lore": {
+        "ko": "달이 기울면 이 마을의 백귀가 길을 연다.",
+        "ja": "月が傾けば、この里の百鬼が道を開く。"
+      },
+      "flags": {
+        "fixed": true,
+        "tutorial": false,
+        "npcOnly": false,
+        "unique": true
+      },
+      "tags": [
+        "onmyoji",
+        "debuff",
+        "shield"
+      ]
+    }
+  ]
+}

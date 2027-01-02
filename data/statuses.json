@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "statuses": [
+    {
+      "id": "atkUp",
+      "name": {
+        "ko": "공격력 증가",
+        "ja": "攻撃力増加"
+      },
+      "kind": "good",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "atk",
+          "pct": 0.32
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "공격력 +32%",
+        "ja": "공격력 +32%"
+      }
+    },
+    {
+      "id": "defUp",
+      "name": {
+        "ko": "방어력 증가",
+        "ja": "防御力増加"
+      },
+      "kind": "good",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "def",
+          "pct": 0.45
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "방어력 +45%",
+        "ja": "방어력 +45%"
+      }
+    },
+    {
+      "id": "spdUp",
+      "name": {
+        "ko": "속도 증가",
+        "ja": "速度増加"
+      },
+      "kind": "good",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "spd",
+          "pct": 0.3
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "속도 +30%",
+        "ja": "속도 +30%"
+      }
+    },
+    {
+      "id": "shield",
+      "name": {
+        "ko": "보호막",
+        "ja": "盾"
+      },
+      "kind": "good",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "피해를 흡수하는 보호막",
+        "ja": "피해를 흡수하는 보호막"
+      }
+    },
+    {
+      "id": "taunt",
+      "name": {
+        "ko": "도발",
+        "ja": "挑発"
+      },
+      "kind": "good",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "적의 단일 공격을 자신에게 끌어모은다",
+        "ja": "적의 단일 공격을 자신에게 끌어모은다"
+      }
+    },
+    {
+      "id": "atkDown",
+      "name": {
+        "ko": "공격력 감소",
+        "ja": "攻撃力減少"
+      },
+      "kind": "bad",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "atk",
+          "pct": -0.28
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "공격력 -28%",
+        "ja": "공격력 -28%"
+      }
+    },
+    {
+      "id": "defDown",
+      "name": {
+        "ko": "방어력 감소",
+        "ja": "防御力減少"
+      },
+      "kind": "bad",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "def",
+          "pct": -0.25
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "방어력 -25%",
+        "ja": "방어력 -25%"
+      }
+    },
+    {
+      "id": "weak",
+      "name": {
+        "ko": "받는 피해 증가",
+        "ja": "被ダメージ増加"
+      },
+      "kind": "bad",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "damageTaken",
+          "pct": 0.3
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "받는 피해 +30%",
+        "ja": "받는 피해 +30%"
+      }
+    },
+    {
+      "id": "poison",
+      "name": {
+        "ko": "중독",
+        "ja": "毒"
+      },
+      "kind": "bad",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": false,
+      "mods": [],
+      "dot": {
+        "perTurnPct": 0.06
+      },
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "매 턴 시작 시 최대 생명 6% 피해",
+        "ja": "매 턴 시작 시 최대 생명 6% 피해"
+      }
+    },
+    {
+      "id": "freeze",
+      "name": {
+        "ko": "빙결",
+        "ja": "氷結"
+      },
+      "kind": "cc",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": true,
+      "mods": [],
+      "dot": null,
+      "skipTurn": true,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "행동 불가",
+        "ja": "행동 불가"
+      }
+    },
+    {
+      "id": "stun",
+      "name": {
+        "ko": "기절",
+        "ja": "気絶"
+      },
+      "kind": "cc",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": true,
+      "mods": [],
+      "dot": null,
+      "skipTurn": true,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "행동 불가",
+        "ja": "행동 불가"
+      }
+    },
+    {
+      "id": "silence",
+      "name": {
+        "ko": "침묵",
+        "ja": "沈黙"
+      },
+      "kind": "cc",
+      "dispellable": true,
+      "stackable": false,
+      "maxStacks": 1,
+      "isCC": true,
+      "mods": [],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": true,
+      "hooks": [],
+      "desc": {
+        "ko": "스킬(요술) 사용 불가 — 평타만 가능",
+        "ja": "스킬(요술) 사용 불가 — 평타만 가능"
+      }
+    },
+    {
+      "id": "angerFlame",
+      "name": {
+        "ko": "분노의 불꽃",
+        "ja": "怒りの炎"
+      },
+      "kind": "mark",
+      "dispellable": false,
+      "stackable": true,
+      "maxStacks": 3,
+      "isCC": false,
+      "mods": [
+        {
+          "stat": "damageDealt",
+          "pct": 0.33,
+          "perStack": true
+        }
+      ],
+      "dot": null,
+      "skipTurn": false,
+      "blockSkills": false,
+      "hooks": [],
+      "desc": {
+        "ko": "중첩당 주는 피해 +33% (최대 3중첩)",
+        "ja": "중첩당 주는 피해 +33% (최대 3중첩)"
+      }
+    }
+  ]
+}

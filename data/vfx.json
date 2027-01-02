@@ -1,0 +1,1177 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "timelines": [
+    {
+      "id": "vfx_akatsuki_basic",
+      "name": {
+        "ko": "흑염",
+        "ja": "黒炎"
+      },
+      "skillId": "sk_akatsuki_basic",
+      "durationMs": 900,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "flame",
+          "color": "#b47cff",
+          "leaves": 580,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 4,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 640,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 780,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_akatsuki_jigoku",
+      "name": {
+        "ko": "지옥의 손",
+        "ja": "地獄の手"
+      },
+      "skillId": "sk_akatsuki_jigoku",
+      "durationMs": 1400,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "지옥의 손",
+          "textJa": "地獄の手",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.1,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "giantHand",
+          "color": "#b47cff",
+          "leaves": 1080,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ffb0e8",
+          "leaves": 990,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 9,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 6,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 1140,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1280,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_tenmaru_basic",
+      "name": {
+        "ko": "바람 공격",
+        "ja": "風撃"
+      },
+      "skillId": "sk_tenmaru_basic",
+      "durationMs": 950,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "vortex",
+          "color": "#ffd27a",
+          "leaves": 630,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 4,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 690,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 830,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_tenmaru_feathers",
+      "name": {
+        "ko": "날개의 칼날",
+        "ja": "羽の刃"
+      },
+      "skillId": "sk_tenmaru_feathers",
+      "durationMs": 1500,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "날개의 칼날",
+          "textJa": "羽の刃",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.06,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "slash",
+          "color": "#ffd27a",
+          "leaves": 1180,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "feather",
+          "color": "#fff0c0",
+          "leaves": 1090,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 6,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 4,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 840,
+          "type": "damagePopup",
+          "hitIndex": 1
+        },
+        {
+          "at": 1240,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1380,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_tenmaru_storm",
+      "name": {
+        "ko": "칼날 폭풍",
+        "ja": "刃の嵐"
+      },
+      "skillId": "sk_tenmaru_storm",
+      "durationMs": 1450,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "칼날 폭풍",
+          "textJa": "刃の嵐",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.1,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "vortex",
+          "color": "#ffe1a0",
+          "leaves": 1130,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ffd27a",
+          "leaves": 1040,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 9,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 6,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 1190,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1330,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_zashiki_basic",
+      "name": {
+        "ko": "영혼의 불꽃",
+        "ja": "魂の炎"
+      },
+      "skillId": "sk_zashiki_basic",
+      "durationMs": 900,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "flame",
+          "color": "#66dcff",
+          "leaves": 580,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 3,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 640,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 780,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_zashiki_tenkawai",
+      "name": {
+        "ko": "전화위복",
+        "ja": "転禍為福"
+      },
+      "skillId": "sk_zashiki_tenkawai",
+      "durationMs": 1100,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "전화위복",
+          "textJa": "転禍為福",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.06,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "flame",
+          "color": "#66dcff",
+          "leaves": 780,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#eaffff",
+          "leaves": 690,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 840,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 980,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_yama_basic",
+      "name": {
+        "ko": "훈계",
+        "ja": "訓戒"
+      },
+      "skillId": "sk_yama_basic",
+      "durationMs": 850,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "slash",
+          "color": "#ffd98a",
+          "leaves": 530,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 3,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 590,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 730,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_yama_dance",
+      "name": {
+        "ko": "토끼춤",
+        "ja": "兎踊り"
+      },
+      "skillId": "sk_yama_dance",
+      "durationMs": 1150,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "토끼춤",
+          "textJa": "兎踊り",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ffd98a",
+          "leaves": 830,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "chevron",
+          "color": "#fff4d0",
+          "leaves": 740,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 890,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1030,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_yama_ring",
+      "name": {
+        "ko": "행운의 고리",
+        "ja": "幸運の環"
+      },
+      "skillId": "sk_yama_ring",
+      "durationMs": 1200,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "행운의 고리",
+          "textJa": "幸運の環",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.06,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ffe9a8",
+          "leaves": 880,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "chevron",
+          "color": "#fff4d0",
+          "leaves": 790,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 940,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1080,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_sira_basic",
+      "name": {
+        "ko": "기본 술식",
+        "ja": "基本呪術"
+      },
+      "skillId": "sk_sira_basic",
+      "durationMs": 900,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "talisman",
+          "color": "#ffd98a",
+          "leaves": 580,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 3,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 640,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 780,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_sira_metsu",
+      "name": {
+        "ko": "부적·멸",
+        "ja": "符呪・滅"
+      },
+      "skillId": "sk_sira_metsu",
+      "durationMs": 1250,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "부적·멸",
+          "textJa": "符呪・滅",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.07,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "sigil",
+          "color": "#ff9a5c",
+          "leaves": 930,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ffd77a",
+          "leaves": 840,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 6,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 4,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 990,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1130,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_sira_star",
+      "name": {
+        "ko": "언령·성",
+        "ja": "言霊・星"
+      },
+      "skillId": "sk_sira_star",
+      "durationMs": 1100,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "언령·성",
+          "textJa": "言霊・星",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "star",
+          "color": "#ffe08a",
+          "leaves": 780,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#fff4cf",
+          "leaves": 690,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 840,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 980,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_sira_sui",
+      "name": {
+        "ko": "언령·수",
+        "ja": "言霊・水"
+      },
+      "skillId": "sk_sira_sui",
+      "durationMs": 1150,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 60,
+          "type": "cutin",
+          "text": "언령·수",
+          "textJa": "言霊・水",
+          "duration": 520,
+          "hitIndex": 0
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "hex",
+          "color": "#bfe0ff",
+          "leaves": 830,
+          "hitIndex": 0
+        },
+        {
+          "at": 330,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#eaf8ff",
+          "leaves": 740,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 890,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 1030,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_enemy_attack",
+      "name": {
+        "ko": "공격",
+        "ja": "攻撃"
+      },
+      "skillId": "sk_e_oni_basic",
+      "durationMs": 800,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.04,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "slash",
+          "color": "#ff9a5a",
+          "leaves": 480,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 3,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 2,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 680,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_enemy_skill",
+      "name": {
+        "ko": "강공격",
+        "ja": "強攻撃"
+      },
+      "skillId": "sk_e_oni_skill",
+      "durationMs": 1000,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#ff7a4a",
+          "leaves": 680,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 5,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 3,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 740,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 880,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_enemy_skill_poison",
+      "name": {
+        "ko": "독니",
+        "ja": "毒牙"
+      },
+      "skillId": "sk_e_hone_skill",
+      "durationMs": 1000,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#9ad66a",
+          "leaves": 680,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 5,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 3,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 740,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 880,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": "vfx_enemy_skill_atkDown",
+      "name": {
+        "ko": "저주",
+        "ja": "呪い"
+      },
+      "skillId": "sk_e_aoandon_skill",
+      "durationMs": 1000,
+      "steps": [
+        {
+          "at": 0,
+          "type": "dim",
+          "alpha": 0.38,
+          "duration": 140
+        },
+        {
+          "at": 100,
+          "type": "camera.zoom",
+          "focus": "target",
+          "zoom": 0.05,
+          "duration": 300
+        },
+        {
+          "at": 240,
+          "type": "spawn",
+          "fx": "ring",
+          "color": "#b47cff",
+          "leaves": 680,
+          "hitIndex": 0
+        },
+        {
+          "at": 420,
+          "type": "shake",
+          "intensity": 5,
+          "duration": 200,
+          "hitIndex": 0
+        },
+        {
+          "at": 470,
+          "type": "hitstop",
+          "frames": 3,
+          "hitIndex": 0
+        },
+        {
+          "at": 540,
+          "type": "damagePopup",
+          "hitIndex": 0
+        },
+        {
+          "at": 740,
+          "type": "camera.reset",
+          "duration": 260
+        },
+        {
+          "at": 880,
+          "type": "restore",
+          "duration": 120
+        }
+      ]
+    }
+  ],
+  "frameMs": 16.6667,
+  "debugSpeeds": [
+    0.25,
+    1,
+    2
+  ],
+  "note": "스킬별 VFX 타임라인 — dim → cutin → camera.zoom → spawn → shake → hitstop → damagePopup → camera.reset → restore. at(ms)·hitIndex 마커."
+}

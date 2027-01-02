@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/shikigami",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "shikigami": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "codexNo": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "N",
+              "R",
+              "SR",
+              "SSR",
+              "SP"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "nuker",
+              "aoe",
+              "supporter",
+              "speed",
+              "control",
+              "tank",
+              "healer",
+              "onmyoji"
+            ]
+          },
+          "element": {
+            "type": "string",
+            "enum": [
+              "fire",
+              "water",
+              "wind",
+              "thunder",
+              "dark",
+              "light"
+            ]
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "number"
+              },
+              "atk": {
+                "type": "number"
+              },
+              "def": {
+                "type": "number"
+              },
+              "spd": {
+                "type": "number"
+              },
+              "crit": {
+                "type": "number"
+              },
+              "critDmg": {
+                "type": "number"
+              },
+              "hit": {
+                "type": "number"
+              },
+              "res": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "hp",
+              "atk",
+              "def",
+              "spd",
+              "crit",
+              "critDmg"
+            ]
+          },
+          "growth": {
+            "type": "object"
+          },
+          "maxLevel": {
+            "type": "integer"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "passiveIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "soulSlots": {
+            "type": "integer"
+          },
+          "awaken": {
+            "type": "object"
+          },
+          "art": {
+            "type": "object",
+            "properties": {
+              "portrait": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "portrait"
+            ]
+          },
+          "voice": {
+            "type": "object"
+          },
+          "lore": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "flags": {
+            "type": "object"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rarity",
+          "role",
+          "element",
+          "stats",
+          "skillIds",
+          "passiveIds",
+          "art"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "shikigami"
+  ]
+}

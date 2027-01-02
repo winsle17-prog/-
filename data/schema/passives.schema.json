@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodamrok.local/schema/passives",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "dataVersion": {
+      "type": "string"
+    },
+    "passives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^p_"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          },
+          "hook": {
+            "type": "string",
+            "enum": [
+              "OnBattleStart",
+              "OnRoundStart",
+              "OnTurnStart",
+              "OnBeforeAction",
+              "OnCast",
+              "OnBeforeAttack",
+              "OnDamageCalc",
+              "OnHit",
+              "OnCrit",
+              "OnDamaged",
+              "OnKill",
+              "OnDeath",
+              "OnAfterAction",
+              "OnTurnEnd",
+              "OnGaugeChange",
+              "OnOnibiChange",
+              "OnStatusApplied",
+              "OnStatusRemoved",
+              "OnBattleEnd",
+              "OnHeal",
+              "OnStatCalc"
+            ]
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "team",
+              "battle"
+            ]
+          },
+          "unique": {
+            "type": "boolean"
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "all": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lhs": {
+                      "type": "string"
+                    },
+                    "op": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "lhs",
+                    "op"
+                  ]
+                }
+              }
+            },
+            "required": []
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "dealDamage",
+                    "spreadOverkill",
+                    "extraDamage",
+                    "heal",
+                    "mulHeal",
+                    "addShield",
+                    "applyStatus",
+                    "removeStatus",
+                    "addStack",
+                    "consumeStack",
+                    "addStat",
+                    "mulDamage",
+                    "gainOnibi",
+                    "consumeOnibi",
+                    "pushGauge",
+                    "pullGauge",
+                    "extraTurn",
+                    "cooperate",
+                    "counter",
+                    "taunt",
+                    "ignoreDef",
+                    "consumeHp",
+                    "log"
+                  ]
+                }
+              },
+              "required": [
+                "op"
+              ]
+            }
+          },
+          "elseActions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "dealDamage",
+                    "spreadOverkill",
+                    "extraDamage",
+                    "heal",
+                    "mulHeal",
+                    "addShield",
+                    "applyStatus",
+                    "removeStatus",
+                    "addStack",
+                    "consumeStack",
+                    "addStat",
+                    "mulDamage",
+                    "gainOnibi",
+                    "consumeOnibi",
+                    "pushGauge",
+                    "pullGauge",
+                    "extraTurn",
+                    "cooperate",
+                    "counter",
+                    "taunt",
+                    "ignoreDef",
+                    "consumeHp",
+                    "log"
+                  ]
+                }
+              },
+              "required": [
+                "op"
+              ]
+            }
+          },
+          "awaken": {
+            "type": "object"
+          },
+          "desc": {
+            "type": "object",
+            "properties": {
+              "ko": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ko",
+              "ja"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hook",
+          "priority",
+          "scope",
+          "unique",
+          "actions",
+          "desc"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataVersion",
+    "passives"
+  ]
+}
