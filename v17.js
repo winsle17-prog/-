@@ -587,7 +587,7 @@
     const names = v17Shuffle(BREACH_NAMES, rng);
     const cards = [];
     for (let i = 0; i < 9; i++) {
-      const shiki = v17Shuffle(SHIKI_IDS, rng).slice(0, 3);
+      const shiki = v17Shuffle(SHIKI_IDS.concat(Array.isArray(window.V25_EXTRA_SHIKI) ? window.V25_EXTRA_SHIKI : []), rng).slice(0, 3);
       const foes = v17Shuffle(FOE_POOL, rng).slice(0, 3);
       const nm = names[i];
       cards.push({
