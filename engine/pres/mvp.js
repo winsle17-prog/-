@@ -298,6 +298,7 @@
     const r = S.awaiting.resolve;
     S.awaiting = null; S.sel.skillId = null;
     if (S.stage) { S.stage.setArmed(null); S.stage.setTargetable([]); }
+    try { renderSkillsPanel(); } catch (e) { }
     r(cmd);
   }
   function onSkillPick(skillId) {
